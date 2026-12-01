@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body Trend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@400;500;600&display=swap&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffefc,#0c1a0f);--ink:light-dark(#0f3e17,#e3efe1);--txt:light-dark(#222222,#d3dfd1);--mut:light-dark(#5b6a5d,#9fb3a2);--line:light-dark(#efeeeb,#1f3324);--kl:light-dark(#e1f4df,#132a17);--mint:light-dark(#cfe7d3,#163019);--sage:light-dark(#b1dbb8,#1f4426);--slate:light-dark(#b6ced5,#1a2c31);--slx:light-dark(#7fa1ab,#6f939d);--hov:light-dark(#0c2f10,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;color:var(--ink);margin:0}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:clamp(30px,4.5vw,40px);line-height:1.2;letter-spacing:-.01em;margin-bottom:18px}
+h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:-.01em}
+.eb{font:600 11px/1.4 Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.band{padding:clamp(32px,6vw,80px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.top{padding-bottom:clamp(20px,3vw,40px)}
+.hero{background:var(--kl);border-radius:14px;padding:clamp(28px,4vw,42px)}
+.hero p{margin:12px 0 0;max-width:62ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:28px}
+.fg{background:var(--bg);border-radius:14px;padding:16px 18px}
+.fg span{font-size:13px;color:var(--mut)}
+.fg b{display:block;font:500 26px/1.15 Manrope,sans-serif;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fg i{font-style:normal;font-size:13px;display:block}
+.panel{background:var(--slate);border-radius:14px;padding:clamp(18px,3.5vw,42px)}
+.card{background:var(--bg);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.tabs button{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
+.legend s{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
+.verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.vc{border-radius:14px;padding:28px;background:var(--kl)}
+.vc h3{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0}.vc .st{font:500 21px/1.25 Manrope,sans-serif;letter-spacing:-.02em;color:var(--ink);margin:6px 0 8px}
+.vc.hot{background:var(--sage)}
+.vc p{margin:0;font-size:14px}
+.vh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.vh h3{margin:0}
+.ic{flex:none;width:42px;height:42px;border-radius:999px;background:var(--bg);color:var(--ink);display:grid;place-items:center}.ic svg{width:22px;height:22px}
+.vc.hot .ic{background:var(--ink);color:var(--bg)}
+.sts{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 12px}
+.sts span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.sts span.on{background:var(--ink);color:var(--bg);font-weight:600}
+.mt{margin:0 0 12px}
+.mt .tr{position:relative;height:28px;border-radius:999px;background:var(--bg)}
+.mt .nz{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--sage)}
+.vc.hot .mt .nz{background:var(--mint)}
+.mt .zero{position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--ink);opacity:.35}
+.mt .lim{position:absolute;top:3px;bottom:3px;width:0;border-left:1.5px dashed var(--slx)}
+.mt b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:999px;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
+.cmp{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.cmph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink)}
+.cmph b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:11px;margin-right:4px}
+.lnk{border:0;background:var(--kl);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;font-size:13px}
+.ct{margin-top:10px}.ct td:first-child{color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--mut)}
+.pill.on{background:var(--ink);color:var(--bg);font-weight:600}
+.mt .ml{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:5px}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+form{background:var(--mint);border-radius:14px;padding:28px;display:grid;gap:14px;align-content:start}
+label{font-size:13px;color:var(--txt);display:grid;gap:5px}
+input,select{border:1px solid transparent;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:46px;width:100%;-webkit-appearance:none;appearance:none;font-family:Manrope,sans-serif;font-size:16px}
+input[type=date]{display:block;text-align:left;line-height:24px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75;width:18px;height:18px;padding:2px;border-radius:999px;background:var(--kl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3e17' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/16px no-repeat;color:transparent}
+select{padding-right:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3e17' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;cursor:pointer}
+input:hover,select:hover{border-color:var(--sage)}
+input::placeholder{color:var(--mut)}
+.file{position:relative;display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;cursor:pointer;border:1px dashed var(--sage)}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file .fn{flex:1;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .pick{background:var(--kl);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;white-space:nowrap}
+.file:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:14px;min-height:46px;padding:13px 21px;cursor:pointer;font:500 15px/1.2 Manrope,sans-serif;letter-spacing:-.01em;transition:background .2s}
+.btn:hover{background:var(--hov);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;font-size:14px}
+.chip{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 6px 5px 14px;display:inline-flex;align-items:center;gap:2px}
+.chip button{border:0;background:none;cursor:pointer;min-height:30px;min-width:30px;color:var(--mut)}
+.msg{font-size:14px;min-height:1.2em;color:var(--mut)}
+.err{background:var(--kl);border-radius:14px;padding:18px 21px;margin-bottom:18px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;color:var(--ink)}
+th,td{padding:11px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:var(--kl);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;font-size:13px}
+tr.dim td{color:var(--mut)}tr.dim td button{background:var(--line)}
+details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+summary{cursor:pointer;color:var(--ink);font:300 23px/1.3 'Cormorant Garamond',Georgia,serif;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mut);margin:-8px 0 14px}
+.topbar{display:flex;justify-content:flex-end;padding:14px max(5vw,16px) 0}
+@media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
+@media(prefers-reduced-motion:no-preference){.fig path.tr{stroke-dasharray:2000;stroke-dashoffset:2000;animation:dr 1.2s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
+</style></head><body>
+
+<section class="band top" id="authBand"><div class="wrap">
+<div class="hero" style="max-width:420px;margin:0 auto">
+<p class="eb">Body trend · noise-filtered</p>
+<h1>Sign in</h1>
+<p>Your private log, synced from Supabase.</p>
+<form id="fAuth" style="margin-top:20px;display:grid;gap:14px">
+<label>Email<input type="email" id="aEmail" required autocomplete="username"></label>
+<label>Password<input type="password" id="aPass" required autocomplete="current-password" minlength="6"></label>
+<div class="row2">
+<button class="btn" type="submit">Sign in</button>
+<button class="btn" type="button" id="aSignUp" style="background:var(--bg);color:var(--ink)">Create account</button>
+</div>
+</form>
+<p class="msg" id="authMsg" style="margin-top:4px"></p>
+</div>
+</div></section>
+
+<div id="appRoot" style="display:none">
+<div class="topbar"><button type="button" class="lnk" id="signOut">Sign out</button></div>
+
+<section class="band top"><div class="wrap"><div class="hero">
+<p class="eb">Body trend · noise-filtered</p>
+<h1 id="title">Body trend</h1>
+<p id="sub">Loading your readings from Supabase…</p>
+<div class="figs" id="figs"></div>
+</div></div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div id="errbox"></div>
+<div class="panel"><div class="tabs" id="tabs" role="group" aria-label="Metric"></div>
+<div class="card"><div class="fig" id="figbox"><svg id="chart" role="img" aria-label="Trend chart"></svg></div>
+<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span></div>
+<div id="cmp" class="cmp"></div></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">Verdicts</p><h2>Signal or noise?</h2>
+<div class="verd" id="verd"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">Log</p><h2>Add a measurement</h2>
+<div class="forms">
+<form id="fUp"><h3>Import Arboleaf export</h3>
+<label class="file"><span class="fn" id="fname">.xlsx file from the Arboleaf app</span><span class="pick">Choose file</span><input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Arboleaf export file"></label>
+<button class="btn" type="submit">Import</button><div class="msg" id="mUp"></div></form>
+
+<form id="fWaist"><h3>Waist</h3>
+<div class="row2"><label>Date<input type="date" id="wDate" required></label><label>Waist (cm)<input type="number" id="wCm" step="0.1" min="40" max="150" required inputmode="decimal"></label></div>
+<button class="btn" type="submit">Save waist</button><div class="msg" id="mWaist"></div><div class="chips" id="wList"></div></form>
+
+<form id="fCycle"><h3>Period</h3>
+<div class="row2"><label>Date<input type="date" id="cDate" required></label><label>Event<select id="cKind"><option value="period_start">Period started</option><option value="period_end">Period ended</option></select></label></div>
+<button class="btn" type="submit">Log</button><div class="msg" id="mCycle"></div><div class="chips" id="cList"></div></form>
+
+<form id="fTag"><h3>Noisy day</h3>
+<div class="row2"><label>Date<input type="date" id="tDate" required></label><label>Reason<select id="tTag">
+<option value="short_sleep">Short sleep</option><option value="salty_or_alcohol">Salty / alcohol night</option><option value="hard_leg_day">Hard leg day before</option><option value="sick">Sick</option><option value="travel">Travel</option><option value="other">Other</option></select></label></div>
+<button class="btn" type="submit">Tag day</button><div class="msg" id="mTag"></div><div class="chips" id="tList"></div></form>
+
+<form id="fCal"><h3>Evolt / DEXA result</h3>
+<div class="row2"><label>Date<input type="date" id="kDate" required></label><label>Method<select id="kMeth"><option value="evolt">Evolt</option><option value="dexa">DEXA</option><option value="other">Other</option></select></label></div>
+<div class="row2"><label>Body fat %<input type="number" id="kBf" step="0.1" inputmode="decimal"></label><label>Fat mass kg<input type="number" id="kFm" step="0.01" inputmode="decimal"></label></div>
+<div class="row2"><label>Skeletal muscle kg<input type="number" id="kSm" step="0.01" inputmode="decimal"></label><label>Trunk fat kg<input type="number" id="kTf" step="0.01" inputmode="decimal"></label></div>
+<button class="btn" type="submit">Save result</button><div class="msg" id="mCal"></div><div class="chips" id="kList"></div></form>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">History</p><h2>Readings</h2>
+<p class="note">Each day the trend uses one reading: the one marked "on waking", otherwise the first of the day. Tap to change.</p>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Weight</th><th>Fat %</th><th>Fat kg</th><th>Muscle kg</th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details style="margin-top:24px"><summary>How the filtering works</summary>
+<p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
+<p>The trend is a time-weighted moving average (about a 10-day memory). Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
+<p>The noise band starts at ±0.5 kg weight, ±0.8 pts body fat, ±0.45 kg fat mass and ±0.25 kg muscle. Once there are 10+ clean days it uses twice the spread of your own readings around the trend.</p>
+<p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 2-week move is outside the noise band), <b>Flat</b> (inside it), or <b>Too fast</b> (moving faster than tissue can, so likely water). The bar shows where your 2-week change landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
+<p>A change counts as real only when the 14-day move is bigger than the noise band. Fat changing faster than 0.5 kg/week, or muscle faster than 0.25 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
+</details>
+</div></section>
+</div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const SUPABASE_URL='https://ozboxgoeenbifneluyyy.supabase.co';
+const SUPABASE_KEY='sb_publishable_cucB_06Le9FSK2HigmfQsg_KqDRdu3D';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Asia/Singapore';
+const dayOf=ts=>new Date(ts).toLocaleDateString('en-CA',{timeZone:TZ});
+const today=()=>dayOf(Date.now());
+const dnum=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fmtD=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const fmtT=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
+for(const id of['wDate','cDate','tDate','kDate'])$(id).value=today();
+
+const METRICS=[
+ {k:'weight_kg',n:'Weight',u:'kg',band:.5,lim:null,dp:1},
+ {k:'fat_mass_kg',n:'Fat mass',u:'kg',band:.45,lim:.5,dp:1},
+ {k:'body_fat_pct',n:'Body fat',u:'%',band:.8,lim:1,dp:1},
+ {k:'skeletal_muscle_kg',n:'Skeletal muscle',u:'kg',band:.25,lim:.25,dp:2},
+ {k:'trunk_fat_kg',n:'Trunk fat',u:'kg',band:.25,lim:.3,dp:2},
+ {k:'waist',n:'Waist',u:'cm',band:1,lim:null,dp:1}];
+const ICONS={
+ weight_kg:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M12 9.8l1.3-1.6"/>',
+ fat_mass_kg:'<path d="M12 3.5c2.8 3.6 5.5 6.5 5.5 9.8a5.5 5.5 0 0 1-11 0c0-3.3 2.7-6.2 5.5-9.8z"/><path d="M9.6 14.2a2.6 2.6 0 0 0 2.2 2.3"/>',
+ body_fat_pct:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5.7 5.6"/><path d="M12 12h8"/>',
+ skeletal_muscle_kg:'<path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/>',
+ trunk_fat_kg:'<path d="M8 4.5c0 2-1.8 3-1.8 6.3 0 2.6 1 3.4 1 5.2 0 1.5-.7 2.6-.7 3.5M16 4.5c0 2 1.8 3 1.8 6.3 0 2.6-1 3.4-1 5.2 0 1.5.7 2.6.7 3.5"/><path d="M9.5 12.5c1.6 1 3.4 1 5 0"/>',
+ waist:'<rect x="3.5" y="8" width="17" height="8" rx="2.5"/><path d="M7.5 8v3M11 8v2M14.5 8v3M18 8v2"/>'};
+const icon=k=>`<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||''}</svg></span>`;
+let D=null, cur='weight_kg', sel=[];
+
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=()=>client.schema('body');
+
+function showApp(signedIn){
+  $('authBand').style.display=signedIn?'none':'';
+  $('appRoot').style.display=signedIn?'':'none';
+}
+function showErr(e){
+  const t='Could not reach Supabase: '+(e&&(e.message||e.code)||String(e));
+  $('errbox').innerHTML=`<div class="err">${esc(t)} <button class="btn" id="retry" style="margin-left:8px">Try again</button></div>`;
+  $('sub').textContent='No data loaded yet.';
+  $('retry').onclick=()=>{$('errbox').innerHTML='';load()};
+}
+
+async function load(){
+  try{
+    const [r,w,c,t,k]=await Promise.all([
+      db().from('readings').select('id,measured_at,weight_kg,body_fat_pct,fat_mass_kg,lean_mass_kg,skeletal_muscle_kg,trunk_fat_kg,visceral_fat,on_waking,excluded').order('measured_at'),
+      db().from('waist').select('id,measured_on,waist_cm').order('measured_on'),
+      db().from('cycle_events').select('id,event_date,kind').order('event_date'),
+      db().from('day_tags').select('id,tag_date,tag').order('tag_date'),
+      db().from('calibration').select('id,measured_on,method,body_fat_pct,fat_mass_kg,skeletal_muscle_kg,trunk_fat_kg').order('measured_on'),
+    ]);
+    for(const res of [r,w,c,t,k])if(res.error)throw res.error;
+    D={r:r.data,w:w.data,c:c.data,t:t.data,k:k.data};
+    $('errbox').innerHTML=''; render();
+  }catch(e){showErr(e)}
+}
+
+/* ---------- analysis ---------- */
+function analyse(){
+  const R=D.r.map(r=>({...r,day:dayOf(r.measured_at)}));
+  const byDay={};
+  for(const r of R){ if(r.body_fat_pct==null||r.excluded||r.on_waking===false)continue; (byDay[r.day]??=[]).push(r)}
+  const clean=[];const used=new Set();
+  for(const d of Object.keys(byDay).sort()){const a=byDay[d];const pick=a.find(x=>x.on_waking===true)||a[0];clean.push(pick);used.add(pick.id)}
+  const starts=D.c.filter(c=>c.kind==='period_start').map(c=>dnum(c.event_date)).sort((a,b)=>a-b);
+  const gaps=starts.slice(1).map((s,i)=>s-starts[i]).filter(g=>g>=21&&g<=40);
+  const cyc=gaps.length?Math.round(gaps.reduce((a,b)=>a+b)/gaps.length):28;
+  const allStarts=starts.length?[...starts,starts.at(-1)+cyc]:[];
+  const pre=n=>allStarts.some(s=>n>=s-7&&n<s);
+  const tagged=new Set(D.t.map(t=>dnum(t.tag_date)));
+  const tn=dnum(today()); const last=starts.filter(s=>s<=tn).at(-1);
+  const cycleDay=last!=null?tn-last+1:null;
+  const series={};
+  for(const m of METRICS){
+    const pts=m.k==='waist'?D.w.map(w=>({n:dnum(w.measured_on),v:+w.waist_cm})):clean.filter(r=>r[m.k]!=null).map(r=>({n:dnum(r.day),v:+r[m.k],id:r.id}));
+    let t=null,pn=null;
+    for(const p of pts){ if(t==null){t=p.v}else{let a=1-0.9**Math.max(1,p.n-pn); if(m.k!=='waist'&&(pre(p.n)||tagged.has(p.n)))a*=.5; t+=a*(p.v-t)} p.t=t;pn=p.n}
+    const res=pts.map(p=>p.v-p.t); const sd=res.length>2?Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(res.length-1)):0;
+    const band=m.k!=='waist'&&pts.length>=10?Math.max(m.band*.5,2*sd):m.band;
+    const win=pts.filter(p=>p.n>=(pts.at(-1)?.n??0)-14);
+    let rate=null;
+    if(win.length>=3&&win.at(-1).n-win[0].n>=5){const mx=win.reduce((a,p)=>a+p.n,0)/win.length,my=win.reduce((a,p)=>a+p.t,0)/win.length;
+      const sxy=win.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=win.reduce((a,p)=>a+(p.n-mx)**2,0);rate=sxx?sxy/sxx*7:null}
+    series[m.k]={pts,band,rate,span:win.length?win.at(-1).n-win[0].n:0};
+  }
+  const recent=clean.slice(-14);const assumedShare=recent.length?recent.filter(r=>r.on_waking!==true).length/recent.length:0;
+  return {R,clean,used,series,allStarts,pre,cycleDay,cyc,starts,assumedShare};
+}
+
+function verdict(m,s,nClean){
+  if(m.k==='waist'){ if(s.pts.length<2)return{key:'baseline',st:'Log weekly',p:'Measure at the belly button, relaxed, after waking. Needs 2+ entries.'};
+    const ch=s.pts.at(-1).v-s.pts[0].v;const key=Math.abs(ch)<s.band?'flat':ch<0?'down':'up';
+    return{key,move:ch,band:s.band,st:`${ch>0?'+':''}${ch.toFixed(1)} cm`,p:`Since ${fmtD(dstr(s.pts[0].n))}. ${key==='flat'?'Within measuring error (±1 cm) so far.':ch<0?'Belly measurement is coming down.':'Going up.'}`,hot:key==='down'}}
+  const need=7-nClean;
+  if(s.rate==null||nClean<5)return{key:'baseline',st:'Building baseline',p:`${Math.max(need,1)} more clean on-waking day${need===1?'':'s'} before this means anything.`};
+  const move=s.rate*2, r=`${s.rate>0?'+':''}${s.rate.toFixed(2)} ${m.u}/wk`, base={move,band:s.band,lim:m.lim?m.lim*2:null};
+  const prov=A.assumedShare>.5?' Most readings weren\'t confirmed as on-waking, so treat this as provisional.':'';
+  if(Math.abs(move)<s.band)return{...base,key:'flat',st:'Flat (within noise)',p:`2-week change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is inside your ±${s.band.toFixed(2)} noise band.`};
+  if(m.lim&&Math.abs(s.rate)>m.lim)return{...base,key:'fast',st:'Too fast: likely water',p:`Trend ${r}. Tissue doesn't change this fast; check cycle phase and tags.${prov}`,hot:true};
+  return{...base,key:move<0?'down':'up',st:`${prov?'Likely':'Real'} ${move<0?'drop':'rise'}: ${r}`,p:`2-week change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is bigger than your ±${s.band.toFixed(2)} noise band.${prov}`,hot:true};
+}
+const STATES=[['baseline','Baseline'],['down','Down'],['flat','Flat'],['up','Up'],['fast','Too fast']];
+function meter(v,m){
+  if(v.move==null)return'';
+  const R=Math.max(v.band*2.5,Math.abs(v.move)*1.3,v.lim?v.lim*1.15:0);const pct=x=>50+x/R*50;
+  const bw=v.band/R*50;const mk=Math.min(98,Math.max(2,pct(v.move)));
+  const lim=v.lim&&v.lim<R?`<i class="lim" style="left:${pct(-v.lim)}%"></i><i class="lim" style="left:${pct(v.lim)}%"></i>`:'';
+  return`<div class="mt" role="img" aria-label="2-week change ${v.move.toFixed(2)} ${esc(m.u)}; noise band plus or minus ${v.band.toFixed(2)}"><div class="tr"><span class="nz" style="left:${50-bw}%;width:${bw*2}%"></span>${lim}<i class="zero"></i><b style="left:${mk}%"></b></div><div class="ml"><span>Down</span><span>Noise ±${esc(v.band.toFixed(2))}</span><span>Up</span></div></div>`;
+}
+function weightGoal(rate){
+  if(rate==null)return'Not enough clean days yet to judge your weekly rate.';
+  if(rate<-.5)return`Losing ${(-rate).toFixed(2)} kg/wk: faster than the 0.25–0.4 target. Eat a bit more to protect muscle.`;
+  if(rate<=-.2)return`Losing ${(-rate).toFixed(2)} kg/wk: on target for a slow cut.`;
+  if(rate<=.1)return`${rate.toFixed(2)} kg/wk: slower than the 0.25–0.4 target. Trim 100–150 kcal or add steps.`;
+  return`Gaining ${rate.toFixed(2)} kg/wk.`;
+}
+
+/* ---------- render ---------- */
+let A=null;
+function render(){
+  A=analyse();
+  const W=A.series.weight_kg,F=A.series.fat_mass_kg,S=A.series.skeletal_muscle_kg,Wa=A.series.waist,T=A.series.trunk_fat_kg;
+  const lastT=s=>s.pts.length?s.pts.at(-1).t:null;
+  $('title').textContent=A.clean.length<5?`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`:weightGoal(W.rate).split(':')[0];
+  $('sub').textContent=A.clean.length<5?'Weigh in right after waking each day. The verdicts firm up after about a week.':weightGoal(W.rate)+(A.assumedShare>.5?' Provisional: most recent readings weren\'t confirmed as on-waking.':'');
+  const cal=D.k.at(-1);let off='';
+  if(cal&&cal.body_fat_pct!=null){const cn=dnum(cal.measured_on);const near=A.clean.filter(r=>Math.abs(dnum(r.day)-cn)<=2).sort((a,b)=>Math.abs(dnum(a.day)-cn)-Math.abs(dnum(b.day)-cn))[0];
+    if(near)off=`Scale reads ${(near.body_fat_pct-cal.body_fat_pct>0?'+':'')}${(near.body_fat_pct-cal.body_fat_pct).toFixed(1)} pts vs ${cal.method}`}
+  const f=(v,dp,u)=>v==null?'–':`${v.toFixed(dp)}${u}`;
+  const figs=[
+   ['Weight trend',f(lastT(W),1,' kg'),W.rate!=null?`${W.rate>0?'+':''}${W.rate.toFixed(2)} kg/wk`:'rate pending'],
+   ['Fat mass',f(lastT(F),1,' kg'),off||'trend'],
+   ['Skeletal muscle',f(lastT(S),1,' kg'),'trend'],
+   ['Trunk fat',f(lastT(T),2,' kg'),'trend'],
+   ['Waist',Wa.pts.length?`${Wa.pts.at(-1).v.toFixed(1)} cm`:'–',Wa.pts.length?fmtD(dstr(Wa.pts.at(-1).n)):'not logged'],
+   ['Cycle',A.cycleDay?`Day ${A.cycleDay}`:'–',A.cycleDay?(A.pre(dnum(today()))?'pre-period: expect water':`~${A.cyc}-day cycle`):'log a period start']];
+  $('figs').innerHTML=figs.map(([a,b,c])=>`<div class="fg"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
+  $('tabs').innerHTML=METRICS.map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${m.k===cur}">${esc(m.n)}</button>`).join('');
+  $('verd').innerHTML=METRICS.map(m=>{const v=verdict(m,A.series[m.k],A.clean.length);const sts=STATES.filter(([k])=>m.lim||k!=='fast');return`<div class="vc${v.hot?' hot':''}"><div class="vh">${icon(m.k)}<h3>${esc(m.n)}</h3></div><div class="st">${esc(v.st)}</div><div class="sts">${sts.map(([k,l])=>`<span${k===v.key?' class="on"':''}>${l}</span>`).join('')}</div>${meter(v,m)}<p>${esc(v.p)}</p></div>`}).join('');
+  const chip=(id,label,tbl)=>`<span class="chip">${esc(label)}<button type="button" aria-label="Delete" data-del="${tbl}:${+id}">×</button></span>`;
+  $('wList').innerHTML=D.w.slice(-6).reverse().map(w=>chip(w.id,`${fmtD(w.measured_on)} · ${(+w.waist_cm).toFixed(1)} cm`,'waist')).join('');
+  $('cList').innerHTML=D.c.filter(c=>c.kind!=='ovulation_est').slice(-6).reverse().map(c=>chip(c.id,`${c.kind==='period_start'?'Started':'Ended'} ${fmtD(c.event_date)}`,'cycle_events')).join('');
+  $('tList').innerHTML=D.t.slice(-6).reverse().map(t=>chip(t.id,`${fmtD(t.tag_date)} · ${t.tag.replace(/_/g,' ')}`,'day_tags')).join('');
+  $('kList').innerHTML=D.k.slice(-4).reverse().map(k=>chip(k.id,`${fmtD(k.measured_on)} · ${k.method}${k.body_fat_pct!=null?' '+k.body_fat_pct+'%':''}`,'calibration')).join('');
+  $('rows').innerHTML=A.R.slice().reverse().slice(0,40).map(r=>{
+    const u=A.used.has(r.id);const st=r.excluded?'Excluded':r.on_waking===true?'On waking':r.on_waking===false?'Not waking':u?'Used (first of day)':r.body_fat_pct==null?'Weight only':'Ignored';
+    return`<tr class="${u?'':'dim'}"><td>${esc(fmtT(r.measured_at))}</td><td>${esc((+r.weight_kg).toFixed(2))}</td><td>${r.body_fat_pct==null?'–':esc((+r.body_fat_pct).toFixed(1))}</td><td>${r.fat_mass_kg==null?'–':esc((+r.fat_mass_kg).toFixed(2))}</td><td>${r.skeletal_muscle_kg==null?'–':esc((+r.skeletal_muscle_kg).toFixed(2))}</td><td><button type="button" data-cyc="${+r.id}">${esc(st)}</button></td></tr>`}).join('');
+  draw();renderCmp();
+}
+
+function draw(){
+  const svg=$('chart'); if(!A)return;
+  const W=svg.clientWidth,H=svg.clientHeight; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
+  if(!s.pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">No ${esc(m.n.toLowerCase())} data yet</text>`;return}
+  const small=W<520,L=small?2:52,Rm=small?6:14,Tp=small?22:16,B=30;
+  const others=m.k==='waist'?[]:A.R.filter(r=>r[m.k]!=null&&!A.used.has(r.id)).map(r=>({n:dnum(r.day),v:+r[m.k]}));
+  const all=[...s.pts.flatMap(p=>[p.v,p.t+s.band,p.t-s.band]),...others.map(o=>o.v)];
+  let y0=Math.min(...all),y1=Math.max(...all);const pad=(y1-y0)*.08||.5;y0-=pad;y1+=pad;
+  let x0=Math.min(...s.pts.map(p=>p.n),...others.map(o=>o.n))-1,x1=Math.max(s.pts.at(-1).n,...others.map(o=>o.n))+1;
+  const X=n=>L+(n-x0)/(x1-x0)*(W-L-Rm),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(H-Tp-B);
+  let g='';
+  for(const st of A.allStarts){const a=Math.max(st-7,x0),b=Math.min(st,x1);if(b>a)g+=`<rect x="${X(a)}" y="${Tp}" width="${X(b)-X(a)}" height="${H-Tp-B}" style="fill:var(--slate)" opacity=".7"/>`}
+  for(const st of A.starts)if(st>=x0&&st<=x1)g+=`<line x1="${X(st)}" x2="${X(st)}" y1="${Tp}" y2="${H-B}" style="stroke:var(--slx)" stroke-width="2"/>`;
+  let yl='';const ticks=small?4:5;for(let i=0;i<=ticks;i++){const v=y0+(y1-y0)*i/ticks;g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/>`;yl+=`${small?`<text x="${L+2}" y="${Y(v)-5}" font-size="11" font-family="Manrope,sans-serif" fill="currentColor" opacity=".75" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">${v.toFixed(m.dp)}${i===ticks?' '+esc(m.u):''}</text>`:`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${v.toFixed(m.dp)}</text>`}`}
+  const nx=small?3:6;for(let i=0;i<=nx;i++){const n=Math.round(x0+(x1-x0)*i/nx);g+=`<text x="${X(n)}" y="${H-8}" text-anchor="${i===0?'start':i===nx?'end':'middle'}" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${esc(fmtD(dstr(n)))}</text>`}
+  const up=s.pts.map(p=>`${X(p.n)},${Y(p.t+s.band)}`),dn=s.pts.slice().reverse().map(p=>`${X(p.n)},${Y(p.t-s.band)}`);
+  g+=`<polygon points="${[...up,...dn].join(' ')}" style="fill:var(--sage)" opacity=".6"/>`;
+  for(const o of others)g+=`<circle cx="${X(o.n)}" cy="${Y(o.v)}" r="3.5" fill="currentColor" opacity=".22"/>`;
+  g+=`<path class="tr" d="M${s.pts.map(p=>`${X(p.n)},${Y(p.t)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for(const p of s.pts){const si=p.id!=null?sel.indexOf(p.id):-1;
+    if(si>=0)g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="10" fill="none" style="stroke:var(--ink)" stroke-width="2"/><text x="${X(p.n)}" y="${Y(p.v)-15}" text-anchor="middle" font-size="12" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${si?'B':'A'}</text>`;
+    g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="5" style="fill:${si>=0?'var(--ink)':'var(--sage)'};stroke:var(--ink)" stroke-width="1.5"/>`;
+    if(p.id!=null)g+=`<circle class="hit" data-id="${+p.id}" cx="${X(p.n)}" cy="${Y(p.v)}" r="16" fill="transparent" style="cursor:pointer"><title>${esc(fmtD(dstr(p.n)))}: ${esc(p.v.toFixed(m.dp))} ${esc(m.u)}</title></circle>`}
+  const lp=s.pts.at(-1);g+=`<text x="${Math.min(X(lp.n),W-Rm-4)}" y="${Math.max(Y(lp.t)-12,Tp+12)}" text-anchor="end" font-size="13" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(lp.t.toFixed(m.dp)+' '+m.u)}</text>`;
+  svg.innerHTML=g+yl;
+}
+function renderCmp(){
+  const box=$('cmp');if(!A)return;
+  const hint=cur==='waist'?'Switch to another tab to compare two readings.':'Tap two dots on the chart to compare them.';
+  if(sel.length<2){const a=sel[0]!=null?A.R.find(r=>r.id===sel[0]):null;
+    box.innerHTML=`<div class="cmph">${a?`<span><b>A</b> ${esc(fmtD(a.day))} selected. Now tap a second dot.</span>`:`<span>${hint}</span>`}${a?'<button type="button" class="lnk" data-clear="1">Clear</button>':''}</div>`;return}
+  const [ra,rb]=sel.map(id=>A.R.find(r=>r.id===id)).sort((x,y)=>dnum(x.day)-dnum(y.day));
+  const days=dnum(rb.day)-dnum(ra.day)||1;
+  const tr=(k,r)=>A.series[k]?.pts.find(p=>p.id===r.id)?.t;
+  const rowsDef=[['weight_kg','Weight','kg',2],['fat_mass_kg','Fat mass','kg',2],['body_fat_pct','Body fat','%',1],['skeletal_muscle_kg','Skeletal muscle','kg',2],['trunk_fat_kg','Trunk fat','kg',2],['lean_mass_kg','Lean mass','kg',2],['visceral_fat','Visceral fat','',0]];
+  const body=rowsDef.map(([k,n,u,dp])=>{const va=ra[k],vb=rb[k];if(va==null||vb==null)return'';
+    const d=vb-va;const ser=A.series[k];const ta=ser&&tr(k,ra),tb=ser&&tr(k,rb);const td=ta!=null&&tb!=null?tb-ta:null;
+    const real=td!=null&&Math.abs(td)>=ser.band;const sg=x=>(x>0?'+':'')+x.toFixed(dp);
+    const verdict=td==null?'':real?`<span class="pill on">${td<0?'Down':'Up'}</span>`:'<span class="pill">Noise</span>';
+    return`<tr><td>${esc(n)}</td><td>${esc((+va).toFixed(dp))}</td><td>${esc((+vb).toFixed(dp))}</td><td>${esc(sg(d))}${u?' '+esc(u):''}</td><td>${td==null?'–':esc(sg(td))+' <span class="dim">('+esc(sg(td/days*7))+'/wk)</span>'}</td><td>${verdict}</td></tr>`}).join('');
+  const near=day=>{const n=dnum(day);return D.w.map(w=>({w,d:Math.abs(dnum(w.measured_on)-n)})).filter(x=>x.d<=4).sort((a,b)=>a.d-b.d)[0]?.w};
+  const wa=near(ra.day),wb=near(rb.day);
+  const waist=wa&&wb&&wa!==wb?`<tr><td>Waist <span class="dim">(nearest)</span></td><td>${esc((+wa.waist_cm).toFixed(1))}</td><td>${esc((+wb.waist_cm).toFixed(1))}</td><td>${esc(((wb.waist_cm-wa.waist_cm)>0?'+':'')+(wb.waist_cm-wa.waist_cm).toFixed(1))} cm</td><td>–</td><td>${Math.abs(wb.waist_cm-wa.waist_cm)>=1?`<span class="pill on">${wb.waist_cm<wa.waist_cm?'Down':'Up'}</span>`:'<span class="pill">Noise</span>'}</td></tr>`:'';
+  const warn=[];
+  for(const [l,r] of [['A',ra],['B',rb]]){if(A.pre(dnum(r.day)))warn.push(`${l} was in a pre-period week, so expect extra water.`);if(r.on_waking!==true)warn.push(`${l} wasn't confirmed as on-waking.`)}
+  box.innerHTML=`<div class="cmph"><span><b>A</b> ${esc(fmtT(ra.measured_at))} → <b>B</b> ${esc(fmtT(rb.measured_at))} · ${days} day${days===1?'':'s'}</span><button type="button" class="lnk" data-clear="1">Clear</button></div>
+  <div class="scroll"><table class="ct stack"><thead><tr><th>Metric</th><th>A</th><th>B</th><th>Raw change</th><th>Trend change</th><th></th></tr></thead><tbody>${body}${waist}</tbody></table></div>
+  <p class="note" style="margin:10px 0 0">Raw change is reading vs reading. Trend change compares the smoothed line at each date and is the one to trust; it counts as Down or Up only when it beats your noise band.${warn.length?' '+esc(warn.join(' ')):''}</p>`;
+}
+$('chart').addEventListener('click',e=>{const h=e.target.closest('[data-id]');if(!h)return;const id=+h.dataset.id;
+  if(sel.includes(id))sel=sel.filter(x=>x!==id);else if(sel.length>=2)sel=[id];else sel=[...sel,id];draw();renderCmp()});
+$('cmp').addEventListener('click',e=>{if(e.target.closest('[data-clear]')){sel=[];draw();renderCmp()}});
+const ro=new ResizeObserver(draw);ro.observe($('figbox'));
+
+/* ---------- actions ---------- */
+async function act(msgId,fn,ok){const el=$(msgId);el.textContent='Saving…';try{const r=await fn();el.textContent=typeof ok==='function'?ok(r):ok;await load()}catch(e){el.textContent='Failed: '+(e.message||e.code||e)}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cur=b.dataset.k;for(const x of $('tabs').children)x.setAttribute('aria-pressed',x.dataset.k===cur);draw();renderCmp()});
+$('fWaist').addEventListener('submit',e=>{e.preventDefault();act('mWaist',async()=>{
+  const{data,error}=await db().from('waist').upsert({measured_on:$('wDate').value,waist_cm:num($('wCm').value)},{onConflict:'measured_on'}).select('id');
+  if(error)throw error;return data},'Saved.')});
+$('fCycle').addEventListener('submit',e=>{e.preventDefault();const k=$('cKind').value;if(!['period_start','period_end'].includes(k))return;act('mCycle',async()=>{
+  const{data,error}=await db().from('cycle_events').insert({event_date:$('cDate').value,kind:k}).select('id');
+  if(error)throw error;return data},'Logged.')});
+$('fTag').addEventListener('submit',e=>{e.preventDefault();const t=$('tTag').value;if(!/^[a-z_]+$/.test(t))return;act('mTag',async()=>{
+  const{data,error}=await db().from('day_tags').insert({tag_date:$('tDate').value,tag:t}).select('id');
+  if(error)throw error;return data},'Tagged.')});
+$('fCal').addEventListener('submit',e=>{e.preventDefault();const me=$('kMeth').value;if(!/^[a-z]+$/.test(me))return;act('mCal',async()=>{
+  const row={measured_on:$('kDate').value,method:me,body_fat_pct:num($('kBf').value),fat_mass_kg:num($('kFm').value),skeletal_muscle_kg:num($('kSm').value),trunk_fat_kg:num($('kTf').value)};
+  const{data,error}=await db().from('calibration').insert(row).select('id');
+  if(error)throw error;return data},'Saved.')});
+document.addEventListener('click',e=>{
+  const d=e.target.closest('button[data-del]');
+  if(d){const[t,id]=d.dataset.del.split(':');if(!['waist','cycle_events','day_tags','calibration'].includes(t))return;
+    if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';setTimeout(()=>{d.dataset.sure='';d.textContent='×'},3000);return}
+    act('mUp',async()=>{const{error}=await db().from(t).delete().eq('id',+id);if(error)throw error},'Deleted.');return}
+  const c=e.target.closest('button[data-cyc]');
+  if(c){const r=D.r.find(x=>x.id===+c.dataset.cyc);if(!r)return;
+    let set;if(r.excluded)set={on_waking:null,excluded:false};else if(r.on_waking===true)set={on_waking:false};else if(r.on_waking===false)set={on_waking:null,excluded:true};else set={on_waking:true};
+    c.textContent='…';act('mUp',async()=>{const{error}=await db().from('readings').update(set).eq('id',+r.id);if(error)throw error},'Updated.')}
+});
+
+/* ---------- auth ---------- */
+$('fAuth').addEventListener('submit',async e=>{
+  e.preventDefault();
+  $('authMsg').textContent='Signing in…';
+  const{error}=await client.auth.signInWithPassword({email:$('aEmail').value,password:$('aPass').value});
+  $('authMsg').textContent=error?error.message:'';
+});
+$('aSignUp').addEventListener('click',async()=>{
+  const email=$('aEmail').value,password=$('aPass').value;
+  if(!email||!password){$('authMsg').textContent='Enter an email and password first.';return}
+  $('authMsg').textContent='Creating account…';
+  const{error}=await client.auth.signUp({email,password});
+  $('authMsg').textContent=error?error.message:'Account created. If email confirmation is on, check your inbox, then sign in.';
+});
+$('signOut').addEventListener('click',()=>client.auth.signOut());
+client.auth.onAuthStateChange((_event,session)=>{showApp(!!session);if(session)load()});
+
+/* ---------- xlsx import ---------- */
+const COLS={weight_kg:'Weight(kg)',body_fat_pct:'Body Fat(%)',bmi:'BMI',fat_mass_kg:'Body Fat Mass(kg)',lean_mass_kg:'Fat-free Body Weight(kg)',skeletal_muscle_kg:'Skeleton Muscle Mass(kg)',skeletal_muscle_pct:'Skeletal Muscle(%)',muscle_mass_kg:'Muscle Mass(kg)',body_water_pct:'Body Water(%)',protein_pct:'Protein(%)',bone_mass_kg:'Bone Mass(kg)',visceral_fat:'Visceral Fat',subcut_fat_pct:'Subcutaneous Fat Percentage(%)',bmr_kcal:'BMR(kcal)',waist_hip_ratio:'Waist-Hip Ratio',trunk_fat_kg:'Trunk body fat mass(kg)',trunk_muscle_kg:'Sinew trunk mass(kg)',arm_l_fat_kg:'left arm body fat mass(kg)',arm_r_fat_kg:'Body fat mass in right arm(kg)',leg_l_fat_kg:'Left leg body fat mass(kg)',leg_r_fat_kg:'body fat mass in right leg(kg)',arm_l_muscle_kg:'Left arm muscle mass(kg)',arm_r_muscle_kg:'Right arm muscle mass(kg)',leg_l_muscle_kg:'left leg muscle mass(kg)',leg_r_muscle_kg:'Right leg muscle mass(kg)'};
+$('file').addEventListener('change',()=>{const f=$('file').files[0];$('fname').textContent=f?f.name:'.xlsx file from the Arboleaf app';$('fname').style.color=f?'var(--ink)':''});
+$('fUp').addEventListener('submit',async e=>{
+  e.preventDefault();const f=$('file').files[0];const el=$('mUp');
+  if(!f){el.textContent='Choose the .xlsx first.';return}
+  if(typeof XLSX==='undefined'){el.textContent='Spreadsheet reader failed to load. Reload and try again.';return}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false,defval:null});
+    const vals=[];
+    for(const r of rows){const t=String(r['Measure Time']||'');const m=t.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/);if(!m)continue;
+      if(num(r['Weight(kg)'])==null)continue;
+      const row={measured_at:`${m[3]}-${m[1]}-${m[2]}T${m[4]}:${m[5]}:${m[6]}+08:00`,source:'arboleaf_xlsx'};
+      for(const[k,c]of Object.entries(COLS)){const raw=r[c];row[k]=num(String(raw??'').trim()==='- -'?null:raw)}
+      vals.push(row)}
+    if(!vals.length){el.textContent='No readings found. Is this the Arboleaf body composition export?';return}
+    const{data,error}=await db().from('readings').upsert(vals,{onConflict:'measured_at',ignoreDuplicates:true}).select('id');
+    if(error)throw error;
+    el.textContent=`${data.length} new of ${vals.length} readings imported (duplicates skipped).`;
+    await load();
+  }catch(err){el.textContent='Could not read the file: '+(err.message||err)}
+});
+
+/* ---------- boot ---------- */
+(async()=>{
+  const{data:{session}}=await client.auth.getSession();
+  showApp(!!session);
+  if(session)load();
+})();
+}
+</script>
+</body></html>
