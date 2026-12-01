@@ -90,12 +90,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cal-day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:13px;min-height:0;padding:0;cursor:pointer;color:var(--txt);border:0;background:none}
 .cal-day:hover{background:var(--kl)}
 .cal-day.out{color:var(--mut);opacity:.35}
-.cal-day.pre{background:var(--slate)}
 .cal-day.inrange{background:var(--mint)}
 .cal-day.start{background:var(--ink);color:var(--bg);font-weight:600}
 .cal-day.end{background:var(--sage);color:var(--ink);font-weight:600}
 .cal-day.sel{outline:2px solid var(--ink);outline-offset:2px}
+.cal-day.pendrange{background:var(--kl);outline:1.5px dashed var(--sage);outline-offset:-2px}
 .cal-day.today:not(.start):not(.end)::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:999px;background:var(--mut)}
+.cal-grid.ro .cal-day{cursor:default}
+.cal-grid.ro .cal-day:hover{background:none}
 .msg{font-size:14px;min-height:1.2em;color:var(--mut)}
 .err{background:var(--kl);border-radius:14px;padding:18px 21px;margin-bottom:18px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -166,10 +168,9 @@ summary{cursor:pointer;color:var(--ink);font:300 23px/1.3 'Cormorant Garamond',G
 
 <form id="fCycle"><h3>Period</h3>
 <div id="cCal" class="cal"></div>
-<input type="hidden" id="cDate" required>
-<label>Event<select id="cKind"><option value="period_start">Period started</option><option value="period_end">Period ended</option></select></label>
-<button class="btn" type="submit">Log</button><div class="msg" id="mCycle"></div><div class="chips" id="cList"></div>
-<p class="note" style="margin:2px 0 0">Tap a day, pick the event, then Log. Filled = start, soft = end, tinted = predicted pre-period week.</p>
+<p class="note" id="calHint" style="margin:2px 0 0">Logged periods are shown below. Tap Edit to log or change one.</p>
+<button type="button" class="btn" id="calEditBtn">Edit</button>
+<div class="msg" id="mCycle"></div><div class="chips" id="cList"></div>
 </form>
 
 <form id="fTag"><h3>Noisy day</h3>
@@ -216,7 +217,7 @@ const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
 const fmtD=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const fmtT=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:TZ});
 const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
-for(const id of['wDate','cDate','tDate','kDate'])$(id).value=today();
+for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 const METRICS=[
  {k:'weight_kg',n:'Weight',u:'kg',band:.5,lim:null,dp:1},
@@ -417,9 +418,6 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('fWaist').addEventListener('submit',e=>{e.preventDefault();act('mWaist',async()=>{
   const{data,error}=await db().from('waist').upsert({measured_on:$('wDate').value,waist_cm:num($('wCm').value)},{onConflict:'measured_on'}).select('id');
   if(error)throw error;return data},'Saved.')});
-$('fCycle').addEventListener('submit',e=>{e.preventDefault();const k=$('cKind').value;if(!['period_start','period_end'].includes(k))return;act('mCycle',async()=>{
-  const{data,error}=await db().from('cycle_events').insert({event_date:$('cDate').value,kind:k}).select('id');
-  if(error)throw error;return data},'Logged.')});
 $('fTag').addEventListener('submit',e=>{e.preventDefault();const t=$('tTag').value;if(!/^[a-z_]+$/.test(t))return;act('mTag',async()=>{
   const{data,error}=await db().from('day_tags').insert({tag_date:$('tDate').value,tag:t}).select('id');
   if(error)throw error;return data},'Tagged.')});
@@ -479,7 +477,7 @@ $('fUp').addEventListener('submit',async e=>{
 });
 
 /* ---------- period calendar ---------- */
-let calY=0,calM=0;
+let calY=0,calM=0,calEditing=false,calSel={start:null,end:null};
 function periodSets(){
   const evs=(D?.c||[]).filter(c=>c.kind!=='ovulation_est').map(c=>({n:dnum(c.event_date),kind:c.kind})).sort((a,b)=>a.n-b.n);
   const starts=new Set(),ends=new Set(),inRange=new Set();
@@ -490,11 +488,15 @@ function periodSets(){
   }
   return{starts,ends,inRange};
 }
+function calUpdateBtn(){
+  $('calEditBtn').textContent=calEditing?'Save changes':'Edit';
+  $('calHint').textContent=calEditing?'Tap the first day of the period, then the last day (or just the first day if it isn’t over yet). Then tap Save changes.':'Logged periods are shown below. Tap Edit to log or change one.';
+}
 function renderCal(){
   const{starts,ends,inRange}=periodSets();
   const first=new Date(Date.UTC(calY,calM,1)),startDow=first.getUTCDay();
   const daysInMonth=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),daysInPrev=new Date(Date.UTC(calY,calM,0)).getUTCDate();
-  const todayN=dnum(today()),selN=$('cDate').value?dnum($('cDate').value):null;
+  const todayN=dnum(today());
   let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="cal-dow">${w}</div>`).join('');
   const total=Math.ceil((startDow+daysInMonth)/7)*7;
   for(let i=0;i<total;i++){
@@ -505,23 +507,41 @@ function renderCal(){
     const cls=['cal-day'];
     if(out)cls.push('out');
     if(n===todayN)cls.push('today');
-    if(A&&A.pre&&A.pre(n))cls.push('pre');
     if(inRange.has(n))cls.push('inrange');
     if(starts.has(n))cls.push('start');
     if(ends.has(n))cls.push('end');
-    if(n===selN)cls.push('sel');
+    if(calEditing){
+      if(calSel.start===n||calSel.end===n)cls.push('sel');
+      if(calSel.start!=null&&calSel.end!=null&&n>calSel.start&&n<calSel.end)cls.push('pendrange');
+    }
     cells+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(fmtD(dstr(n)))}">${dd}</button>`;
   }
-  $('cCal').innerHTML=`<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button><b>${esc(new Date(Date.UTC(calY,calM,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}))}</b><button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid">${cells}</div>`;
+  $('cCal').innerHTML=`<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button><b>${esc(new Date(Date.UTC(calY,calM,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}))}</b><button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid${calEditing?'':' ro'}">${cells}</div>`;
 }
 $('cCal').addEventListener('click',e=>{
   const nav=e.target.closest('.cal-nav');
   if(nav){if(nav.id==='calPrev'){calM--;if(calM<0){calM=11;calY--}}else{calM++;if(calM>11){calM=0;calY++}}renderCal();return}
+  if(!calEditing)return;
   const day=e.target.closest('.cal-day');if(!day)return;
-  $('cDate').value=dstr(+day.dataset.n);
+  const n=+day.dataset.n;
+  if(calSel.start==null||calSel.end!=null)calSel={start:n,end:null};
+  else if(n===calSel.start)calSel={start:null,end:null};
+  else if(n<calSel.start)calSel={start:n,end:null};
+  else calSel.end=n;
   renderCal();
 });
-{const d=new Date(today()+'T00:00:00Z');calY=d.getUTCFullYear();calM=d.getUTCMonth();renderCal();}
+$('calEditBtn').addEventListener('click',async()=>{
+  if(!calEditing){calEditing=true;calSel={start:null,end:null};calUpdateBtn();renderCal();return}
+  const sel=calSel;
+  calEditing=false;calSel={start:null,end:null};calUpdateBtn();renderCal();
+  if(sel.start==null)return;
+  await act('mCycle',async()=>{
+    const rows=[{event_date:dstr(sel.start),kind:'period_start'}];
+    if(sel.end!=null)rows.push({event_date:dstr(sel.end),kind:'period_end'});
+    const{data,error}=await db().from('cycle_events').insert(rows).select('id');
+    if(error)throw error;return data},'Saved.');
+});
+{const d=new Date(today()+'T00:00:00Z');calY=d.getUTCFullYear();calM=d.getUTCMonth();calUpdateBtn();renderCal();}
 
 /* ---------- boot ---------- */
 (async()=>{
