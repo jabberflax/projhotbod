@@ -87,6 +87,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chips{display:flex;flex-wrap:wrap;gap:7px;font-size:14px}
 .chip{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 6px 5px 14px;display:inline-flex;align-items:center;gap:2px}
 .chip button{border:0;background:none;cursor:pointer;min-height:30px;min-width:30px;color:var(--mut)}
+.slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.slide.open{grid-template-rows:1fr}
+.slide>.slide-in{overflow:hidden;min-height:0}
+.slide .chips{padding-top:10px}
 .cal{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:2px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cal-head b{font:500 15px/1.2 Manrope,sans-serif;letter-spacing:-.01em;color:var(--ink)}
@@ -101,6 +105,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cal-day.end{background:var(--sage);color:var(--ink);font-weight:600}
 .cal-day.sel{outline:2px solid var(--ink);outline-offset:2px}
 .cal-day.pendrange{background:var(--kl);outline:1.5px dashed var(--sage);outline-offset:-2px}
+.cal-day.removing{opacity:.35;text-decoration:line-through}
 .cal-day.today:not(.start):not(.end)::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:999px;background:var(--mut)}
 .cal-grid.ro .cal-day{cursor:default}
 .cal-grid.ro .cal-day:hover{background:none}
@@ -175,13 +180,16 @@ summary{cursor:pointer;color:var(--ink);font:300 23px/1.3 'Cormorant Garamond',G
 
 <form id="fWaist"><h3>Waist</h3>
 <div class="row2"><label>Date<input type="date" id="wDate" required></label><label>Waist (cm)<input type="number" id="wCm" step="0.1" min="40" max="150" required inputmode="decimal"></label></div>
-<button class="btn" type="submit">Save waist</button><div class="msg" id="mWaist"></div><div class="chips" id="wList"></div></form>
+<button class="btn" type="submit">Save waist</button><div class="msg" id="mWaist"></div>
+<button type="button" class="lnk" id="wHistBtn" style="justify-self:start">View history</button>
+<div class="slide" id="wSlide"><div class="slide-in"><div class="chips" id="wList"></div></div></div>
+</form>
 
 <form id="fCycle"><h3>Period</h3>
 <div id="cCal" class="cal"></div>
-<p class="note" id="calHint" style="margin:2px 0 0">Logged periods are shown below. Tap Edit to log or change one.</p>
+<p class="note" id="calHint" style="margin:2px 0 0">The calendar shows your logged periods. Tap Edit to add, remove or change one.</p>
 <button type="button" class="btn" id="calEditBtn">Edit</button>
-<div class="msg" id="mCycle"></div><div class="chips" id="cList"></div>
+<div class="msg" id="mCycle"></div>
 </form>
 
 <details class="formcard"><summary>Noisy day</summary>
@@ -371,8 +379,7 @@ function render(){
   $('tabs').innerHTML=METRICS.map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${m.k===cur}">${esc(m.n)}</button>`).join('');
   $('verd').innerHTML=METRICS.map(m=>{const v=verdict(m,A.series[m.k],A.clean.length);const sts=STATES.filter(([k])=>m.lim||k!=='fast');return`<div class="vc${v.hot?' hot':''}"><div class="vh">${icon(m.k)}<h3>${esc(m.n)}</h3></div><div class="st">${esc(v.st)}</div><div class="sts">${sts.map(([k,l])=>`<span${k===v.key?' class="on"':''}>${l}</span>`).join('')}</div>${meter(v,m)}<p>${esc(v.p)}</p></div>`}).join('');
   const chip=(id,label,tbl)=>`<span class="chip">${esc(label)}<button type="button" aria-label="Delete" data-del="${tbl}:${+id}">×</button></span>`;
-  $('wList').innerHTML=D.w.slice(-6).reverse().map(w=>chip(w.id,`${fmtD(w.measured_on)} · ${(+w.waist_cm).toFixed(1)} cm`,'waist')).join('');
-  $('cList').innerHTML=D.c.filter(c=>c.kind!=='ovulation_est').slice(-6).reverse().map(c=>chip(c.id,`${c.kind==='period_start'?'Started':'Ended'} ${fmtD(c.event_date)}`,'cycle_events')).join('');
+  $('wList').innerHTML=D.w.slice().reverse().map(w=>chip(w.id,`${fmtD(w.measured_on)} · ${(+w.waist_cm).toFixed(1)} cm`,'waist')).join('');
   $('tList').innerHTML=D.t.slice(-6).reverse().map(t=>chip(t.id,`${fmtD(t.tag_date)} · ${t.tag.replace(/_/g,' ')}`,'day_tags')).join('');
   $('kList').innerHTML=D.k.slice(-4).reverse().map(k=>chip(k.id,`${fmtD(k.measured_on)} · ${k.method}${k.body_fat_pct!=null?' '+k.body_fat_pct+'%':''}`,'calibration')).join('');
   renderRows();
@@ -436,6 +443,10 @@ const ro=new ResizeObserver(draw);ro.observe($('figbox'));
 /* ---------- actions ---------- */
 async function act(msgId,fn,ok){const el=$(msgId);el.textContent='Saving…';try{const r=await fn();el.textContent=typeof ok==='function'?ok(r):ok;await load()}catch(e){el.textContent='Failed: '+(e.message||e.code||e)}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cur=b.dataset.k;for(const x of $('tabs').children)x.setAttribute('aria-pressed',x.dataset.k===cur);draw();renderCmp()});
+$('wHistBtn').addEventListener('click',()=>{
+  const open=$('wSlide').classList.toggle('open');
+  $('wHistBtn').textContent=open?'Hide history':'View history';
+});
 $('fWaist').addEventListener('submit',e=>{e.preventDefault();act('mWaist',async()=>{
   const{data,error}=await db().from('waist').upsert({measured_on:$('wDate').value,waist_cm:num($('wCm').value)},{onConflict:'measured_on'}).select('id');
   if(error)throw error;return data},'Saved.')});
@@ -514,20 +525,20 @@ $('rAll').addEventListener('click',()=>{$('rFrom').value='';$('rTo').value='';re
 {const t=dnum(today());$('rFrom').value=dstr(t-29);$('rTo').value=today();}
 
 /* ---------- period calendar ---------- */
-let calY=0,calM=0,calEditing=false,calSel={start:null,end:null};
+let calY=0,calM=0,calEditing=false,calSel={start:null,end:null},calRemove=new Set();
 function periodSets(){
-  const evs=(D?.c||[]).filter(c=>c.kind!=='ovulation_est').map(c=>({n:dnum(c.event_date),kind:c.kind})).sort((a,b)=>a.n-b.n);
-  const starts=new Set(),ends=new Set(),inRange=new Set();
+  const evs=(D?.c||[]).filter(c=>c.kind!=='ovulation_est').map(c=>({id:c.id,n:dnum(c.event_date),kind:c.kind})).sort((a,b)=>a.n-b.n);
+  const starts=new Map(),ends=new Map(),inRange=new Set();
   let open=null;
   for(const e of evs){
-    if(e.kind==='period_start'){starts.add(e.n);open=e.n}
-    else{ends.add(e.n);if(open!=null){for(let d=open+1;d<e.n;d++)inRange.add(d);open=null}}
+    if(e.kind==='period_start'){starts.set(e.n,e.id);open=e.n}
+    else{ends.set(e.n,e.id);if(open!=null){for(let d=open+1;d<e.n;d++)inRange.add(d);open=null}}
   }
   return{starts,ends,inRange};
 }
 function calUpdateBtn(){
   $('calEditBtn').textContent=calEditing?'Save changes':'Edit';
-  $('calHint').textContent=calEditing?'Tap the first day of the period, then the last day (or just the first day if it isn’t over yet). Then tap Save changes.':'Logged periods are shown below. Tap Edit to log or change one.';
+  $('calHint').textContent=calEditing?'Tap a logged day to remove it, or tap two new days to set a start and end (or just one, if it isn’t over yet). Then tap Save changes.':'The calendar shows your logged periods. Tap Edit to add, remove or change one.';
 }
 function renderCal(){
   const{starts,ends,inRange}=periodSets();
@@ -547,6 +558,8 @@ function renderCal(){
     if(inRange.has(n))cls.push('inrange');
     if(starts.has(n))cls.push('start');
     if(ends.has(n))cls.push('end');
+    const sId=starts.get(n),eId=ends.get(n);
+    if((sId!=null&&calRemove.has(sId))||(eId!=null&&calRemove.has(eId)))cls.push('removing');
     if(calEditing){
       if(calSel.start===n||calSel.end===n)cls.push('sel');
       if(calSel.start!=null&&calSel.end!=null&&n>calSel.start&&n<calSel.end)cls.push('pendrange');
@@ -561,6 +574,12 @@ $('cCal').addEventListener('click',e=>{
   if(!calEditing)return;
   const day=e.target.closest('.cal-day');if(!day)return;
   const n=+day.dataset.n;
+  const{starts,ends}=periodSets();
+  const ids=[starts.get(n),ends.get(n)].filter(id=>id!=null);
+  if(ids.length){
+    for(const id of ids){if(calRemove.has(id))calRemove.delete(id);else calRemove.add(id)}
+    renderCal();return;
+  }
   if(calSel.start==null||calSel.end!=null)calSel={start:n,end:null};
   else if(n===calSel.start)calSel={start:null,end:null};
   else if(n<calSel.start)calSel={start:n,end:null};
@@ -568,15 +587,24 @@ $('cCal').addEventListener('click',e=>{
   renderCal();
 });
 $('calEditBtn').addEventListener('click',async()=>{
-  if(!calEditing){calEditing=true;calSel={start:null,end:null};calUpdateBtn();renderCal();return}
-  const sel=calSel;
-  calEditing=false;calSel={start:null,end:null};calUpdateBtn();renderCal();
-  if(sel.start==null)return;
+  if(!calEditing){calEditing=true;calSel={start:null,end:null};calRemove=new Set();calUpdateBtn();renderCal();return}
+  const sel=calSel,rem=[...calRemove];
+  calEditing=false;calSel={start:null,end:null};calRemove=new Set();calUpdateBtn();renderCal();
+  if(sel.start==null&&!rem.length)return;
   await act('mCycle',async()=>{
-    const rows=[{event_date:dstr(sel.start),kind:'period_start'}];
-    if(sel.end!=null)rows.push({event_date:dstr(sel.end),kind:'period_end'});
-    const{data,error}=await db().from('cycle_events').insert(rows).select('id');
-    if(error)throw error;return data},'Saved.');
+    if(rem.length){
+      const{error}=await db().from('cycle_events').delete().in('id',rem);
+      if(error)throw error;
+    }
+    let data=[];
+    if(sel.start!=null){
+      const rows=[{event_date:dstr(sel.start),kind:'period_start'}];
+      if(sel.end!=null)rows.push({event_date:dstr(sel.end),kind:'period_end'});
+      const r=await db().from('cycle_events').insert(rows).select('id');
+      if(r.error)throw r.error;
+      data=r.data;
+    }
+    return data},'Saved.');
 });
 {const d=new Date(today()+'T00:00:00Z');calY=d.getUTCFullYear();calM=d.getUTCMonth();calUpdateBtn();renderCal();}
 
