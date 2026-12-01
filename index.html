@@ -61,6 +61,12 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .mt .ml{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:5px}
 .forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
 form{background:var(--mint);border-radius:14px;padding:28px;display:grid;gap:14px;align-content:start}
+.forms details.formcard{background:var(--mint);border-radius:14px;padding:0;align-content:start}
+.formcard summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 24px;min-height:44px;font:500 17px/1.3 Manrope,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.formcard summary::-webkit-details-marker{display:none}
+.formcard summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
+.formcard[open] summary::after{transform:rotate(-135deg)}
+.formcard>form{background:none;padding:0 24px 24px;border-radius:0}
 label{font-size:13px;color:var(--txt);display:grid;gap:5px}
 input,select{border:1px solid transparent;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:46px;width:100%;-webkit-appearance:none;appearance:none;font-family:Manrope,sans-serif;font-size:16px}
 input[type=date]{display:block;text-align:left;line-height:24px}
@@ -109,6 +115,11 @@ tr.dim td{color:var(--mut)}tr.dim td button{background:var(--line)}
 details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
 summary{cursor:pointer;color:var(--ink);font:300 23px/1.3 'Cormorant Garamond',Georgia,serif;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
+.scroll.scrollY{max-height:440px;overflow-y:auto}
+.scrollY thead th{position:sticky;top:0;background:var(--bg);z-index:1}
+.filterbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--kl);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.filterbar label{font-size:13px;color:var(--txt);display:grid;gap:4px;min-width:140px}
+.filterbar input{min-height:40px;padding:8px 12px}
 .note{font-size:14px;color:var(--mut);margin:-8px 0 14px}
 .topbar{display:flex;justify-content:flex-end;padding:14px max(5vw,16px) 0}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
@@ -173,23 +184,35 @@ summary{cursor:pointer;color:var(--ink);font:300 23px/1.3 'Cormorant Garamond',G
 <div class="msg" id="mCycle"></div><div class="chips" id="cList"></div>
 </form>
 
-<form id="fTag"><h3>Noisy day</h3>
+<details class="formcard"><summary>Noisy day</summary>
+<form id="fTag">
 <div class="row2"><label>Date<input type="date" id="tDate" required></label><label>Reason<select id="tTag">
 <option value="short_sleep">Short sleep</option><option value="salty_or_alcohol">Salty / alcohol night</option><option value="hard_leg_day">Hard leg day before</option><option value="sick">Sick</option><option value="travel">Travel</option><option value="other">Other</option></select></label></div>
-<button class="btn" type="submit">Tag day</button><div class="msg" id="mTag"></div><div class="chips" id="tList"></div></form>
+<button class="btn" type="submit">Tag day</button><div class="msg" id="mTag"></div><div class="chips" id="tList"></div>
+</form>
+</details>
 
-<form id="fCal"><h3>Evolt / DEXA result</h3>
+<details class="formcard"><summary>Evolt / DEXA result</summary>
+<form id="fCal">
 <div class="row2"><label>Date<input type="date" id="kDate" required></label><label>Method<select id="kMeth"><option value="evolt">Evolt</option><option value="dexa">DEXA</option><option value="other">Other</option></select></label></div>
 <div class="row2"><label>Body fat %<input type="number" id="kBf" step="0.1" inputmode="decimal"></label><label>Fat mass kg<input type="number" id="kFm" step="0.01" inputmode="decimal"></label></div>
 <div class="row2"><label>Skeletal muscle kg<input type="number" id="kSm" step="0.01" inputmode="decimal"></label><label>Trunk fat kg<input type="number" id="kTf" step="0.01" inputmode="decimal"></label></div>
-<button class="btn" type="submit">Save result</button><div class="msg" id="mCal"></div><div class="chips" id="kList"></div></form>
+<button class="btn" type="submit">Save result</button><div class="msg" id="mCal"></div><div class="chips" id="kList"></div>
+</form>
+</details>
 </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
 <p class="eb">History</p><h2>Readings</h2>
 <p class="note">Each day the trend uses one reading: the one marked "on waking", otherwise the first of the day. Tap to change.</p>
-<div class="scroll"><table><thead><tr><th>Time</th><th>Weight</th><th>Fat %</th><th>Fat kg</th><th>Muscle kg</th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="filterbar">
+<label>From<input type="date" id="rFrom"></label>
+<label>To<input type="date" id="rTo"></label>
+<button type="button" class="lnk" id="rAll" style="background:var(--bg)">Show all</button>
+<span class="note" id="rowsCount" style="margin:0 0 0 auto;align-self:center"></span>
+</div>
+<div class="scroll scrollY"><table><thead><tr><th>Time</th><th>Weight</th><th>Fat %</th><th>Fat kg</th><th>Muscle kg</th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
 <details style="margin-top:24px"><summary>How the filtering works</summary>
 <p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
 <p>The trend is a time-weighted moving average (about a 10-day memory). Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
@@ -352,9 +375,7 @@ function render(){
   $('cList').innerHTML=D.c.filter(c=>c.kind!=='ovulation_est').slice(-6).reverse().map(c=>chip(c.id,`${c.kind==='period_start'?'Started':'Ended'} ${fmtD(c.event_date)}`,'cycle_events')).join('');
   $('tList').innerHTML=D.t.slice(-6).reverse().map(t=>chip(t.id,`${fmtD(t.tag_date)} · ${t.tag.replace(/_/g,' ')}`,'day_tags')).join('');
   $('kList').innerHTML=D.k.slice(-4).reverse().map(k=>chip(k.id,`${fmtD(k.measured_on)} · ${k.method}${k.body_fat_pct!=null?' '+k.body_fat_pct+'%':''}`,'calibration')).join('');
-  $('rows').innerHTML=A.R.slice().reverse().slice(0,40).map(r=>{
-    const u=A.used.has(r.id);const st=r.excluded?'Excluded':r.on_waking===true?'On waking':r.on_waking===false?'Not waking':u?'Used (first of day)':r.body_fat_pct==null?'Weight only':'Ignored';
-    return`<tr class="${u?'':'dim'}"><td>${esc(fmtT(r.measured_at))}</td><td>${esc((+r.weight_kg).toFixed(2))}</td><td>${r.body_fat_pct==null?'–':esc((+r.body_fat_pct).toFixed(1))}</td><td>${r.fat_mass_kg==null?'–':esc((+r.fat_mass_kg).toFixed(2))}</td><td>${r.skeletal_muscle_kg==null?'–':esc((+r.skeletal_muscle_kg).toFixed(2))}</td><td><button type="button" data-cyc="${+r.id}">${esc(st)}</button></td></tr>`}).join('');
+  renderRows();
   draw();renderCal();renderCmp();
 }
 
@@ -475,6 +496,22 @@ $('fUp').addEventListener('submit',async e=>{
     await load();
   }catch(err){el.textContent='Could not read the file: '+(err.message||err)}
 });
+
+/* ---------- readings filter ---------- */
+function renderRows(){
+  if(!A)return;
+  const from=$('rFrom').value?dnum($('rFrom').value):null;
+  const to=$('rTo').value?dnum($('rTo').value):null;
+  const rows=A.R.filter(r=>{const n=dnum(r.day);return(from==null||n>=from)&&(to==null||n<=to)});
+  $('rowsCount').textContent=`${rows.length} reading${rows.length===1?'':'s'}`;
+  $('rows').innerHTML=rows.slice().reverse().map(r=>{
+    const u=A.used.has(r.id);const st=r.excluded?'Excluded':r.on_waking===true?'On waking':r.on_waking===false?'Not waking':u?'Used (first of day)':r.body_fat_pct==null?'Weight only':'Ignored';
+    return`<tr class="${u?'':'dim'}"><td>${esc(fmtT(r.measured_at))}</td><td>${esc((+r.weight_kg).toFixed(2))}</td><td>${r.body_fat_pct==null?'–':esc((+r.body_fat_pct).toFixed(1))}</td><td>${r.fat_mass_kg==null?'–':esc((+r.fat_mass_kg).toFixed(2))}</td><td>${r.skeletal_muscle_kg==null?'–':esc((+r.skeletal_muscle_kg).toFixed(2))}</td><td><button type="button" data-cyc="${+r.id}">${esc(st)}</button></td></tr>`}).join('');
+}
+$('rFrom').addEventListener('change',renderRows);
+$('rTo').addEventListener('change',renderRows);
+$('rAll').addEventListener('click',()=>{$('rFrom').value='';$('rTo').value='';renderRows()});
+{const t=dnum(today());$('rFrom').value=dstr(t-29);$('rTo').value=today();}
 
 /* ---------- period calendar ---------- */
 let calY=0,calM=0,calEditing=false,calSel={start:null,end:null};
