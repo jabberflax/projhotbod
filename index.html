@@ -81,6 +81,21 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chips{display:flex;flex-wrap:wrap;gap:7px;font-size:14px}
 .chip{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 6px 5px 14px;display:inline-flex;align-items:center;gap:2px}
 .chip button{border:0;background:none;cursor:pointer;min-height:30px;min-width:30px;color:var(--mut)}
+.cal{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:2px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font:500 15px/1.2 Manrope,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.cal-nav{border:0;background:var(--kl);color:var(--ink);border-radius:999px;width:32px;height:32px;min-height:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;line-height:1}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-dow{font-size:11px;color:var(--mut);padding-bottom:4px}
+.cal-day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:13px;min-height:0;padding:0;cursor:pointer;color:var(--txt);border:0;background:none}
+.cal-day:hover{background:var(--kl)}
+.cal-day.out{color:var(--mut);opacity:.35}
+.cal-day.pre{background:var(--slate)}
+.cal-day.inrange{background:var(--mint)}
+.cal-day.start{background:var(--ink);color:var(--bg);font-weight:600}
+.cal-day.end{background:var(--sage);color:var(--ink);font-weight:600}
+.cal-day.sel{outline:2px solid var(--ink);outline-offset:2px}
+.cal-day.today:not(.start):not(.end)::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:999px;background:var(--mut)}
 .msg{font-size:14px;min-height:1.2em;color:var(--mut)}
 .err{background:var(--kl);border-radius:14px;padding:18px 21px;margin-bottom:18px;color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -150,8 +165,12 @@ summary{cursor:pointer;color:var(--ink);font:300 23px/1.3 'Cormorant Garamond',G
 <button class="btn" type="submit">Save waist</button><div class="msg" id="mWaist"></div><div class="chips" id="wList"></div></form>
 
 <form id="fCycle"><h3>Period</h3>
-<div class="row2"><label>Date<input type="date" id="cDate" required></label><label>Event<select id="cKind"><option value="period_start">Period started</option><option value="period_end">Period ended</option></select></label></div>
-<button class="btn" type="submit">Log</button><div class="msg" id="mCycle"></div><div class="chips" id="cList"></div></form>
+<div id="cCal" class="cal"></div>
+<input type="hidden" id="cDate" required>
+<label>Event<select id="cKind"><option value="period_start">Period started</option><option value="period_end">Period ended</option></select></label>
+<button class="btn" type="submit">Log</button><div class="msg" id="mCycle"></div><div class="chips" id="cList"></div>
+<p class="note" style="margin:2px 0 0">Tap a day, pick the event, then Log. Filled = start, soft = end, tinted = predicted pre-period week.</p>
+</form>
 
 <form id="fTag"><h3>Noisy day</h3>
 <div class="row2"><label>Date<input type="date" id="tDate" required></label><label>Reason<select id="tTag">
@@ -335,7 +354,7 @@ function render(){
   $('rows').innerHTML=A.R.slice().reverse().slice(0,40).map(r=>{
     const u=A.used.has(r.id);const st=r.excluded?'Excluded':r.on_waking===true?'On waking':r.on_waking===false?'Not waking':u?'Used (first of day)':r.body_fat_pct==null?'Weight only':'Ignored';
     return`<tr class="${u?'':'dim'}"><td>${esc(fmtT(r.measured_at))}</td><td>${esc((+r.weight_kg).toFixed(2))}</td><td>${r.body_fat_pct==null?'–':esc((+r.body_fat_pct).toFixed(1))}</td><td>${r.fat_mass_kg==null?'–':esc((+r.fat_mass_kg).toFixed(2))}</td><td>${r.skeletal_muscle_kg==null?'–':esc((+r.skeletal_muscle_kg).toFixed(2))}</td><td><button type="button" data-cyc="${+r.id}">${esc(st)}</button></td></tr>`}).join('');
-  draw();renderCmp();
+  draw();renderCal();renderCmp();
 }
 
 function draw(){
@@ -458,6 +477,51 @@ $('fUp').addEventListener('submit',async e=>{
     await load();
   }catch(err){el.textContent='Could not read the file: '+(err.message||err)}
 });
+
+/* ---------- period calendar ---------- */
+let calY=0,calM=0;
+function periodSets(){
+  const evs=(D?.c||[]).filter(c=>c.kind!=='ovulation_est').map(c=>({n:dnum(c.event_date),kind:c.kind})).sort((a,b)=>a.n-b.n);
+  const starts=new Set(),ends=new Set(),inRange=new Set();
+  let open=null;
+  for(const e of evs){
+    if(e.kind==='period_start'){starts.add(e.n);open=e.n}
+    else{ends.add(e.n);if(open!=null){for(let d=open+1;d<e.n;d++)inRange.add(d);open=null}}
+  }
+  return{starts,ends,inRange};
+}
+function renderCal(){
+  const{starts,ends,inRange}=periodSets();
+  const first=new Date(Date.UTC(calY,calM,1)),startDow=first.getUTCDay();
+  const daysInMonth=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),daysInPrev=new Date(Date.UTC(calY,calM,0)).getUTCDate();
+  const todayN=dnum(today()),selN=$('cDate').value?dnum($('cDate').value):null;
+  let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="cal-dow">${w}</div>`).join('');
+  const total=Math.ceil((startDow+daysInMonth)/7)*7;
+  for(let i=0;i<total;i++){
+    const dn=i-startDow+1;let y=calY,m=calM,dd=dn,out=false;
+    if(dn<1){dd=daysInPrev+dn;m=calM-1;out=true;if(m<0){m=11;y--}}
+    else if(dn>daysInMonth){dd=dn-daysInMonth;m=calM+1;out=true;if(m>11){m=0;y++}}
+    const n=Math.round(Date.UTC(y,m,dd)/864e5);
+    const cls=['cal-day'];
+    if(out)cls.push('out');
+    if(n===todayN)cls.push('today');
+    if(A&&A.pre&&A.pre(n))cls.push('pre');
+    if(inRange.has(n))cls.push('inrange');
+    if(starts.has(n))cls.push('start');
+    if(ends.has(n))cls.push('end');
+    if(n===selN)cls.push('sel');
+    cells+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(fmtD(dstr(n)))}">${dd}</button>`;
+  }
+  $('cCal').innerHTML=`<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button><b>${esc(new Date(Date.UTC(calY,calM,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}))}</b><button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid">${cells}</div>`;
+}
+$('cCal').addEventListener('click',e=>{
+  const nav=e.target.closest('.cal-nav');
+  if(nav){if(nav.id==='calPrev'){calM--;if(calM<0){calM=11;calY--}}else{calM++;if(calM>11){calM=0;calY++}}renderCal();return}
+  const day=e.target.closest('.cal-day');if(!day)return;
+  $('cDate').value=dstr(+day.dataset.n);
+  renderCal();
+});
+{const d=new Date(today()+'T00:00:00Z');calY=d.getUTCFullYear();calM=d.getUTCMonth();renderCal();}
 
 /* ---------- boot ---------- */
 (async()=>{
