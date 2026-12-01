@@ -36,7 +36,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .tabs button{border:0;background:none;color:var(--mut);border-radius:14px;padding:10px 6px;min-height:64px;width:72px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .tabs button svg{width:20px;height:20px;flex:none;filter:url(#sketch)}
 .tabs button span{font-size:11px;line-height:1.2;text-align:center;white-space:normal}
-.tabs button[aria-pressed=true]{background:var(--sage);color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--slx);color:var(--ink)}
 .tabs button[aria-pressed=true] span{font-weight:600}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
@@ -260,6 +260,7 @@ const fmtT=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',
 const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
+const TAB_METRICS=m=>!['fat_mass_kg','waist'].includes(m.k);
 const METRICS=[
  {k:'weight_kg',n:'Weight',u:'kg',band:.5,lim:null,dp:1},
  {k:'fat_mass_kg',n:'Fat mass',u:'kg',band:.45,lim:.5,dp:1},
@@ -387,7 +388,7 @@ function render(){
    ['Waist',Wa.pts.length?`${Wa.pts.at(-1).v.toFixed(1)} cm`:'–',Wa.pts.length?fmtD(dstr(Wa.pts.at(-1).n)):'not logged'],
    ['Cycle',A.cycleDay?`Day ${A.cycleDay}`:'–',A.cycleDay?(A.pre(dnum(today()))?'pre-period: expect water':`~${A.cyc}-day cycle`):'log a period start']];
   $('figs').innerHTML=figs.map(([a,b,c])=>`<div class="fg"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('');
-  $('tabs').innerHTML=METRICS.map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${m.k===cur}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.k]||''}</svg><span>${esc(m.n)}</span></button>`).join('');
+  $('tabs').innerHTML=METRICS.filter(TAB_METRICS).map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${m.k===cur}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.k]||''}</svg><span>${esc(m.n)}</span></button>`).join('');
   $('verd').innerHTML=METRICS.map(m=>{const v=verdict(m,A.series[m.k],A.clean.length);const sts=STATES.filter(([k])=>m.lim||k!=='fast');return`<div class="vc${v.hot?' hot':''}"><div class="vh">${icon(m.k)}<h3>${esc(m.n)}</h3></div><div class="st">${esc(v.st)}</div><div class="sts">${sts.map(([k,l])=>`<span${k===v.key?' class="on"':''}>${l}</span>`).join('')}</div>${meter(v,m)}<p>${esc(v.p)}</p></div>`}).join('');
   const chip=(id,label,tbl)=>`<span class="chip">${esc(label)}<button type="button" aria-label="Delete" data-del="${tbl}:${+id}">×</button></span>`;
   $('wList').innerHTML=D.w.slice().reverse().map(w=>chip(w.id,`${fmtD(w.measured_on)} · ${(+w.waist_cm).toFixed(1)} cm`,'waist')).join('');
