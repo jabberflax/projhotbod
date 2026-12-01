@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@400;500;600&display=swap&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffefc,#0c1a0f);--ink:light-dark(#0f3e17,#e3efe1);--txt:light-dark(#222222,#d3dfd1);--mut:light-dark(#5b6a5d,#9fb3a2);--line:light-dark(#efeeeb,#1f3324);--kl:light-dark(#e1f4df,#132a17);--mint:light-dark(#cfe7d3,#163019);--sage:light-dark(#b1dbb8,#1f4426);--slate:light-dark(#b6ced5,#1a2c31);--slx:light-dark(#7fa1ab,#6f939d);--hov:light-dark(#0c2f10,#ffffff)}
+:root{color-scheme:light dark;--bg:light-dark(#fffbfa,#1b1014);--ink:light-dark(#7a1f46,#f6d4e4);--txt:light-dark(#2b2222,#ecd9de);--mut:light-dark(#8a6c75,#b494a1);--line:light-dark(#f3e4e9,#342028);--kl:light-dark(#fdeef3,#2b1721);--mint:light-dark(#fbdce7,#34181f);--sage:light-dark(#f3bcd2,#4a2430);--slate:light-dark(#ddc0c9,#3a262e);--slx:light-dark(#ba7f93,#a9798a);--hov:light-dark(#4a1230,#ffffff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -71,8 +71,8 @@ label{font-size:13px;color:var(--txt);display:grid;gap:5px}
 input,select{border:1px solid transparent;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:46px;width:100%;-webkit-appearance:none;appearance:none;font-family:Manrope,sans-serif;font-size:16px}
 input[type=date]{display:block;text-align:left;line-height:24px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
-input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75;width:18px;height:18px;padding:2px;border-radius:999px;background:var(--kl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3e17' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/16px no-repeat;color:transparent}
-select{padding-right:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3e17' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;cursor:pointer}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75;width:18px;height:18px;padding:2px;border-radius:999px;background:var(--kl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a1f46' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/16px no-repeat;color:transparent}
+select{padding-right:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a1f46' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;cursor:pointer}
 input:hover,select:hover{border-color:var(--sage)}
 input::placeholder{color:var(--mut)}
 .file{position:relative;display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;cursor:pointer;border:1px dashed var(--sage)}
