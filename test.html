@@ -161,6 +161,11 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .warns span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500}
 .warns svg{width:15px;height:15px;flex:none}
 .fg.flip .face.cyc b{font-size:17px;line-height:1.25;white-space:normal;margin:6px 0 4px}
+.cl{display:flex;align-items:center;gap:.28em}
+.cl+.cl{margin-top:.08em}
+.cl .bx{width:.78em;height:.78em;flex:none;overflow:visible}
+.wv{position:relative;display:inline-block}
+.wv svg{position:absolute;left:0;bottom:-.1em;width:100%;height:.2em;overflow:visible}
 td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
@@ -466,20 +471,25 @@ function render(){
   const wks=Math.max(1,Math.min(4,(F.span28||F.span||7)/7));
   const fMove=fr!=null?fr*wks:null,lMove=lr!=null?lr*wks:null;
   const [lo,hi]=GOAL.target_kg_per_week||[-0.25,-0.15];
-  let head,hot=false;
+  let lines=null,head;
   if(A.clean.length<5||fr==null||lr==null)head=`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`;
   else{const fDn=fMove<=-F.band,fUp=fMove>=F.band,lDn=lMove<=-L.band,lUp=lMove>=L.band;
-    if(fDn&&lDn)head='Cutting too hard';
-    else if(fDn&&lr>=-0.05)head='Recomp working',hot=true;
-    else if(fDn)head='Losing fat · lean dipping';
-    else if(fUp)head='Fat creeping up';
-    else if(lUp)head='Building lean',hot=true;
-    else head='Holding: no clear change yet'}
-  $('title').textContent=head;
-  const tick=hot?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;filter:url(#sketch)"><path d="M5 13l4 4L19 7"/></svg>':'';
+    if(fDn&&lDn)lines=[['Losing fat','ok'],['Losing lean too','warn']];
+    else if(fDn&&lr>=-0.05)lines=[['Losing fat','ok'],['Lean holding','ok']];
+    else if(fDn)lines=[['Losing fat','ok'],['Lean dipping','warn']];
+    else if(fUp)lines=[['Fat creeping up','warn']];
+    else if(lUp)lines=[['Building lean','ok'],['Fat steady','neutral']];
+    else lines=[['Holding steady','neutral']]}
+  const BOX='<path d="M4 5 C11 4,19 5,26 4 C27 11,26 19,27 26 C19 27,11 26,4 27 C3 19,4 11,4 5 Z" style="fill:var(--bg);stroke:var(--ink)" stroke-width="2"/>';
+  const MARK={ok:'<path d="M7 16 C10 18,12 21,13 24 C17 14,23 6,30 0" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round"/>',
+    warn:'<path d="M10 15.5 C13 14.5,17 15,20 15" stroke="#e0703f" stroke-width="3" stroke-linecap="round"/>',neutral:''};
+  const WAVE='<svg viewBox="0 0 180 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 Q10 0 18 5 T34 5 T50 5 T66 5 T82 5 T98 5 T114 5 T130 5 T146 5 T162 5 T178 5" fill="none" stroke="#e0703f" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  if(lines){$('title').innerHTML=lines.map(([t,st])=>`<span class="cl"><svg class="bx" viewBox="0 0 30 30" aria-hidden="true">${BOX}${MARK[st]}</svg><span${st==='warn'?' class="wv"':''}>${esc(t)}${st==='warn'?WAVE:''}</span></span>`).join('');
+    $('title').setAttribute('aria-label',lines.map(([t,st])=>`${t}${st==='ok'?' (on track)':st==='warn'?' (watch)':''}`).join(', '))}
+  else{$('title').textContent=head;$('title').removeAttribute('aria-label')}
   const rr=(x,u)=>x==null?'pending':`${sg(x,2)} ${u}/wk`;
   $('sub').innerHTML=A.clean.length<5?'Weigh in right after waking each day. The verdict firms up after about a week.':
-    tick+esc(`Fat ${rr(fr,'kg')} · lean ${rr(lr,'kg')}`);
+    esc(`Fat ${rr(fr,'kg')} · lean ${rr(lr,'kg')}`);
   // ---- goal progress bar (DEXA-calibrated only: the target is on the DEXA scale)
   const bfNow=lastT(P);
   const bf0=base?(tAt(P,base.n)??base.bf):null;
@@ -537,8 +547,9 @@ function cyclePhase(){
   const end=D.c.filter(c=>c.kind==='period_end').map(c=>dnum(c.event_date)).filter(n=>n>=start&&n<=start+10).sort((a,b)=>a-b)[0];
   const pl=end!=null?end-start+1:5,ov=cyc-14;
   const k=d>cyc?'late':d<=pl?'period':d<ov-1?'follicular':d<=ov+1?'ovulation':d>cyc-7?'pre':'luteal';
-  const left=cyc-d+1;
-  return{day:d,...PHASES[k],front:k==='late'?`${d-cyc} day${d-cyc===1?'':'s'} late`:`${PHASES[k].phase} · period in ~${left}d`};
+  const pEnd={period:pl,follicular:ov-2,ovulation:ov+1,luteal:cyc-7,pre:cyc}[k];
+  const left=pEnd!=null?pEnd-d+1:0;
+  return{day:d,...PHASES[k],front:k==='late'?`${d-cyc} day${d-cyc===1?'':'s'} late`:`${PHASES[k].phase.replace(' (est.)','')} phase · ~${left} day${left===1?'':'s'} left`};
 }
 function renderFigs(){
   $('figs').innerHTML=FIGS.map(([k,a,b,c,d])=>{
