@@ -149,7 +149,6 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
 .seg button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font:500 13px/1 Manrope,sans-serif;color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.calnote{font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut);margin:8px 0 0}
 td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
@@ -182,7 +181,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <p class="eb">Body trend</p>
 <h1 id="title">Body trend</h1>
 <p id="sub">Loading your readings from Supabase…</p>
-<div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA-calibrated</button><button type="button" data-mode="raw" aria-pressed="false">Scale raw</button></div><p class="calnote" id="calNote"></p></div>
+<div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA-calibrated</button><button type="button" data-mode="raw" aria-pressed="false">Scale raw</button></div></div>
 <div class="figs" id="figs"></div>
 </div></div></section>
 
@@ -436,24 +435,20 @@ function render(){
   const tick=wg.onTarget?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;filter:url(#sketch)"><path d="M5 13l4 4L19 7"/></svg>':'';
   $('sub').innerHTML=A.clean.length<5?'Weigh in right after waking each day. The verdicts firm up after about a week.':tick+esc(wg.detail)+(A.assumedShare>.5?' Provisional: most recent readings weren\'t confirmed as on-waking.':'');
   const cal=isCal();
-  const AR=cal?analyse(D.rr):null; // raw scale series, for the "scale" sub-lines
   const P=A.series.body_fat_pct;
   $('modeBox').hidden=!D.offs.length;
-  if(D.offs.length){const lo=D.offs.at(-1);
-    $('calNote').textContent=cal?`Fat values calibrated to ${lo.method.toUpperCase()} ${fmtD(lo.date)} · scale under-reads fat by ${lo.fat.toFixed(1)} kg`:`Showing the scale's own numbers · DEXA ${fmtD(lo.date)} says it under-reads fat by ${lo.fat.toFixed(1)} kg`}
   const f=(v,dp,u)=>v==null?'–':`${v.toFixed(dp)}${u}`;
   const rt=(s,u='kg')=>s.rate!=null?`${s.rate>0?'+':''}${s.rate.toFixed(2)} ${u}/wk`:'rate pending';
-  const sc=(k,dp,u)=>{if(!AR)return'';const t=lastT(AR.series[k]);return t==null?'':` · scale ${t.toFixed(dp)}${u}`};
   const back=(s,dp,gdp,u=' kg')=>{if(!s.pts.length)return null;const lp=s.pts.at(-1),d=lp.v-lp.t,out=Math.abs(d)>=s.band;
     return{a:`Latest · ${fmtD(dstr(lp.n))}`,b:`${lp.v.toFixed(dp)}${u}`,c:Math.abs(d)<.5*10**-gdp?'on trend':`${Math.abs(d).toFixed(gdp)} ${d<0?'below':'above'} trend · ${out?'outside noise':'noise'}`}};
   const figs=[
    ['weight_kg','Weight trend',f(lastT(W),1,' kg'),rt(W),back(W,2,1)],
-   ['body_fat_pct','Body fat',f(lastT(P),1,'%'),rt(P,'pts')+sc('body_fat_pct',1,'%'),back(P,1,1,'%')],
-   ['fat_mass_kg','Fat mass',f(lastT(F),1,' kg'),rt(F)+sc('fat_mass_kg',1,' kg'),back(F,2,2)],
+   ['body_fat_pct','Body fat',f(lastT(P),1,'%'),rt(P,'pts'),back(P,1,1,'%')],
+   ['fat_mass_kg','Fat mass',f(lastT(F),1,' kg'),rt(F),back(F,2,2)],
    ['skeletal_muscle_kg','Muscle (scale est.)',f(lastT(S),1,' kg'),rt(S),back(S,2,2)],
-   ['trunk_fat_kg','Trunk fat',f(lastT(T),2,' kg'),rt(T)+sc('trunk_fat_kg',2,' kg'),back(T,2,2)],
-   [null,'Waist',Wa.pts.length?`${Wa.pts.at(-1).v.toFixed(1)} cm`:'–',Wa.pts.length?fmtD(dstr(Wa.pts.at(-1).n)):'not logged'],
-   [null,'Cycle',A.cycleDay?`Day ${A.cycleDay}`:'–',A.cycleDay?(A.pre(dnum(today()))?'pre-period: expect water':`~${A.cyc}-day cycle`):'log a period start']];
+   ['trunk_fat_kg','Trunk fat',f(lastT(T),2,' kg'),rt(T),back(T,2,2)],
+   [null,'Waist',Wa.pts.length?`${Wa.pts.at(-1).v.toFixed(1)} cm`:'–',Wa.pts.length?fmtD(dstr(Wa.pts.at(-1).n)):'not logged']];
+
   FIGS=figs;renderFigs();
   $('tabs').innerHTML=METRICS.filter(TAB_METRICS).map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${m.k===cur}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.k]||''}</svg><span>${esc(m.n)}</span></button>`).join('');
   $('verd').innerHTML=METRICS.map(m=>{const v=verdict(m,A.series[m.k],A.clean.length);const sts=STATES.filter(([k])=>m.lim||k!=='fast');const tagL=m.k==='skeletal_muscle_kg'?'<span class="est">scale est.</span>':cal&&['fat_mass_kg','body_fat_pct','trunk_fat_kg'].includes(m.k)?'<span class="est">DEXA-cal</span>':'';return`<div class="vc${v.hot?' hot':''}"><div class="vh">${icon(m.k)}<h3>${esc(m.n)}${tagL}</h3></div><div class="st">${esc(v.st)}</div><div class="sts">${sts.map(([k,l])=>`<span${k===v.key?' class="on"':''}>${l}</span>`).join('')}</div>${meter(v,m)}<p>${esc(v.p)}</p></div>`}).join('');
