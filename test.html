@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body Tracker · TEST</title>
+<link rel="icon" href="icons/icon-512.png" sizes="any" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f3e17">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffefc,#0c1a0f);--ink:light-dark(#0f3e17,#e3efe1);--txt:light-dark(#222222,#d3dfd1);--mut:light-dark(#5b6a5d,#9fb3a2);--line:light-dark(#efeeeb,#1f3324);--kl:light-dark(#e1f4df,#132a17);--mint:light-dark(#cfe7d3,#163019);--sage:light-dark(#b1dbb8,#1f4426);--slate:light-dark(#b6ced5,#1a2c31);--slx:light-dark(#7fa1ab,#6f939d);--hov:light-dark(#0c2f10,#ffffff);--yellow:light-dark(#f6d94c,#7a6a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Manrope,sans-serif;font-weight:700;color:var(--ink);margin:0}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,4.2vw,38px);line-height:1.15;letter-spacing:-.01em;margin-bottom:18px}
+h3{font:700 16px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+.eb{font:600 11px/1.4 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.band{padding:clamp(32px,6vw,80px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.top{padding-bottom:clamp(20px,3vw,40px)}
+.hero{background:var(--kl);border-radius:14px;padding:clamp(28px,4vw,42px)}
+.hero p{margin:12px 0 0;max-width:62ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:28px}
+.fg{background:var(--bg);border-radius:14px;padding:16px 18px}
+.fg span{font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)}
+.fg b{display:block;font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fg i{font-style:normal;font:500 12px/1.4 'IBM Plex Mono',monospace;display:block}
+.fg.flip{border:0;padding:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%;perspective:900px}
+.fg.flip .fi{display:grid;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;font:inherit;color:inherit}
+.fg.flip .face{grid-area:1/1;display:block;background:var(--bg);border-radius:14px;padding:16px 18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font:inherit;color:inherit}
+.fg.flip .face.bk{transform:rotateY(180deg)}
+.fg.flip[aria-pressed=true] .fi{transform:rotateY(180deg)}
+.fg.flip small{display:block;margin-top:6px;font:500 11px/1.3 'IBM Plex Mono',monospace;color:var(--mut)}
+.fg.flip .face.fr{display:flex;flex-direction:column}.fg.flip .face.fr small{margin-top:auto;padding-top:6px;text-align:right}
+@media(prefers-reduced-motion:reduce){.fg.flip .fi{transition:none}}
+.panel{background:var(--slate);border-radius:14px;padding:clamp(18px,3.5vw,42px)}
+.card{background:var(--bg);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.tabs button{border:0;background:none;color:var(--mut);border-radius:14px;padding:10px 6px;min-height:64px;width:72px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.tabs button svg{width:20px;height:20px;flex:none;filter:url(#sketch)}
+.tabs button span{font-size:11px;line-height:1.2;text-align:center;white-space:normal}
+.tabs button[aria-pressed=true]{background:var(--slx);color:var(--ink)}
+.tabs button[aria-pressed=true] span{font-weight:600}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
+.legend s{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
+.verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.vc{border-radius:14px;padding:28px;background:var(--kl);display:grid;gap:16px}
+.vc h3{font:600 11px/1.4 'IBM Plex Mono',monospace;color:var(--mut);letter-spacing:.02em;text-transform:uppercase}.vc .st{font:700 21px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.vc.hot{background:var(--sage)}
+.vc.hot .st{display:inline-block;background:var(--yellow);color:light-dark(#1a1200,#fdf6d8);padding:4px 10px 2px;border-radius:4px;transform:rotate(-1deg);box-shadow:2px 2px 0 rgba(0,0,0,.08)}
+.vc p{margin:0;font-size:14px;line-height:1.6}
+.vh{display:flex;align-items:center;gap:12px}.vh h3{margin:0}
+.ic{flex:none;width:42px;height:42px;border-radius:999px;background:var(--bg);color:var(--ink);display:grid;place-items:center}.ic svg{width:22px;height:22px;filter:url(#sketch)}
+.vc.hot .ic{background:var(--ink);color:var(--bg)}
+.sts{display:flex;flex-wrap:wrap;gap:6px}
+.sts span{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.sts span.on{background:var(--ink);color:var(--bg);font-weight:600}
+.mt{margin:0}
+.mt .tr{position:relative;height:28px;border-radius:999px;background:var(--bg)}
+.mt .nz{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--sage)}
+.vc.hot .mt .nz{background:var(--mint)}
+.mt .zero{position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--ink);opacity:.35}
+.mt .lim{position:absolute;top:3px;bottom:3px;width:0;border-left:1.5px dashed var(--slx)}
+.mt b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:999px;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
+.cmp{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.cmph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink)}
+.cmph b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:11px;margin-right:4px}
+.lnk{border:0;background:var(--kl);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;font-size:13px}
+.ct{margin-top:10px}.ct td:first-child{color:var(--ink)}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--mut)}
+.pill.on{background:var(--ink);color:var(--bg);font-weight:600}
+.mt .ml{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:5px}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+form{background:var(--mint);border-radius:14px;padding:28px;display:grid;gap:14px;align-content:start}
+.forms details.formcard{background:var(--mint);border-radius:14px;padding:0;align-content:start}
+.formcard summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 24px;min-height:44px;font:700 16px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.formcard summary::-webkit-details-marker{display:none}
+.formcard summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
+.formcard[open] summary::after{transform:rotate(-135deg)}
+.formcard>form{background:none;padding:0 24px 24px;border-radius:0}
+label{font-size:13px;color:var(--txt);display:grid;gap:5px}
+input,select{border:1px solid transparent;background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:46px;width:100%;-webkit-appearance:none;appearance:none;font-family:Manrope,sans-serif;font-size:16px}
+input[type=date]{display:block;text-align:left;line-height:24px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75;width:18px;height:18px;padding:2px;border-radius:999px;background:var(--kl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3e17' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center/16px no-repeat;color:transparent}
+select{padding-right:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3e17' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;cursor:pointer}
+input:hover,select:hover{border-color:var(--sage)}
+input::placeholder{color:var(--mut)}
+.file{position:relative;display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;cursor:pointer;border:1px dashed var(--sage)}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file .fn{flex:1;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .pick{background:var(--kl);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;white-space:nowrap}
+.file:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:14px;min-height:46px;padding:13px 21px;cursor:pointer;font:500 15px/1.2 Manrope,sans-serif;letter-spacing:-.01em;transition:background .2s}
+.btn:hover{background:var(--hov);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;font-size:14px}
+.chip{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 6px 5px 14px;display:inline-flex;align-items:center;gap:2px}
+.chip button{border:0;background:none;cursor:pointer;min-height:30px;min-width:30px;color:var(--mut)}
+.slide{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.slide.open{grid-template-rows:1fr}
+.slide>.slide-in{overflow:hidden;min-height:0}
+.slide .chips{padding-top:10px}
+.cal{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:2px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head b{font:500 15px/1.2 Manrope,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.cal-nav{border:0;background:var(--kl);color:var(--ink);border-radius:999px;width:32px;height:32px;min-height:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;line-height:1}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-dow{font-size:11px;color:var(--mut);padding-bottom:4px}
+.cal-day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:13px;min-height:0;padding:0;cursor:pointer;color:var(--txt);border:0;background:none}
+.cal-day:hover{background:var(--kl)}
+.cal-day.out{color:var(--mut);opacity:.35}
+.cal-day.inrange{background:var(--mint)}
+.cal-day.start{background:var(--ink);color:var(--bg);font-weight:600}
+.cal-day.end{background:var(--sage);color:var(--ink);font-weight:600}
+.cal-day.sel{outline:2px solid var(--ink);outline-offset:2px}
+.cal-day.pendrange{background:var(--kl);outline:1.5px dashed var(--sage);outline-offset:-2px}
+.cal-day.removing{opacity:.35;text-decoration:line-through}
+.cal-day.today:not(.start):not(.end)::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:999px;background:var(--mut)}
+.cal-grid.ro .cal-day{cursor:default}
+.cal-grid.ro .cal-day:hover{background:none}
+.msg{font-size:14px;min-height:1.2em;color:var(--mut)}
+.err{background:var(--kl);border-radius:14px;padding:18px 21px;margin-bottom:18px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;color:var(--ink)}
+th,td{padding:11px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:var(--kl);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;font-size:13px}
+tr.dim td{color:var(--mut)}tr.dim td button{background:var(--line)}
+details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-serif;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+.scroll.scrollY{max-height:440px;overflow-y:auto}
+.scrollY thead th{position:sticky;top:0;background:var(--bg);z-index:1}
+.filterbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--kl);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.filterbar label{font-size:13px;color:var(--txt);display:grid;gap:4px;min-width:140px}
+.filterbar input{min-height:40px;padding:8px 12px}
+.note{font-size:14px;color:var(--mut);margin:-8px 0 14px}
+.topbar{display:flex;justify-content:flex-end;padding:14px max(5vw,16px) 0}
+.testbar{background:var(--ink);color:var(--bg);font:600 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.04em;text-align:center;padding:8px 12px}
+.testbar a{color:inherit}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
+.seg button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font:500 13px/1 Manrope,sans-serif;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.calnote{font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut);margin:8px 0 0}
+td .raw{color:var(--mut);font-size:12px;margin-left:5px}
+.est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
+@media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
+@media(prefers-reduced-motion:no-preference){.fig path.tr{stroke-dasharray:2000;stroke-dashoffset:2000;animation:dr 1.2s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sketch"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1"/></filter></svg>
+
+<section class="band top" id="authBand"><div class="wrap">
+<div class="hero" style="max-width:420px;margin:0 auto">
+<p class="eb">Body Tracker</p>
+<h1>Sign in</h1>
+<p>Your private log, synced from Supabase.</p>
+<form id="fAuth" style="margin-top:20px;display:grid;gap:14px">
+<label>Email<input type="email" id="aEmail" required autocomplete="username"></label>
+<label>Password<input type="password" id="aPass" required autocomplete="current-password" minlength="6"></label>
+<div class="row2">
+<button class="btn" type="submit">Sign in</button>
+<button class="btn" type="button" id="aSignUp" style="background:var(--bg);color:var(--ink)">Create account</button>
+</div>
+</form>
+<p class="msg" id="authMsg" style="margin-top:4px"></p>
+</div>
+</div></section>
+
+<div class="testbar">TEST PAGE · live data · saves and imports here write to your real Supabase · <a href="./">open live app</a></div>
+<div id="appRoot" style="display:none">
+<div class="topbar"><button type="button" class="lnk" id="signOut">Sign out</button></div>
+
+<section class="band top"><div class="wrap"><div class="hero">
+<p class="eb">Body trend</p>
+<h1 id="title">Body trend</h1>
+<p id="sub">Loading your readings from Supabase…</p>
+<div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA-calibrated</button><button type="button" data-mode="raw" aria-pressed="false">Scale raw</button></div><p class="calnote" id="calNote"></p></div>
+<div class="figs" id="figs"></div>
+</div></div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div id="errbox"></div>
+<div class="panel"><div class="tabs" id="tabs" role="group" aria-label="Metric"></div>
+<div class="card"><div class="fig" id="figbox"><svg id="chart" role="img" aria-label="Trend chart"></svg></div>
+<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span></div>
+<div id="cmp" class="cmp"></div></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">Verdicts</p><h2>Signal or noise?</h2>
+<div class="verd" id="verd"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">Log</p><h2>Add a measurement</h2>
+<div class="forms">
+<form id="fUp"><h3>Import Arboleaf export</h3>
+<label class="file"><span class="fn" id="fname">.xlsx file from the Arboleaf app</span><span class="pick">Choose file</span><input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Arboleaf export file"></label>
+<button class="btn" type="submit">Import</button><div class="msg" id="mUp"></div></form>
+
+<form id="fWaist"><h3>Waist</h3>
+<div class="row2"><label>Date<input type="date" id="wDate" required></label><label>Waist (cm)<input type="number" id="wCm" step="0.1" min="40" max="150" required inputmode="decimal"></label></div>
+<button class="btn" type="submit">Save waist</button><div class="msg" id="mWaist"></div>
+<button type="button" class="lnk" id="wHistBtn" style="justify-self:start">View history</button>
+<div class="slide" id="wSlide"><div class="slide-in"><div class="chips" id="wList"></div></div></div>
+</form>
+
+<form id="fCycle"><h3>Period</h3>
+<div id="cCal" class="cal"></div>
+<p class="note" id="calHint" style="margin:2px 0 0">The calendar shows your logged periods. Tap Edit to add, remove or change one.</p>
+<button type="button" class="btn" id="calEditBtn">Edit</button>
+<div class="msg" id="mCycle"></div>
+</form>
+
+<details class="formcard"><summary>Noisy day</summary>
+<form id="fTag">
+<div class="row2"><label>Date<input type="date" id="tDate" required></label><label>Reason<select id="tTag">
+<option value="short_sleep">Short sleep</option><option value="salty_or_alcohol">Salty / alcohol night</option><option value="hard_leg_day">Hard leg day before</option><option value="sick">Sick</option><option value="travel">Travel</option><option value="other">Other</option></select></label></div>
+<button class="btn" type="submit">Tag day</button><div class="msg" id="mTag"></div><div class="chips" id="tList"></div>
+</form>
+</details>
+
+<details class="formcard"><summary>Evolt / DEXA result</summary>
+<form id="fCal">
+<div class="row2"><label>Date<input type="date" id="kDate" required></label><label>Method<select id="kMeth"><option value="evolt">Evolt</option><option value="dexa">DEXA</option><option value="other">Other</option></select></label></div>
+<div class="row2"><label>Body fat %<input type="number" id="kBf" step="0.1" inputmode="decimal"></label><label>Fat mass kg<input type="number" id="kFm" step="0.01" inputmode="decimal"></label></div>
+<div class="row2"><label>Skeletal muscle kg<input type="number" id="kSm" step="0.01" inputmode="decimal"></label><label>Trunk fat kg<input type="number" id="kTf" step="0.01" inputmode="decimal"></label></div>
+<button class="btn" type="submit">Save result</button><div class="msg" id="mCal"></div><div class="chips" id="kList"></div>
+</form>
+</details>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">History</p><h2>Readings</h2>
+<p class="note">Each day the trend uses one reading: the one marked "on waking", otherwise the first of the day. Tap to change.</p>
+<div class="filterbar">
+<label>From<input type="date" id="rFrom"></label>
+<label>To<input type="date" id="rTo"></label>
+<button type="button" class="lnk" id="rAll" style="background:var(--bg)">Show all</button>
+<span class="note" id="rowsCount" style="margin:0 0 0 auto;align-self:center"></span>
+</div>
+<div class="scroll scrollY"><table><thead><tr><th>Time</th><th>Weight</th><th id="thBf">Fat %</th><th id="thFm">Fat kg</th><th>Muscle kg <span class="est">scale</span></th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details style="margin-top:24px"><summary>How the filtering works</summary>
+<p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
+<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. Tap the weight, fat mass, muscle or trunk fat card to flip to your latest clean reading and how far it sits from the trend. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
+<p>The noise band starts at ±0.5 kg weight, ±0.8 pts body fat, ±0.45 kg fat mass and ±0.25 kg muscle. Once there are 10+ clean days it uses twice the spread of your own readings around the trend.</p>
+<p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 2-week move is outside the noise band), <b>Flat</b> (inside it), or <b>Too fast</b> (moving faster than tissue can, so likely water). The bar shows where your 2-week change landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
+<p><b>DEXA calibration.</b> The scale undercounts your fat (mostly hips and legs) and overcounts lean. For each DEXA scan, the app compares it with your scale reading from the same morning and adds that difference in kg to fat mass and trunk fat; body fat % and fat-free mass are then recalculated from your weight. Between two scans the correction blends smoothly by date; before the first scan or after the latest one it holds steady. Weight is never adjusted. Skeletal muscle and the visceral score have no DEXA equivalent, so they stay as scale estimates. Switch to "Scale raw" to see the original numbers.</p>
+<p>A change counts as real only when the 14-day move is bigger than the noise band. Fat changing faster than 0.5 kg/week, or muscle faster than 0.25 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
+</details>
+</div></section>
+</div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const SUPABASE_URL='https://ozboxgoeenbifneluyyy.supabase.co';
+const SUPABASE_KEY='sb_publishable_cucB_06Le9FSK2HigmfQsg_KqDRdu3D';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Asia/Singapore';
+const dayOf=ts=>new Date(ts).toLocaleDateString('en-CA',{timeZone:TZ});
+const today=()=>dayOf(Date.now());
+const dnum=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
+const fmtD=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const fmtT=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:TZ});
+const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
+for(const id of['wDate','tDate','kDate'])$(id).value=today();
+
+const TAB_METRICS=m=>!['fat_mass_kg','waist'].includes(m.k);
+const METRICS=[
+ {k:'weight_kg',n:'Weight',u:'kg',band:.5,lim:null,dp:1},
+ {k:'fat_mass_kg',n:'Fat mass',u:'kg',band:.45,lim:.5,dp:1},
+ {k:'body_fat_pct',n:'Body fat',u:'%',band:.8,lim:1,dp:1},
+ {k:'skeletal_muscle_kg',n:'Skeletal muscle',u:'kg',band:.25,lim:.25,dp:2},
+ {k:'trunk_fat_kg',n:'Trunk fat',u:'kg',band:.25,lim:.3,dp:2},
+ {k:'waist',n:'Waist',u:'cm',band:1,lim:null,dp:1}];
+const ICONS={
+ weight_kg:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M12 9.8l1.3-1.6"/>',
+ fat_mass_kg:'<path d="M12 3.5c2.8 3.6 5.5 6.5 5.5 9.8a5.5 5.5 0 0 1-11 0c0-3.3 2.7-6.2 5.5-9.8z"/><path d="M9.6 14.2a2.6 2.6 0 0 0 2.2 2.3"/>',
+ body_fat_pct:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5.7 5.6"/><path d="M12 12h8"/>',
+ skeletal_muscle_kg:'<path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/>',
+ trunk_fat_kg:'<path d="M8 4.5c0 2-1.8 3-1.8 6.3 0 2.6 1 3.4 1 5.2 0 1.5-.7 2.6-.7 3.5M16 4.5c0 2 1.8 3 1.8 6.3 0 2.6-1 3.4-1 5.2 0 1.5.7 2.6.7 3.5"/><path d="M9.5 12.5c1.6 1 3.4 1 5 0"/>',
+ waist:'<rect x="3.5" y="8" width="17" height="8" rx="2.5"/><path d="M7.5 8v3M11 8v2M14.5 8v3M18 8v2"/>'};
+const icon=k=>`<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||''}</svg></span>`;
+let D=null, cur='weight_kg', sel=[], flipped=new Set();
+
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=()=>client.schema('body');
+
+function showApp(signedIn){
+  $('authBand').style.display=signedIn?'none':'';
+  $('appRoot').style.display=signedIn?'':'none';
+}
+function showErr(e){
+  const t='Could not reach Supabase: '+(e&&(e.message||e.code)||String(e));
+  $('errbox').innerHTML=`<div class="err">${esc(t)} <button class="btn" id="retry" style="margin-left:8px">Try again</button></div>`;
+  $('sub').textContent='No data loaded yet.';
+  $('retry').onclick=()=>{$('errbox').innerHTML='';load()};
+}
+
+async function load(){
+  try{
+    const [r,w,c,t,k]=await Promise.all([
+      db().from('readings').select('id,measured_at,weight_kg,body_fat_pct,fat_mass_kg,lean_mass_kg,skeletal_muscle_kg,trunk_fat_kg,visceral_fat,on_waking,excluded').order('measured_at'),
+      db().from('waist').select('id,measured_on,waist_cm').order('measured_on'),
+      db().from('cycle_events').select('id,event_date,kind').order('event_date'),
+      db().from('day_tags').select('id,tag_date,tag').order('tag_date'),
+      db().from('calibration').select('id,measured_on,method,anchor_reading_id,body_fat_pct,fat_mass_kg,skeletal_muscle_kg,trunk_fat_kg').order('measured_on'),
+    ]);
+    for(const res of [r,w,c,t,k])if(res.error)throw res.error;
+    // Goal settings are optional: if they can't be read, fall back to maintenance.
+    let goal=GOAL_DEFAULT;
+    try{const s=await db().from('settings').select('value').eq('key','goal').maybeSingle();if(!s.error&&s.data?.value?.mode)goal={...GOAL_DEFAULT,...s.data.value}}catch{}
+    GOAL=goal;
+    const cal=calibrate(r.data,k.data);
+    D={rr:r.data,rc:cal.rows,offs:cal.offs,w:w.data,c:c.data,t:t.data,k:k.data};
+    D.r=MODE==='cal'&&D.offs.length?D.rc:D.rr;
+    $('errbox').innerHTML=''; render();
+  }catch(e){showErr(e)}
+}
+
+/* ---------- DEXA calibration ---------- */
+// Offset per scan = DEXA value minus the anchor scale reading (same morning). Applied additively in kg;
+// linearly blended by date between scans, held flat before the first / after the last. Mirrors body.readings_calibrated.
+const GOAL_DEFAULT={mode:'maintain',target_kg_per_week:[-0.1,0.1]};
+let GOAL=GOAL_DEFAULT;
+let MODE='cal';try{if(localStorage.getItem('bt_mode')==='raw')MODE='raw'}catch{}
+function calibrate(rows,cals){
+  const byId=new Map(rows.map(r=>[r.id,r]));
+  const offs=cals.map(c=>{const a=byId.get(c.anchor_reading_id);if(!a||c.fat_mass_kg==null||a.fat_mass_kg==null)return null;
+    return{n:dnum(c.measured_on),date:c.measured_on,method:c.method,fat:+c.fat_mass_kg-a.fat_mass_kg,
+      tf:c.trunk_fat_kg!=null&&a.trunk_fat_kg!=null?+c.trunk_fat_kg-a.trunk_fat_kg:0}}).filter(Boolean).sort((a,b)=>a.n-b.n);
+  if(!offs.length)return{rows,offs};
+  const at=n=>{const p=offs.filter(o=>o.n<=n).at(-1),q=offs.find(o=>o.n>n);
+    if(!p)return{fat:q.fat,tf:q.tf};if(!q)return{fat:p.fat,tf:p.tf};
+    const w=(n-p.n)/(q.n-p.n);return{fat:p.fat*(1-w)+q.fat*w,tf:p.tf*(1-w)+q.tf*w}};
+  const out=rows.map(r=>{if(r.fat_mass_kg==null)return r;const o=at(dnum(dayOf(r.measured_at)));const fat=+r.fat_mass_kg+o.fat;
+    return{...r,fat_mass_kg:+fat.toFixed(2),body_fat_pct:+(fat/r.weight_kg*100).toFixed(1),lean_mass_kg:+(r.weight_kg-fat).toFixed(2),
+      trunk_fat_kg:r.trunk_fat_kg==null?null:+(+r.trunk_fat_kg+o.tf).toFixed(2),
+      raw:{body_fat_pct:r.body_fat_pct,fat_mass_kg:r.fat_mass_kg,trunk_fat_kg:r.trunk_fat_kg}}});
+  return{rows:out,offs};
+}
+function setMode(m){MODE=m;try{localStorage.setItem('bt_mode',m)}catch{}
+  for(const b of document.querySelectorAll('#modeBox [data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===m);
+  if(!D)return;D.r=m==='cal'&&D.offs.length?D.rc:D.rr;sel=[];render()}
+$('modeBox').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b&&b.dataset.mode!==MODE)setMode(b.dataset.mode)});
+const isCal=()=>MODE==='cal'&&D&&D.offs.length>0;
+
+/* ---------- analysis ---------- */
+function analyse(src=D.r){
+  const R=src.map(r=>({...r,day:dayOf(r.measured_at)}));
+  const byDay={};
+  for(const r of R){ if(r.body_fat_pct==null||r.excluded||r.on_waking===false)continue; (byDay[r.day]??=[]).push(r)}
+  const clean=[];const used=new Set();
+  for(const d of Object.keys(byDay).sort()){const a=byDay[d];const pick=a.find(x=>x.on_waking===true)||a[0];clean.push(pick);used.add(pick.id)}
+  const starts=D.c.filter(c=>c.kind==='period_start').map(c=>dnum(c.event_date)).sort((a,b)=>a-b);
+  const gaps=starts.slice(1).map((s,i)=>s-starts[i]).filter(g=>g>=21&&g<=40);
+  const cyc=gaps.length?Math.round(gaps.reduce((a,b)=>a+b)/gaps.length):28;
+  const allStarts=starts.length?[...starts,starts.at(-1)+cyc]:[];
+  const pre=n=>allStarts.some(s=>n>=s-7&&n<s);
+  const tagged=new Set(D.t.map(t=>dnum(t.tag_date)));
+  const tn=dnum(today()); const last=starts.filter(s=>s<=tn).at(-1);
+  const cycleDay=last!=null?tn-last+1:null;
+  const series={};
+  for(const m of METRICS){
+    const pts=m.k==='waist'?D.w.map(w=>({n:dnum(w.measured_on),v:+w.waist_cm})):clean.filter(r=>r[m.k]!=null).map(r=>({n:dnum(r.day),v:+r[m.k],id:r.id}));
+    // Bias-corrected time-weighted average: weights decay 0.9/day, noisy days count half.
+    // Unlike a plain EWMA it isn't anchored to the first reading while history is short.
+    let S=0,Wt=0,pn=null;
+    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k!=='waist'&&(pre(p.n)||tagged.has(p.n))?.5:1; S=S*dec+w*p.v; Wt=Wt*dec+w; p.t=S/Wt; pn=p.n}
+    const res=pts.map(p=>p.v-p.t); const sd=res.length>2?Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(res.length-1)):0;
+    const band=m.k!=='waist'&&pts.length>=10?Math.max(m.band*.5,2*sd):m.band;
+    const win=pts.filter(p=>p.n>=(pts.at(-1)?.n??0)-14);
+    let rate=null;
+    if(win.length>=3&&win.at(-1).n-win[0].n>=5){const mx=win.reduce((a,p)=>a+p.n,0)/win.length,my=win.reduce((a,p)=>a+p.t,0)/win.length;
+      const sxy=win.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=win.reduce((a,p)=>a+(p.n-mx)**2,0);rate=sxx?sxy/sxx*7:null}
+    series[m.k]={pts,band,rate,span:win.length?win.at(-1).n-win[0].n:0};
+  }
+  const recent=clean.slice(-14);const assumedShare=recent.length?recent.filter(r=>r.on_waking!==true).length/recent.length:0;
+  return {R,clean,used,series,allStarts,pre,cycleDay,cyc,starts,assumedShare};
+}
+
+function verdict(m,s,nClean){
+  if(m.k==='waist'){ if(s.pts.length<2)return{key:'baseline',st:'Log weekly',p:'Measure at the belly button, relaxed, after waking. Needs 2+ entries.'};
+    const ch=s.pts.at(-1).v-s.pts[0].v;const key=Math.abs(ch)<s.band?'flat':ch<0?'down':'up';
+    return{key,move:ch,band:s.band,st:`${ch>0?'+':''}${ch.toFixed(1)} cm`,p:`Since ${fmtD(dstr(s.pts[0].n))}. ${key==='flat'?'Within measuring error (±1 cm) so far.':ch<0?'Belly measurement is coming down.':'Going up.'}`,hot:key==='down'}}
+  const need=7-nClean;
+  if(s.rate==null||nClean<5)return{key:'baseline',st:'Building baseline',p:`${Math.max(need,1)} more clean on-waking day${need===1?'':'s'} before this means anything.`};
+  const move=s.rate*2, r=`${s.rate>0?'+':''}${s.rate.toFixed(2)} ${m.u}/wk`, base={move,band:s.band,lim:m.lim?m.lim*2:null};
+  const prov=A.assumedShare>.5?' Most readings weren\'t confirmed as on-waking, so treat this as provisional.':'';
+  if(Math.abs(move)<s.band)return{...base,key:'flat',st:'Flat (within noise)',p:`2-week change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is inside your ±${s.band.toFixed(2)} noise band.`};
+  if(m.lim&&Math.abs(s.rate)>m.lim)return{...base,key:'fast',st:'Too fast: likely water',p:`Trend ${r}. Tissue doesn't change this fast; check cycle phase and tags.${prov}`,hot:true};
+  return{...base,key:move<0?'down':'up',st:`${prov?'Likely':'Real'} ${move<0?'drop':'rise'}: ${r}`,p:`2-week change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is bigger than your ±${s.band.toFixed(2)} noise band.${prov}`,hot:true};
+}
+const STATES=[['baseline','Baseline'],['down','Down'],['flat','Flat'],['up','Up'],['fast','Too fast']];
+function meter(v,m){
+  if(v.move==null)return'';
+  const R=Math.max(v.band*2.5,Math.abs(v.move)*1.3,v.lim?v.lim*1.15:0);const pct=x=>50+x/R*50;
+  const bw=v.band/R*50;const mk=Math.min(98,Math.max(2,pct(v.move)));
+  const lim=v.lim&&v.lim<R?`<i class="lim" style="left:${pct(-v.lim)}%"></i><i class="lim" style="left:${pct(v.lim)}%"></i>`:'';
+  return`<div class="mt" role="img" aria-label="2-week change ${v.move.toFixed(2)} ${esc(m.u)}; noise band plus or minus ${v.band.toFixed(2)}"><div class="tr"><span class="nz" style="left:${50-bw}%;width:${bw*2}%"></span>${lim}<i class="zero"></i><b style="left:${mk}%"></b></div><div class="ml"><span>Down</span><span>Noise ±${esc(v.band.toFixed(2))}</span><span>Up</span></div></div>`;
+}
+function weightGoal(rate){
+  if(rate==null)return{headline:'Trend rate pending',detail:'Not enough clean days yet to judge your weekly rate.'};
+  if(GOAL.mode==='maintain'){const[lo,hi]=GOAL.target_kg_per_week||[-0.1,0.1];const band=`${lo>0?'+':''}${lo} to +${hi} kg/wk`;
+    if(rate<lo)return{headline:`Losing ${(-rate).toFixed(2)} kg/wk`,detail:`Below your maintenance range (${band}). Eat a bit more to support muscle and bone.`};
+    if(rate<=hi)return{headline:`Holding steady · ${rate>0?'+':''}${rate.toFixed(2)} kg/wk`,detail:`Inside your maintenance range (${band}). Recomp works here: watch fat mass and waist, not weight.`,onTarget:true};
+    return{headline:`Gaining ${rate.toFixed(2)} kg/wk`,detail:`Above your maintenance range (${band}). Fine if lifts are climbing; otherwise trim about 100 kcal.`}}
+  if(rate<-.5)return{headline:`Losing ${(-rate).toFixed(2)} kg/wk`,detail:'Faster than the 0.25–0.4 kg/wk target. Eat a bit more to protect muscle.'};
+  if(rate<=-.2)return{headline:`Losing ${(-rate).toFixed(2)} kg/wk`,detail:'On target (0.25–0.4 kg/wk) for a slow cut.',onTarget:true};
+  if(rate<=.1)return{headline:`${rate.toFixed(2)} kg/wk`,detail:'Slower than the 0.25–0.4 kg/wk target. Trim 100–150 kcal or add steps.'};
+  return{headline:`Gaining ${rate.toFixed(2)} kg/wk`,detail:'You’re gaining, not losing — not the 0.25–0.4 kg/wk target.'};
+}
+
+/* ---------- render ---------- */
+let A=null;
+function render(){
+  A=analyse();
+  const W=A.series.weight_kg,F=A.series.fat_mass_kg,S=A.series.skeletal_muscle_kg,Wa=A.series.waist,T=A.series.trunk_fat_kg;
+  const lastT=s=>s.pts.length?s.pts.at(-1).t:null;
+  const wg=weightGoal(W.rate);
+  $('title').textContent=A.clean.length<5?`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`:wg.headline;
+  const tick=wg.onTarget?'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;filter:url(#sketch)"><path d="M5 13l4 4L19 7"/></svg>':'';
+  $('sub').innerHTML=A.clean.length<5?'Weigh in right after waking each day. The verdicts firm up after about a week.':tick+esc(wg.detail)+(A.assumedShare>.5?' Provisional: most recent readings weren\'t confirmed as on-waking.':'');
+  const cal=isCal();
+  const AR=cal?analyse(D.rr):null; // raw scale series, for the "scale" sub-lines
+  const P=A.series.body_fat_pct;
+  $('modeBox').hidden=!D.offs.length;
+  if(D.offs.length){const lo=D.offs.at(-1);
+    $('calNote').textContent=cal?`Fat values calibrated to ${lo.method.toUpperCase()} ${fmtD(lo.date)} · scale under-reads fat by ${lo.fat.toFixed(1)} kg`:`Showing the scale's own numbers · DEXA ${fmtD(lo.date)} says it under-reads fat by ${lo.fat.toFixed(1)} kg`}
+  const f=(v,dp,u)=>v==null?'–':`${v.toFixed(dp)}${u}`;
+  const rt=(s,u='kg')=>s.rate!=null?`${s.rate>0?'+':''}${s.rate.toFixed(2)} ${u}/wk`:'rate pending';
+  const sc=(k,dp,u)=>{if(!AR)return'';const t=lastT(AR.series[k]);return t==null?'':` · scale ${t.toFixed(dp)}${u}`};
+  const back=(s,dp,gdp,u=' kg')=>{if(!s.pts.length)return null;const lp=s.pts.at(-1),d=lp.v-lp.t,out=Math.abs(d)>=s.band;
+    return{a:`Latest · ${fmtD(dstr(lp.n))}`,b:`${lp.v.toFixed(dp)}${u}`,c:Math.abs(d)<.5*10**-gdp?'on trend':`${Math.abs(d).toFixed(gdp)} ${d<0?'below':'above'} trend · ${out?'outside noise':'noise'}`}};
+  const figs=[
+   ['weight_kg','Weight trend',f(lastT(W),1,' kg'),rt(W),back(W,2,1)],
+   ['body_fat_pct','Body fat',f(lastT(P),1,'%'),rt(P,'pts')+sc('body_fat_pct',1,'%'),back(P,1,1,'%')],
+   ['fat_mass_kg','Fat mass',f(lastT(F),1,' kg'),rt(F)+sc('fat_mass_kg',1,' kg'),back(F,2,2)],
+   ['skeletal_muscle_kg','Muscle (scale est.)',f(lastT(S),1,' kg'),rt(S),back(S,2,2)],
+   ['trunk_fat_kg','Trunk fat',f(lastT(T),2,' kg'),rt(T)+sc('trunk_fat_kg',2,' kg'),back(T,2,2)],
+   [null,'Waist',Wa.pts.length?`${Wa.pts.at(-1).v.toFixed(1)} cm`:'–',Wa.pts.length?fmtD(dstr(Wa.pts.at(-1).n)):'not logged'],
+   [null,'Cycle',A.cycleDay?`Day ${A.cycleDay}`:'–',A.cycleDay?(A.pre(dnum(today()))?'pre-period: expect water':`~${A.cyc}-day cycle`):'log a period start']];
+  FIGS=figs;renderFigs();
+  $('tabs').innerHTML=METRICS.filter(TAB_METRICS).map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${m.k===cur}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.k]||''}</svg><span>${esc(m.n)}</span></button>`).join('');
+  $('verd').innerHTML=METRICS.map(m=>{const v=verdict(m,A.series[m.k],A.clean.length);const sts=STATES.filter(([k])=>m.lim||k!=='fast');const tagL=m.k==='skeletal_muscle_kg'?'<span class="est">scale est.</span>':cal&&['fat_mass_kg','body_fat_pct','trunk_fat_kg'].includes(m.k)?'<span class="est">DEXA-cal</span>':'';return`<div class="vc${v.hot?' hot':''}"><div class="vh">${icon(m.k)}<h3>${esc(m.n)}${tagL}</h3></div><div class="st">${esc(v.st)}</div><div class="sts">${sts.map(([k,l])=>`<span${k===v.key?' class="on"':''}>${l}</span>`).join('')}</div>${meter(v,m)}<p>${esc(v.p)}</p></div>`}).join('');
+  const chip=(id,label,tbl)=>`<span class="chip">${esc(label)}<button type="button" aria-label="Delete" data-del="${tbl}:${+id}">×</button></span>`;
+  $('wList').innerHTML=D.w.slice().reverse().map(w=>chip(w.id,`${fmtD(w.measured_on)} · ${(+w.waist_cm).toFixed(1)} cm`,'waist')).join('');
+  $('tList').innerHTML=D.t.slice(-6).reverse().map(t=>chip(t.id,`${fmtD(t.tag_date)} · ${t.tag.replace(/_/g,' ')}`,'day_tags')).join('');
+  $('kList').innerHTML=D.k.slice(-4).reverse().map(k=>chip(k.id,`${fmtD(k.measured_on)} · ${k.method}${k.body_fat_pct!=null?' '+k.body_fat_pct+'%':''}`,'calibration')).join('');
+  renderRows();
+  draw();renderCal();renderCmp();
+}
+
+
+let FIGS=[];
+function renderFigs(){
+  $('figs').innerHTML=FIGS.map(([k,a,b,c,d])=>{
+    if(!d)return`<div class="fg"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`;
+    const on=flipped.has(k);const face=(x,y,z,hint,cl)=>`<span class="face ${cl}"><span>${esc(x)}</span><b>${esc(y)}</b><i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
+    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}, ${d.c}`:`trend ${b}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,'Latest →','fr')}${face(d.a,d.b,d.c,'← Trend','bk')}</span></button>`}).join('');
+}
+$('figs').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const k=b.dataset.flip;const on=!flipped.has(k);on?flipped.add(k):flipped.delete(k);b.setAttribute('aria-pressed',on);
+  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}, ${f[4].c}`:`trend ${f[2]}, ${f[3]}`}. Tap to flip`)});
+function draw(){
+  const svg=$('chart'); if(!A)return;
+  const W=svg.clientWidth,H=svg.clientHeight; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
+  if(!s.pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">No ${esc(m.n.toLowerCase())} data yet</text>`;return}
+  const small=W<520,L=small?2:52,Rm=small?6:14,Tp=small?22:16,B=30;
+  const others=m.k==='waist'?[]:A.R.filter(r=>r[m.k]!=null&&!A.used.has(r.id)).map(r=>({n:dnum(r.day),v:+r[m.k]}));
+  const all=[...s.pts.flatMap(p=>[p.v,p.t+s.band,p.t-s.band]),...others.map(o=>o.v)];
+  let y0=Math.min(...all),y1=Math.max(...all);const pad=(y1-y0)*.08||.5;y0-=pad;y1+=pad;
+  let x0=Math.min(...s.pts.map(p=>p.n),...others.map(o=>o.n))-1,x1=Math.max(s.pts.at(-1).n,...others.map(o=>o.n))+1;
+  const X=n=>L+(n-x0)/(x1-x0)*(W-L-Rm),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(H-Tp-B);
+  let g='';
+  for(const st of A.allStarts){const a=Math.max(st-7,x0),b=Math.min(st,x1);if(b>a)g+=`<rect x="${X(a)}" y="${Tp}" width="${X(b)-X(a)}" height="${H-Tp-B}" style="fill:var(--slate)" opacity=".7"/>`}
+  for(const st of A.starts)if(st>=x0&&st<=x1)g+=`<line x1="${X(st)}" x2="${X(st)}" y1="${Tp}" y2="${H-B}" style="stroke:var(--slx)" stroke-width="2"/>`;
+  for(const k of D.k){const n=dnum(k.measured_on);if(n<x0||n>x1||!['dexa','evolt'].includes(k.method))continue;
+    g+=`<line x1="${X(n)}" x2="${X(n)}" y1="${Tp}" y2="${H-B}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55"/><text x="${X(n)-5}" y="${Tp+12}" text-anchor="end" font-size="11" font-weight="600" font-family="'IBM Plex Mono',monospace" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">${esc(k.method.toUpperCase())}</text>`}
+  let yl='';const ticks=small?4:5;for(let i=0;i<=ticks;i++){const v=y0+(y1-y0)*i/ticks;g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/>`;yl+=`${small?`<text x="${L+2}" y="${Y(v)-5}" font-size="11" font-family="Manrope,sans-serif" fill="currentColor" opacity=".75" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">${v.toFixed(m.dp)}${i===ticks?' '+esc(m.u):''}</text>`:`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${v.toFixed(m.dp)}</text>`}`}
+  const nx=small?3:6;for(let i=0;i<=nx;i++){const n=Math.round(x0+(x1-x0)*i/nx);g+=`<text x="${X(n)}" y="${H-8}" text-anchor="${i===0?'start':i===nx?'end':'middle'}" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${esc(fmtD(dstr(n)))}</text>`}
+  const up=s.pts.map(p=>`${X(p.n)},${Y(p.t+s.band)}`),dn=s.pts.slice().reverse().map(p=>`${X(p.n)},${Y(p.t-s.band)}`);
+  g+=`<polygon points="${[...up,...dn].join(' ')}" style="fill:var(--sage)" opacity=".6"/>`;
+  for(const o of others)g+=`<circle cx="${X(o.n)}" cy="${Y(o.v)}" r="3.5" fill="currentColor" opacity=".22"/>`;
+  g+=`<path class="tr" d="M${s.pts.map(p=>`${X(p.n)},${Y(p.t)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for(const p of s.pts){const si=p.id!=null?sel.indexOf(p.id):-1;
+    if(si>=0)g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="10" fill="none" style="stroke:var(--ink)" stroke-width="2"/><text x="${X(p.n)}" y="${Y(p.v)-15}" text-anchor="middle" font-size="12" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${si?'B':'A'}</text>`;
+    g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="5" style="fill:${si>=0?'var(--ink)':'var(--sage)'};stroke:var(--ink)" stroke-width="1.5"/>`;
+    if(p.id!=null)g+=`<circle class="hit" data-id="${+p.id}" cx="${X(p.n)}" cy="${Y(p.v)}" r="16" fill="transparent" style="cursor:pointer"><title>${esc(fmtD(dstr(p.n)))}: ${esc(p.v.toFixed(m.dp))} ${esc(m.u)}</title></circle>`}
+  const lp=s.pts.at(-1);g+=`<text x="${Math.min(X(lp.n),W-Rm-4)}" y="${Math.max(Y(lp.t)-12,Tp+12)}" text-anchor="end" font-size="13" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(lp.t.toFixed(m.dp)+' '+m.u)}</text>`;
+  svg.innerHTML=g+yl;
+}
+function renderCmp(){
+  const box=$('cmp');if(!A)return;
+  const hint=cur==='waist'?'Switch to another tab to compare two readings.':'Tap two dots on the chart to compare them.';
+  if(sel.length<2){const a=sel[0]!=null?A.R.find(r=>r.id===sel[0]):null;
+    box.innerHTML=`<div class="cmph">${a?`<span><b>A</b> ${esc(fmtD(a.day))} selected. Now tap a second dot.</span>`:`<span>${hint}</span>`}${a?'<button type="button" class="lnk" data-clear="1">Clear</button>':''}</div>`;return}
+  const [ra,rb]=sel.map(id=>A.R.find(r=>r.id===id)).sort((x,y)=>dnum(x.day)-dnum(y.day));
+  const days=dnum(rb.day)-dnum(ra.day)||1;
+  const tr=(k,r)=>A.series[k]?.pts.find(p=>p.id===r.id)?.t;
+  const rowsDef=[['weight_kg','Weight','kg',2],['fat_mass_kg','Fat mass','kg',2],['body_fat_pct','Body fat','%',1],['skeletal_muscle_kg','Skeletal muscle','kg',2],['trunk_fat_kg','Trunk fat','kg',2],['lean_mass_kg','Lean mass','kg',2],['visceral_fat','Visceral fat','',0]];
+  const body=rowsDef.map(([k,n,u,dp])=>{const va=ra[k],vb=rb[k];if(va==null||vb==null)return'';
+    const d=vb-va;const ser=A.series[k];const ta=ser&&tr(k,ra),tb=ser&&tr(k,rb);const td=ta!=null&&tb!=null?tb-ta:null;
+    const real=td!=null&&Math.abs(td)>=ser.band;const sg=x=>(x>0?'+':'')+x.toFixed(dp);
+    const verdict=td==null?'':real?`<span class="pill on">${td<0?'Down':'Up'}</span>`:'<span class="pill">Noise</span>';
+    return`<tr><td>${esc(n)}</td><td>${esc((+va).toFixed(dp))}</td><td>${esc((+vb).toFixed(dp))}</td><td>${esc(sg(d))}${u?' '+esc(u):''}</td><td>${td==null?'–':esc(sg(td))+' <span class="dim">('+esc(sg(td/days*7))+'/wk)</span>'}</td><td>${verdict}</td></tr>`}).join('');
+  const near=day=>{const n=dnum(day);return D.w.map(w=>({w,d:Math.abs(dnum(w.measured_on)-n)})).filter(x=>x.d<=4).sort((a,b)=>a.d-b.d)[0]?.w};
+  const wa=near(ra.day),wb=near(rb.day);
+  const waist=wa&&wb&&wa!==wb?`<tr><td>Waist <span class="dim">(nearest)</span></td><td>${esc((+wa.waist_cm).toFixed(1))}</td><td>${esc((+wb.waist_cm).toFixed(1))}</td><td>${esc(((wb.waist_cm-wa.waist_cm)>0?'+':'')+(wb.waist_cm-wa.waist_cm).toFixed(1))} cm</td><td>–</td><td>${Math.abs(wb.waist_cm-wa.waist_cm)>=1?`<span class="pill on">${wb.waist_cm<wa.waist_cm?'Down':'Up'}</span>`:'<span class="pill">Noise</span>'}</td></tr>`:'';
+  const warn=[];
+  for(const [l,r] of [['A',ra],['B',rb]]){if(A.pre(dnum(r.day)))warn.push(`${l} was in a pre-period week, so expect extra water.`);if(r.on_waking!==true)warn.push(`${l} wasn't confirmed as on-waking.`)}
+  box.innerHTML=`<div class="cmph"><span><b>A</b> ${esc(fmtT(ra.measured_at))} → <b>B</b> ${esc(fmtT(rb.measured_at))} · ${days} day${days===1?'':'s'}</span><button type="button" class="lnk" data-clear="1">Clear</button></div>
+  <div class="scroll"><table class="ct stack"><thead><tr><th>Metric</th><th>A</th><th>B</th><th>Raw change</th><th>Trend change</th><th></th></tr></thead><tbody>${body}${waist}</tbody></table></div>
+  <p class="note" style="margin:10px 0 0">Raw change is reading vs reading. Trend change compares the smoothed line at each date and is the one to trust; it counts as Down or Up only when it beats your noise band.${isCal()?' Fat mass, body fat, trunk fat and lean mass are DEXA-calibrated; skeletal muscle and visceral fat are scale estimates.':''}${warn.length?' '+esc(warn.join(' ')):''}</p>`;
+}
+$('chart').addEventListener('click',e=>{const h=e.target.closest('[data-id]');if(!h)return;const id=+h.dataset.id;
+  if(sel.includes(id))sel=sel.filter(x=>x!==id);else if(sel.length>=2)sel=[id];else sel=[...sel,id];draw();renderCmp()});
+$('cmp').addEventListener('click',e=>{if(e.target.closest('[data-clear]')){sel=[];draw();renderCmp()}});
+const ro=new ResizeObserver(draw);ro.observe($('figbox'));
+
+/* ---------- actions ---------- */
+async function act(msgId,fn,ok){const el=$(msgId);el.textContent='Saving…';try{const r=await fn();el.textContent=typeof ok==='function'?ok(r):ok;await load()}catch(e){el.textContent='Failed: '+(e.message||e.code||e)}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;cur=b.dataset.k;for(const x of $('tabs').children)x.setAttribute('aria-pressed',x.dataset.k===cur);draw();renderCmp()});
+$('wHistBtn').addEventListener('click',()=>{
+  const open=$('wSlide').classList.toggle('open');
+  $('wHistBtn').textContent=open?'Hide history':'View history';
+});
+$('fWaist').addEventListener('submit',e=>{e.preventDefault();act('mWaist',async()=>{
+  const{data,error}=await db().from('waist').upsert({measured_on:$('wDate').value,waist_cm:num($('wCm').value)},{onConflict:'measured_on'}).select('id');
+  if(error)throw error;return data},'Saved.')});
+$('fTag').addEventListener('submit',e=>{e.preventDefault();const t=$('tTag').value;if(!/^[a-z_]+$/.test(t))return;act('mTag',async()=>{
+  const{data,error}=await db().from('day_tags').insert({tag_date:$('tDate').value,tag:t}).select('id');
+  if(error)throw error;return data},'Tagged.')});
+$('fCal').addEventListener('submit',e=>{e.preventDefault();const me=$('kMeth').value;if(!/^[a-z]+$/.test(me))return;act('mCal',async()=>{
+  const row={measured_on:$('kDate').value,method:me,body_fat_pct:num($('kBf').value),fat_mass_kg:num($('kFm').value),skeletal_muscle_kg:num($('kSm').value),trunk_fat_kg:num($('kTf').value)};
+  const{data,error}=await db().from('calibration').insert(row).select('id');
+  if(error)throw error;return data},'Saved.')});
+document.addEventListener('click',e=>{
+  const d=e.target.closest('button[data-del]');
+  if(d){const[t,id]=d.dataset.del.split(':');if(!['waist','cycle_events','day_tags','calibration'].includes(t))return;
+    if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';setTimeout(()=>{d.dataset.sure='';d.textContent='×'},3000);return}
+    act('mUp',async()=>{const{error}=await db().from(t).delete().eq('id',+id);if(error)throw error},'Deleted.');return}
+  const c=e.target.closest('button[data-cyc]');
+  if(c){const r=D.r.find(x=>x.id===+c.dataset.cyc);if(!r)return;
+    let set;if(r.excluded)set={on_waking:null,excluded:false};else if(r.on_waking===true)set={on_waking:false};else if(r.on_waking===false)set={on_waking:null,excluded:true};else set={on_waking:true};
+    c.textContent='…';act('mUp',async()=>{const{error}=await db().from('readings').update(set).eq('id',+r.id);if(error)throw error},'Updated.')}
+});
+
+/* ---------- auth ---------- */
+$('fAuth').addEventListener('submit',async e=>{
+  e.preventDefault();
+  $('authMsg').textContent='Signing in…';
+  const{error}=await client.auth.signInWithPassword({email:$('aEmail').value,password:$('aPass').value});
+  $('authMsg').textContent=error?error.message:'';
+});
+$('aSignUp').addEventListener('click',async()=>{
+  const email=$('aEmail').value,password=$('aPass').value;
+  if(!email||!password){$('authMsg').textContent='Enter an email and password first.';return}
+  $('authMsg').textContent='Creating account…';
+  const{error}=await client.auth.signUp({email,password});
+  $('authMsg').textContent=error?error.message:'Account created. If email confirmation is on, check your inbox, then sign in.';
+});
+$('signOut').addEventListener('click',()=>client.auth.signOut());
+client.auth.onAuthStateChange((_event,session)=>{showApp(!!session);if(session)load()});
+
+/* ---------- xlsx import ---------- */
+const COLS={weight_kg:'Weight(kg)',body_fat_pct:'Body Fat(%)',bmi:'BMI',fat_mass_kg:'Body Fat Mass(kg)',lean_mass_kg:'Fat-free Body Weight(kg)',skeletal_muscle_kg:'Skeleton Muscle Mass(kg)',skeletal_muscle_pct:'Skeletal Muscle(%)',muscle_mass_kg:'Muscle Mass(kg)',body_water_pct:'Body Water(%)',protein_pct:'Protein(%)',bone_mass_kg:'Bone Mass(kg)',visceral_fat:'Visceral Fat',subcut_fat_pct:'Subcutaneous Fat Percentage(%)',bmr_kcal:'BMR(kcal)',waist_hip_ratio:'Waist-Hip Ratio',trunk_fat_kg:'Trunk body fat mass(kg)',trunk_muscle_kg:'Sinew trunk mass(kg)',arm_l_fat_kg:'left arm body fat mass(kg)',arm_r_fat_kg:'Body fat mass in right arm(kg)',leg_l_fat_kg:'Left leg body fat mass(kg)',leg_r_fat_kg:'body fat mass in right leg(kg)',arm_l_muscle_kg:'Left arm muscle mass(kg)',arm_r_muscle_kg:'Right arm muscle mass(kg)',leg_l_muscle_kg:'left leg muscle mass(kg)',leg_r_muscle_kg:'Right leg muscle mass(kg)'};
+$('file').addEventListener('change',()=>{const f=$('file').files[0];$('fname').textContent=f?f.name:'.xlsx file from the Arboleaf app';$('fname').style.color=f?'var(--ink)':''});
+$('fUp').addEventListener('submit',async e=>{
+  e.preventDefault();const f=$('file').files[0];const el=$('mUp');
+  if(!f){el.textContent='Choose the .xlsx first.';return}
+  if(typeof XLSX==='undefined'){el.textContent='Spreadsheet reader failed to load. Reload and try again.';return}
+  try{
+    const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false,defval:null});
+    const vals=[];
+    for(const r of rows){const t=String(r['Measure Time']||'');const m=t.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/);if(!m)continue;
+      if(num(r['Weight(kg)'])==null)continue;
+      const row={measured_at:`${m[3]}-${m[1]}-${m[2]}T${m[4]}:${m[5]}:${m[6]}+08:00`,source:'arboleaf_xlsx'};
+      for(const[k,c]of Object.entries(COLS)){const raw=r[c];row[k]=num(String(raw??'').trim()==='- -'?null:raw)}
+      vals.push(row)}
+    if(!vals.length){el.textContent='No readings found. Is this the Arboleaf body composition export?';return}
+    const{data,error}=await db().from('readings').upsert(vals,{onConflict:'measured_at',ignoreDuplicates:true}).select('id');
+    if(error)throw error;
+    el.textContent=`${data.length} new of ${vals.length} readings imported (duplicates skipped).`;
+    await load();
+  }catch(err){el.textContent='Could not read the file: '+(err.message||err)}
+});
+
+/* ---------- readings filter ---------- */
+function renderRows(){
+  if(!A)return;
+  const from=$('rFrom').value?dnum($('rFrom').value):null;
+  const to=$('rTo').value?dnum($('rTo').value):null;
+  const rows=A.R.filter(r=>{const n=dnum(r.day);return(from==null||n>=from)&&(to==null||n<=to)});
+  $('rowsCount').textContent=`${rows.length} reading${rows.length===1?'':'s'}`;
+  const cal=isCal();
+  $('thBf').innerHTML=cal?'Fat % <span class="est">cal · scale</span>':'Fat %';
+  $('thFm').innerHTML=cal?'Fat kg <span class="est">cal · scale</span>':'Fat kg';
+  const cell=(r,k,dp)=>{if(r[k]==null)return'–';const v=esc((+r[k]).toFixed(dp));return cal&&r.raw&&r.raw[k]!=null?`${v}<span class="raw">${esc((+r.raw[k]).toFixed(dp))}</span>`:v};
+  $('rows').innerHTML=rows.slice().reverse().map(r=>{
+    const u=A.used.has(r.id);const st=r.excluded?'Excluded':r.on_waking===true?'On waking':r.on_waking===false?'Not waking':u?'Used (first of day)':r.body_fat_pct==null?'Weight only':'Ignored';
+    return`<tr class="${u?'':'dim'}"><td>${esc(fmtT(r.measured_at))}</td><td>${esc((+r.weight_kg).toFixed(2))}</td><td>${cell(r,'body_fat_pct',1)}</td><td>${cell(r,'fat_mass_kg',2)}</td><td>${r.skeletal_muscle_kg==null?'–':esc((+r.skeletal_muscle_kg).toFixed(2))}</td><td><button type="button" data-cyc="${+r.id}">${esc(st)}</button></td></tr>`}).join('');
+}
+$('rFrom').addEventListener('change',renderRows);
+$('rTo').addEventListener('change',renderRows);
+$('rAll').addEventListener('click',()=>{$('rFrom').value='';$('rTo').value='';renderRows()});
+{const t=dnum(today());$('rFrom').value=dstr(t-29);$('rTo').value=today();}
+
+/* ---------- period calendar ---------- */
+let calY=0,calM=0,calEditing=false,calSel={start:null,end:null},calRemove=new Set();
+function periodSets(){
+  const evs=(D?.c||[]).filter(c=>c.kind!=='ovulation_est').map(c=>({id:c.id,n:dnum(c.event_date),kind:c.kind})).sort((a,b)=>a.n-b.n);
+  const starts=new Map(),ends=new Map(),inRange=new Set();
+  let open=null;
+  for(const e of evs){
+    if(e.kind==='period_start'){starts.set(e.n,e.id);open=e.n}
+    else{ends.set(e.n,e.id);if(open!=null){for(let d=open+1;d<e.n;d++)inRange.add(d);open=null}}
+  }
+  return{starts,ends,inRange};
+}
+function calUpdateBtn(){
+  $('calEditBtn').textContent=calEditing?'Save changes':'Edit';
+  $('calHint').textContent=calEditing?'Tap a logged day to remove it, or tap two new days to set a start and end (or just one, if it isn’t over yet). Then tap Save changes.':'The calendar shows your logged periods. Tap Edit to add, remove or change one.';
+}
+function renderCal(){
+  const{starts,ends,inRange}=periodSets();
+  const first=new Date(Date.UTC(calY,calM,1)),startDow=first.getUTCDay();
+  const daysInMonth=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),daysInPrev=new Date(Date.UTC(calY,calM,0)).getUTCDate();
+  const todayN=dnum(today());
+  let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="cal-dow">${w}</div>`).join('');
+  const total=Math.ceil((startDow+daysInMonth)/7)*7;
+  for(let i=0;i<total;i++){
+    const dn=i-startDow+1;let y=calY,m=calM,dd=dn,out=false;
+    if(dn<1){dd=daysInPrev+dn;m=calM-1;out=true;if(m<0){m=11;y--}}
+    else if(dn>daysInMonth){dd=dn-daysInMonth;m=calM+1;out=true;if(m>11){m=0;y++}}
+    const n=Math.round(Date.UTC(y,m,dd)/864e5);
+    const cls=['cal-day'];
+    if(out)cls.push('out');
+    if(n===todayN)cls.push('today');
+    if(inRange.has(n))cls.push('inrange');
+    if(starts.has(n))cls.push('start');
+    if(ends.has(n))cls.push('end');
+    const sId=starts.get(n),eId=ends.get(n);
+    if((sId!=null&&calRemove.has(sId))||(eId!=null&&calRemove.has(eId)))cls.push('removing');
+    if(calEditing){
+      if(calSel.start===n||calSel.end===n)cls.push('sel');
+      if(calSel.start!=null&&calSel.end!=null&&n>calSel.start&&n<calSel.end)cls.push('pendrange');
+    }
+    cells+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(fmtD(dstr(n)))}">${dd}</button>`;
+  }
+  $('cCal').innerHTML=`<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button><b>${esc(new Date(Date.UTC(calY,calM,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}))}</b><button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid${calEditing?'':' ro'}">${cells}</div>`;
+}
+$('cCal').addEventListener('click',e=>{
+  const nav=e.target.closest('.cal-nav');
+  if(nav){if(nav.id==='calPrev'){calM--;if(calM<0){calM=11;calY--}}else{calM++;if(calM>11){calM=0;calY++}}renderCal();return}
+  if(!calEditing)return;
+  const day=e.target.closest('.cal-day');if(!day)return;
+  const n=+day.dataset.n;
+  const{starts,ends}=periodSets();
+  const ids=[starts.get(n),ends.get(n)].filter(id=>id!=null);
+  if(ids.length){
+    for(const id of ids){if(calRemove.has(id))calRemove.delete(id);else calRemove.add(id)}
+    renderCal();return;
+  }
+  if(calSel.start==null||calSel.end!=null)calSel={start:n,end:null};
+  else if(n===calSel.start)calSel={start:null,end:null};
+  else if(n<calSel.start)calSel={start:n,end:null};
+  else calSel.end=n;
+  renderCal();
+});
+$('calEditBtn').addEventListener('click',async()=>{
+  if(!calEditing){calEditing=true;calSel={start:null,end:null};calRemove=new Set();calUpdateBtn();renderCal();return}
+  const sel=calSel,rem=[...calRemove];
+  calEditing=false;calSel={start:null,end:null};calRemove=new Set();calUpdateBtn();renderCal();
+  if(sel.start==null&&!rem.length)return;
+  await act('mCycle',async()=>{
+    if(rem.length){
+      const{error}=await db().from('cycle_events').delete().in('id',rem);
+      if(error)throw error;
+    }
+    let data=[];
+    if(sel.start!=null){
+      const rows=[{event_date:dstr(sel.start),kind:'period_start'}];
+      if(sel.end!=null)rows.push({event_date:dstr(sel.end),kind:'period_end'});
+      const r=await db().from('cycle_events').insert(rows).select('id');
+      if(r.error)throw r.error;
+      data=r.data;
+    }
+    return data},'Saved.');
+});
+{const d=new Date(today()+'T00:00:00Z');calY=d.getUTCFullYear();calM=d.getUTCMonth();calUpdateBtn();renderCal();}
+
+/* ---------- boot ---------- */
+(async()=>{
+  const{data:{session}}=await client.auth.getSession();
+  showApp(!!session);
+  if(session)load();
+})();
+}
+</script>
+</body></html>
