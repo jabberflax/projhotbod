@@ -740,7 +740,7 @@ $('pasteZone').addEventListener('paste',e=>{
   const f=filesFromClipboard(e.clipboardData)[0];
   $('pasteZone').value='';
   const el=$('mUp');
-  if(!f){el.textContent='Nothing pasteable found — in the Arboleaf app, use Share → Copy (not just a text share) before pasting here.';return}
+  if(!f){const t=e.clipboardData&&e.clipboardData.types?[...e.clipboardData.types]:[];el.textContent=t.length?`No file found in paste (clipboard had: ${t.join(', ')}).`:'Nothing pasteable found at all.';return}
   $('file').value='';pastedFile=f;
   $('fname').textContent=f.name||'Pasted file';$('fname').style.color='var(--ink)';
   el.textContent='';
