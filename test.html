@@ -480,6 +480,7 @@ function render(){
     else if(fUp)lines=[['Fat creeping up','warn']];
     else if(lUp)lines=[['Building lean','ok'],['Fat steady','neutral']];
     else lines=[['Holding steady','neutral']]}
+  if(lines&&wr!=null){lines.push(wr<lo-0.02?['Weight too fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight steady','neutral']:['Weight rising','warn'])}
   const BOX='<path d="M4 5 C11 4,19 5,26 4 C27 11,26 19,27 26 C19 27,11 26,4 27 C3 19,4 11,4 5 Z" style="fill:var(--bg);stroke:var(--ink)" stroke-width="2"/>';
   const MARK={ok:'<path d="M7 16 C10 18,12 21,13 24 C17 14,23 6,30 0" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round"/>',
     warn:'<path d="M10 15.5 C13 14.5,17 15,20 15" stroke="#e0703f" stroke-width="3" stroke-linecap="round"/>',neutral:''};
@@ -489,7 +490,7 @@ function render(){
   else{$('title').textContent=head;$('title').removeAttribute('aria-label')}
   const rr=(x,u)=>x==null?'pending':`${sg(x,2)} ${u}/wk`;
   $('sub').innerHTML=A.clean.length<5?'Weigh in right after waking each day. The verdict firms up after about a week.':
-    esc(`Fat ${rr(fr,'kg')} · lean ${rr(lr,'kg')}`);
+    esc(`Fat ${rr(fr,'kg')} · lean ${rr(lr,'kg')} · weight ${rr(wr,'kg')}`);
   // ---- goal progress bar (DEXA-calibrated only: the target is on the DEXA scale)
   const bfNow=lastT(P);
   const bf0=base?(tAt(P,base.n)??base.bf):null;
@@ -500,7 +501,6 @@ function render(){
   // ---- warnings
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
   const warns=[];
-  if(wr!=null&&wr<-0.4)warns.push(`Weight dropping ${Math.abs(wr).toFixed(2)} kg/wk: too fast, eat more`);
   if(A.cycleDay&&A.cycleDay>A.cyc+3)warns.push(`Period ${A.cycleDay-A.cyc} days late`);
   if(A.clean.length>=3&&W7<4)warns.push(`Only ${W7} weigh-in${W7===1?'':'s'} this week: verdict is less certain`);
   const wi='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
