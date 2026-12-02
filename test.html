@@ -180,7 +180,7 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dr{margin-top:10px!important;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--ink);background:var(--bg);border-radius:999px;padding:5px 12px;display:inline-block}
 [data-tab]{display:none}[data-tab].on{display:block}
-#appRoot{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#appRoot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .tbr{display:flex;align-items:center;gap:8px}
 .topbar .seg{margin:0;background:var(--kl);padding:3px;gap:2px}
 .topbar .seg button{min-height:34px;padding:0 12px;font-size:13px}
@@ -189,10 +189,11 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .gear[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .sheet{background:var(--kl);padding:18px max(5vw,16px) 20px}
 .sheet dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}.sheet dt{color:var(--mut)}.sheet dd{margin:0;color:var(--ink);font-weight:500}
-.tabbar{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,calc(env(safe-area-inset-bottom) + 4px));z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:520px;margin:0 auto;background:var(--bg);border:1px solid light-dark(#dcdcd6,#2a3f2e);border-radius:30px;padding:6px}
-.tabbar button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;border-radius:24px!important;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.02em;cursor:pointer;border-radius:14px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-right)) max(14px,calc(env(safe-area-inset-bottom) + 6px)) max(12px,env(safe-area-inset-left))}
+.tabbar button{border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;border-radius:14px;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.02em;cursor:pointer;border-radius:14px}
 .tabbar button svg{width:22px;height:22px;filter:url(#sketch)}
-.tabbar button[aria-current=page]{color:light-dark(#6b5410,#f3dc7a);background:light-dark(#fff1a6,#4d4416);font-weight:600}
+.tabbar button[aria-current=page]{color:light-dark(#6b5410,#f3dc7a);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M6 12 C25 6,55 9,80 6 S96 8,97 13 L95 50 C75 53,50 49,25 53 S6 51,4 48 Z' fill='%23fff1a6'/%3E%3C/svg%3E") center/88% 84% no-repeat;font-weight:600}
+@media(prefers-color-scheme:dark){.tabbar button[aria-current=page]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M6 12 C25 6,55 9,80 6 S96 8,97 13 L95 50 C75 53,50 49,25 53 S6 51,4 48 Z' fill='%234d4416'/%3E%3C/svg%3E") center/88% 84% no-repeat}}
 .demo{background:light-dark(#ffe86b,#6b5a14);color:var(--ink);font:600 12px/1.4 'IBM Plex Mono',monospace;text-align:center;padding:8px 12px}
 td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
