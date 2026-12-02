@@ -170,6 +170,10 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .stp.warn b{font:700 .56em/1 'Space Grotesk',sans-serif;color:var(--ink)}
 .stp.neutral{border:.06em dashed var(--mut)}
 .win{display:block;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut);margin-bottom:2px}
+.chg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 14px/1.4 'IBM Plex Mono',monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.chg>span{display:inline-flex;align-items:center;gap:5px}
+.chg svg{width:17px;height:17px;flex:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
@@ -493,7 +497,7 @@ function render(){
   const dd=(x,dp,u)=>x==null?'pending':`${sg(x,dp)}${u}`;
   const rr=(x,u)=>x==null?'pending':`${sg(x,2)} ${u}/wk`;
   $('sub').innerHTML=A.clean.length<5?'Weigh in right after waking each day. The verdict firms up after about a week.':
-    (W.n0!=null&&W.span28>0?`<span class="win">${esc(fmtD(dstr(W.n0)))} → ${esc(fmtD(dstr(W.n1)))} · ${W.span28} days</span>`:'')+esc(`Fat ${dd(F.d28,2,' kg')} · lean ${dd(L.d28,2,' kg')} · weight ${dd(W.d28,2,' kg')}`);
+    (W.n0!=null&&W.span28>0?`<span class="win">${esc(fmtD(dstr(W.n0)))} → ${esc(fmtD(dstr(W.n1)))} · ${W.span28} days</span>`:'')+`<span class="chg">${[['fat_mass_kg','Fat',F],['lean_mass_kg','Lean',L],['weight_kg','Weight',W]].map(([k,n,ser])=>`<span title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span class="sr-only">${n} </span>${esc(dd(ser.d28,2,' kg'))}</span>`).join('')}</span>`;
   // ---- goal progress bar (DEXA-calibrated only: the target is on the DEXA scale)
   const bfNow=lastT(P);
   const bf0=base?(tAt(P,base.n)??base.bf):null;
