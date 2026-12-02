@@ -143,7 +143,8 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .filterbar label{font-size:13px;color:var(--txt);display:grid;gap:4px;min-width:140px}
 .filterbar input{min-height:40px;padding:8px 12px}
 .note{font-size:14px;color:var(--mut);margin:-8px 0 14px}
-.topbar{display:flex;justify-content:flex-end;padding:14px max(5vw,16px) 0}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px max(5vw,16px) 0}
+.logo{display:block;height:44px;width:auto}
 .testbar{background:var(--ink);color:var(--bg);font:600 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.04em;text-align:center;padding:8px 12px}
 .testbar a{color:inherit}
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
@@ -200,7 +201,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 
 <div class="testbar">TEST PAGE · live data · saves and imports here write to your real Supabase · <a href="./">open live app</a></div>
 <div id="appRoot" style="display:none">
-<div class="topbar"><button type="button" class="lnk" id="signOut">Sign out</button></div>
+<div class="topbar"><a href="./" aria-label="Fig. home"><picture><source srcset="icons/logo-fig-dark.webp" media="(prefers-color-scheme: dark)"><img class="logo" src="icons/logo-fig.webp" alt="Fig." width="132" height="44"></picture></a><button type="button" class="lnk" id="signOut">Sign out</button></div>
 
 <section class="band top"><div class="wrap"><div class="hero">
 <p class="eb" id="eyebrow">Recomp</p>
