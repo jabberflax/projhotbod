@@ -3,19 +3,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Fig. · TEST</title>
+<title>Fig. 1 · TEST</title>
 <link rel="icon" href="icons/icon-512.png" sizes="any" type="image/png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f3e17">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;800&family=IBM+Plex+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffefc,#0c1a0f);--ink:light-dark(#0f3e17,#e3efe1);--txt:light-dark(#222222,#d3dfd1);--mut:light-dark(#5b6a5d,#9fb3a2);--line:light-dark(#efeeeb,#1f3324);--kl:light-dark(#e1f4df,#132a17);--mint:light-dark(#cfe7d3,#163019);--sage:light-dark(#b1dbb8,#1f4426);--slate:light-dark(#b6ced5,#1a2c31);--slx:light-dark(#7fa1ab,#6f939d);--hov:light-dark(#0c2f10,#ffffff);--yellow:light-dark(#f6d94c,#7a6a1a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--txt);font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background-color:var(--bg);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch' seed='7'/><feColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/><feComponentTransfer><feFuncA type='gamma' amplitude='0.35' exponent='9' offset='0'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");color:var(--txt);font:400 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+@media(prefers-color-scheme:dark){body{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch' seed='7'/><feColorMatrix type='matrix' values='0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0'/><feComponentTransfer><feFuncA type='gamma' amplitude='0.35' exponent='9' offset='0'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}}
 h1,h2,h3{font-family:'Space Grotesk',Manrope,sans-serif;font-weight:700;color:var(--ink);margin:0}
 h1{font-size:clamp(34px,6vw,56px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:clamp(28px,4.2vw,38px);line-height:1.15;letter-spacing:-.01em;margin-bottom:18px}
@@ -150,7 +151,9 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.stuck{border-bottom-color:var(--line)}
 .buildts{font:11px 'IBM Plex Mono',monospace;opacity:.75;margin-top:4px}
-.logo{display:block;height:44px;width:auto}
+.brand{display:flex;align-items:center;text-decoration:none}
+.wordmark{font:700 36px/1 'Playfair Display',Georgia,serif;color:var(--ink);letter-spacing:-.005em;filter:url(#sketch)}
+.wordmark em{font-style:italic}
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
 .seg button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font:500 13px/1 Manrope,sans-serif;color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -205,7 +208,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 
 <section class="band top" id="authBand"><div class="wrap">
 <div class="hero" style="max-width:420px;margin:0 auto">
-<p class="eb">Body Tracker</p>
+<p class="eb">Fig. 1</p>
 <h1>Sign in</h1>
 <p>Your private log, synced from Supabase.</p>
 <form id="fAuth" style="margin-top:20px;display:grid;gap:14px">
@@ -222,7 +225,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 
 <div class="testbar">TEST PAGE · live data · saves and imports here write to your real Supabase · <a href="./">open live app</a><div class="buildts" id="buildTs"></div></div>
 <div id="appRoot" style="display:none">
-<div class="topbar"><a href="./" aria-label="Fig. home"><picture><source srcset="icons/logo-fig-dark.webp" media="(prefers-color-scheme: dark)"><img class="logo" src="icons/logo-fig.webp" alt="Fig." width="102" height="44"></picture></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+<div class="topbar"><a href="./" aria-label="Fig. 1 home" class="brand"><span class="wordmark"><em>Fig.</em> 1</span></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
 <div class="sheet" id="sheet" hidden><div class="wrap"><p class="eb">Settings</p><div id="goalList"></div><p class="note" style="margin:10px 0 14px">To change your goals, ask Claude.</p><button type="button" class="lnk" id="signOut" style="background:var(--bg)">Sign out</button></div></div>
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
@@ -330,7 +333,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-02T15:45:07Z';
+const BUILD_TIME='2026-12-02T16:23:25Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
