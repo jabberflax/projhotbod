@@ -143,7 +143,8 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .filterbar label{font-size:13px;color:var(--txt);display:grid;gap:4px;min-width:140px}
 .filterbar input{min-height:40px;padding:8px 12px}
 .note{font-size:14px;color:var(--mut);margin:-8px 0 14px}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px max(5vw,16px) 0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
+.topbar.stuck{border-bottom-color:var(--line)}
 .logo{display:block;height:44px;width:auto}
 .testbar{background:var(--ink);color:var(--bg);font:600 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.04em;text-align:center;padding:8px 12px}
 .testbar a{color:inherit}
@@ -651,6 +652,9 @@ document.addEventListener('click',e=>{
     let set;if(r.excluded)set={on_waking:null,excluded:false};else if(r.on_waking===true)set={on_waking:false};else if(r.on_waking===false)set={on_waking:null,excluded:true};else set={on_waking:true};
     c.textContent='…';act('mUp',async()=>{const{error}=await db().from('readings').update(set).eq('id',+r.id);if(error)throw error},'Updated.')}
 });
+
+/* ---------- sticky top bar ---------- */
+{const tb=document.querySelector('.topbar');const onS=()=>tb.classList.toggle('stuck',tb.getBoundingClientRect().top<=0&&window.scrollY>40);addEventListener('scroll',onS,{passive:true});onS()}
 
 /* ---------- auth ---------- */
 $('fAuth').addEventListener('submit',async e=>{
