@@ -149,6 +149,7 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .testbar a{color:inherit}
 .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.stuck{border-bottom-color:var(--line)}
+.buildts{font-size:11px;color:var(--mut);text-align:center;padding:0 max(5vw,16px) 6px}
 .logo{display:block;height:44px;width:auto}
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
 .seg button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font:500 13px/1 Manrope,sans-serif;color:var(--ink);cursor:pointer}
@@ -222,6 +223,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="testbar">TEST PAGE · live data · saves and imports here write to your real Supabase · <a href="./">open live app</a></div>
 <div id="appRoot" style="display:none">
 <div class="topbar"><a href="./" aria-label="Fig. home"><picture><source srcset="icons/logo-fig-dark.webp" media="(prefers-color-scheme: dark)"><img class="logo" src="icons/logo-fig.webp" alt="Fig." width="102" height="44"></picture></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+<div class="buildts" id="buildTs"></div>
 <div class="sheet" id="sheet" hidden><div class="wrap"><p class="eb">Settings</p><div id="goalList"></div><p class="note" style="margin:10px 0 14px">To change your goals, ask Claude.</p><button type="button" class="lnk" id="signOut" style="background:var(--bg)">Sign out</button></div></div>
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
@@ -327,6 +329,16 @@ const fmtD=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric'
 const fmtT=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:TZ});
 const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
+
+/* ---------- build timestamp banner ---------- */
+const BUILD_TIME='2026-12-02T14:58:23Z';
+function renderBuildTs(){
+  const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
+  const hrs=Math.round(mins/60),days=Math.round(mins/1440);
+  const rel=mins<1?'just now':mins<60?`${mins} min${mins===1?'':'s'} ago`:mins<1440?`${hrs} hr${hrs===1?'':'s'} ago`:`${days} day${days===1?'':'s'} ago`;
+  $('buildTs').textContent=`Updated ${fmtT(BUILD_TIME)} (${rel})`;
+}
+renderBuildTs();setInterval(renderBuildTs,30000);
 
 const TAB_METRICS=m=>!['fat_mass_kg','waist'].includes(m.k);
 const METRICS=[
