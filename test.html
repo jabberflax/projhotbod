@@ -99,8 +99,6 @@ input::placeholder{color:var(--mut)}
 .file .fn{flex:1;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file .pick{background:var(--kl);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;white-space:nowrap}
 .file:focus-within{outline:2px solid var(--ink);outline-offset:2px}
-.paste{border:1px dashed var(--sage);text-align:center;color:var(--mut);cursor:text;caret-color:transparent}
-.paste::placeholder{color:var(--mut)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .btn{background:var(--ink);color:var(--bg);border:0;border-radius:14px;min-height:46px;padding:13px 21px;cursor:pointer;font:500 15px/1.2 Manrope,sans-serif;letter-spacing:-.01em;transition:background .2s}
 .btn:hover{background:var(--hov);color:var(--bg)}
@@ -253,7 +251,6 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="forms">
 <form id="fUp"><h3>Import Arboleaf export</h3>
 <label class="file"><span class="fn" id="fname">.xlsx file from the Arboleaf app</span><span class="pick">Choose file</span><input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Arboleaf export file"></label>
-<input type="text" id="pasteZone" class="paste" placeholder="Or tap here, then paste the copied file" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="none" aria-label="Paste a copied Arboleaf file here">
 <button class="btn" type="submit">Import</button><div class="msg" id="mUp"></div></form>
 
 <form id="fWaist"><h3>Waist</h3>
@@ -727,26 +724,9 @@ client.auth.onAuthStateChange((_event,session)=>{showApp(!!session);if(session)l
 
 /* ---------- xlsx import ---------- */
 const COLS={weight_kg:'Weight(kg)',body_fat_pct:'Body Fat(%)',bmi:'BMI',fat_mass_kg:'Body Fat Mass(kg)',lean_mass_kg:'Fat-free Body Weight(kg)',skeletal_muscle_kg:'Skeleton Muscle Mass(kg)',skeletal_muscle_pct:'Skeletal Muscle(%)',muscle_mass_kg:'Muscle Mass(kg)',body_water_pct:'Body Water(%)',protein_pct:'Protein(%)',bone_mass_kg:'Bone Mass(kg)',visceral_fat:'Visceral Fat',subcut_fat_pct:'Subcutaneous Fat Percentage(%)',bmr_kcal:'BMR(kcal)',waist_hip_ratio:'Waist-Hip Ratio',trunk_fat_kg:'Trunk body fat mass(kg)',trunk_muscle_kg:'Sinew trunk mass(kg)',arm_l_fat_kg:'left arm body fat mass(kg)',arm_r_fat_kg:'Body fat mass in right arm(kg)',leg_l_fat_kg:'Left leg body fat mass(kg)',leg_r_fat_kg:'body fat mass in right leg(kg)',arm_l_muscle_kg:'Left arm muscle mass(kg)',arm_r_muscle_kg:'Right arm muscle mass(kg)',leg_l_muscle_kg:'left leg muscle mass(kg)',leg_r_muscle_kg:'Right leg muscle mass(kg)'};
-let pastedFile=null;
-$('file').addEventListener('change',()=>{pastedFile=null;const f=$('file').files[0];$('fname').textContent=f?f.name:'.xlsx file from the Arboleaf app';$('fname').style.color=f?'var(--ink)':''});
-function filesFromClipboard(dt){
-  if(!dt)return[];
-  if(dt.files&&dt.files.length)return[...dt.files];
-  if(dt.items)return[...dt.items].filter(it=>it.kind==='file').map(it=>it.getAsFile()).filter(Boolean);
-  return[]
-}
-$('pasteZone').addEventListener('paste',e=>{
-  e.preventDefault();
-  const f=filesFromClipboard(e.clipboardData)[0];
-  $('pasteZone').value='';
-  const el=$('mUp');
-  if(!f){const t=e.clipboardData&&e.clipboardData.types?[...e.clipboardData.types]:[];el.textContent=t.length?`No file found in paste (clipboard had: ${t.join(', ')}).`:'Nothing pasteable found at all.';return}
-  $('file').value='';pastedFile=f;
-  $('fname').textContent=f.name||'Pasted file';$('fname').style.color='var(--ink)';
-  el.textContent='';
-});
+$('file').addEventListener('change',()=>{const f=$('file').files[0];$('fname').textContent=f?f.name:'.xlsx file from the Arboleaf app';$('fname').style.color=f?'var(--ink)':''});
 $('fUp').addEventListener('submit',async e=>{
-  e.preventDefault();const f=$('file').files[0]||pastedFile;const el=$('mUp');
+  e.preventDefault();const f=$('file').files[0];const el=$('mUp');
   if(!f){el.textContent='Choose the .xlsx first.';return}
   if(typeof XLSX==='undefined'){el.textContent='Spreadsheet reader failed to load. Reload and try again.';return}
   try{
