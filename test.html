@@ -151,8 +151,8 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.stuck{border-bottom-color:var(--line)}
 .buildts{font:11px 'IBM Plex Mono',monospace;opacity:.75;margin-top:4px}
-.brand{display:flex;align-items:center;text-decoration:none}
-.wordmark{font:italic 700 28px/1 'Playfair Display',Georgia,serif;color:var(--ink);letter-spacing:-.005em;filter:url(#sketch)}
+.brand{display:flex;align-items:center;text-decoration:none;padding-left:6px}
+.wordmark{font:italic 700 28px/1 'Playfair Display',Georgia,serif;color:var(--ink);letter-spacing:-.005em}
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
 .seg button{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font:500 13px/1 Manrope,sans-serif;color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -332,7 +332,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-02T16:48:29Z';
+const BUILD_TIME='2026-12-02T17:17:41Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
