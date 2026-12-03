@@ -389,6 +389,8 @@ const DEMO=false; // demo preview is test-page only
 const GOAL_DEFAULT={mode:'recomp',target_kg_per_week:[-0.25,-0.15],bf_target_pct:33,waist_target_cm:64.5};
 let GOAL=GOAL_DEFAULT;
 let MODE='cal';try{if(localStorage.getItem('bt_mode')==='raw')MODE='raw'}catch{}
+// Highlight the saved mode on load (the HTML defaults to DEXA, which hid a saved Raw choice).
+for(const b of document.querySelectorAll('#modeBox [data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===MODE);
 function calibrate(rows,cals){
   const byId=new Map(rows.map(r=>[r.id,r]));
   const offs=cals.map(c=>{const a=byId.get(c.anchor_reading_id);if(!a||c.fat_mass_kg==null||a.fat_mass_kg==null)return null;
