@@ -339,7 +339,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T08:47:41Z';
+const BUILD_TIME='2026-12-04T08:51:41Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -578,7 +578,7 @@ function render(){
       txt=`${sg(bfNow-bf0,1)} pts above start · ${bfNow-bf0<P.band?'within noise so far':'moving away from goal'} · ${(bfNow-g).toFixed(1)} pts to go`}
     else{bar=`<span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span>`;
       txt=(fresh?`Baseline set ${base.label.replace(/^\w+ /,'')} · ${(bfNow-g).toFixed(1)} pts to go`:`${sg(bfNow-bf0,1)} pts so far · ${Math.round(done*100)}% of the way`)+(eta?` · ~${eta} wk${eta===1?'':'s'} at this rate`:pr!=null?' · not moving toward goal yet':'')}
-    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}"><div class="gh"><span>Start ${esc(bf0.toFixed(1))}%</span><b>Now ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p></div>`}
+    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}"><div class="gh"><span>${esc(fmtD(dstr(base.n)))} ${esc(bf0.toFixed(1))}%</span><b>Now ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p></div>`}
   else $('goalBox').innerHTML=D.offs.length&&!cal?'<div class="goal"><p>Switch to DEXA-calibrated to see goal progress.</p></div>':'';
   // ---- warnings
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
@@ -657,16 +657,15 @@ function draw(){
   if(!s.pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">No ${esc(m.n.toLowerCase())} data yet</text>`;return}
   const small=W<520,L=small?2:52,Rm=small?6:14,Tp=small?22:16,B=30;
   const others=m.k==='waist'?[]:A.R.filter(r=>r[m.k]!=null&&!A.used.has(r.id)).map(r=>({n:dnum(r.day),v:+r[m.k]}));
-  // Target pace: a dashed band from a start day, sloping at the goal's rate for this metric.
-  //  weight: goal kg/wk from the first DEXA day in both modes (same goal start as everything else).
-  //  body fat / lean / trunk fat: from the first DEXA scan in DEXA mode (else first clean day), assuming
+  // Target pace: a dashed band from the start of the selected range (same window as the headline),
+  // sloping at the goal's rate for this metric. Weight: goal kg/wk. Body fat / lean / trunk fat assume
   //  lean mass holds and all weight lost is fat: fat −r kg/wk; body fat % −r×(100−bf₀)/weight₀ pts/wk;
   //  trunk fat −r × its share of fat mass; lean mass flat to +0.05 kg/wk.
   let gp=null;
   const GPK=['weight_kg','body_fat_pct','lean_mass_kg','trunk_fat_kg'];
   if(GPK.includes(m.k)&&GOAL.target_kg_per_week&&A.clean.length){
-    const lc0=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null),a0=lc0&&(m.k==='weight_kg'||isCal())?A.R.find(r=>r.id===lc0.anchor_reading_id):null;
-    const n0=a0?dnum(a0.day):dnum(A.clean[0].day);
+    // Band starts where the selected range starts, so the chart tells the same story as the headline.
+    const n0=s.n0!=null?s.n0:dnum(A.clean[0].day);
     const tAtN=k=>{const ps=A.series[k]?.pts||[];const q=ps.filter(p=>p.n<=n0).at(-1)||ps[0];return q?q.t:null};
     const w0=tAtN('weight_kg'),f0=tAtN('fat_mass_kg'),b0=tAtN('body_fat_pct'),tr0=tAtN('trunk_fat_kg'),x0v=tAtN(m.k);
     const [g1,g2]=GOAL.target_kg_per_week;let r1=null,r2=null;
