@@ -342,7 +342,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T08:56:23Z';
+const BUILD_TIME='2026-12-04T08:58:49Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -565,9 +565,7 @@ function render(){
     else if(fDn)lines=[['Losing fat','ok'],['Lean dipping','warn']];
     else if(fUp)lines=[['Fat creeping up','warn']];
     else if(lUp)lines=[['Building lean','ok'],['Fat within noise','neutral']];
-    else lines=[['No clear change','neutral']]}
-  const slowF=F.drift&&F.drift.dir==='up'&&!F.drift.water;
-  if(lines&&slowF)lines=lines.map(([t,st])=>t==='Losing fat'?['Fat loss slowing',st]:[t,st]);
+    else lines=[['Fat & lean flat','neutral']]}
   if(lines&&wr!=null){lines.push(wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
   const STAMP={ok:'<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
     warn:'<span class="stp warn" aria-hidden="true"><b>!</b></span>',neutral:'<span class="stp neutral" aria-hidden="true"><i></i></span>'};
@@ -596,7 +594,7 @@ function render(){
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
   const warns=[];
   const dw=(ser,dir,label)=>{const d=ser.drift;if(d&&d.dir===dir)warns.push(d.water?`${label} this week · likely water`:`${label} this week`)};
-  dw(F,'up','Fat drifting up');dw(L,'down','Lean drifting down');dw(W,'up','Weight drifting up');
+  dw(F,'up',lines&&lines[0][0]==='Losing fat'?'Fat loss slowing':'Fat drifting up');dw(L,'down','Lean drifting down');dw(W,'up','Weight drifting up');
   if(A.cycleDay&&A.cycleDay>A.cyc+3)warns.push(`Period ${A.cycleDay-A.cyc} days late`);
   if(A.clean.length>=3&&W7<4)warns.push(`Only ${W7} weigh-in${W7===1?'':'s'} this week: verdict is less certain`);
   const wi='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
