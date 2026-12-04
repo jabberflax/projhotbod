@@ -31,6 +31,7 @@ h3{font:700 16px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.01em}
 .fg{background:var(--bg);border-radius:14px;padding:16px 18px}
 .fg span{font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)}
 .fg b{display:block;font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fg b em{display:block;font:500 13px/1.3 'IBM Plex Mono',monospace;letter-spacing:0;color:var(--mut);font-style:normal;margin-top:2px;white-space:nowrap}
 .fg i{font-style:normal;font:500 12px/1.4 'IBM Plex Mono',monospace;display:block}
 .fg.flip{border:0;padding:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%;perspective:900px}
 .fg.flip .fi{display:grid;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;font:inherit;color:inherit}
@@ -161,6 +162,8 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .goal .gf{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--sage)}
 .goal .gd{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
 .goal p{margin:0;font-size:14px;color:var(--txt)}
+.goal .gb{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:light-dark(#ffe86b,#6b5a14)}
+.goal .gs{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink);opacity:.55}
 .warns{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .warns span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500}
 .warns svg{width:15px;height:15px;flex:none}
@@ -225,7 +228,6 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
 <section data-tab="today" class="band top"><div class="wrap"><div class="hero">
-<p class="eb" id="eyebrow">Recomp</p>
 <h1 id="title">Body trend</h1>
 <p id="sub">Loading your readings from Supabase…</p>
 <div id="goalBox"></div><div class="warns" id="warns"></div>
@@ -491,13 +493,14 @@ function weightGoal(rate){
 let A=null;
 function render(){
   A=analyse();
-  const W=A.series.weight_kg,F=A.series.fat_mass_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
+  const W=A.series.weight_kg,F=A.series.fat_mass_kg,T=A.series.trunk_fat_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
   const lastT=s=>s.pts.length?s.pts.at(-1).t:null;
   const cal=isCal();
   $('modeBox').hidden=!D.offs.length;
   const sg=(x,dp)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(dp);
-  // ---- baseline: latest DEXA scan (its anchor reading in the current mode), else first clean reading
-  const lc=D.k.filter(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null).at(-1);
+  // ---- baseline: first DEXA scan (its anchor reading in the current mode), else first clean reading
+  // Goal start stays on the FIRST scan; later scans only refine the calibration.
+  const lc=D.k.filter(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null)[0];
   const anc=lc?A.R.find(r=>r.id===lc.anchor_reading_id):null;
   const baseRow=anc||A.clean[0];
   const base=baseRow?{n:dnum(baseRow.day),label:anc?`${lc.method.toUpperCase()} ${fmtD(lc.measured_on)}`:fmtD(baseRow.day),
@@ -505,7 +508,6 @@ function render(){
   const tAt=(ser,n)=>{const q=ser.pts.filter(p=>p.n<=n).at(-1);return q?q.t:null};
   const fresh=base?dnum(today())-base.n<7:true;
   const wBase=base?(D.w.filter(w=>dnum(w.measured_on)<=base.n&&dnum(w.measured_on)>=base.n-7).at(-1)||D.w.find(w=>dnum(w.measured_on)>=base.n)):null;
-  $('eyebrow').textContent=base?`Recomp · since ${base.label}`:'Recomp';
   // ---- recomp verdict (4-week trend slope; uses all data while history is shorter)
   const r4=s=>s.rate28!=null?s.rate28:s.rate;
   const fr=r4(F),lr=r4(L),wr=r4(W);
@@ -537,7 +539,14 @@ function render(){
   const bf0=base?(tAt(P,base.n)??base.bf):null;
   if(cal&&base&&bfNow!=null&&GOAL.bf_target_pct){const g=GOAL.bf_target_pct,done=Math.max(0,Math.min(1,(bf0-bfNow)/(bf0-g)));
     const pr=r4(P);const eta=pr!=null&&pr<-0.02?Math.ceil((bfNow-g)/-pr):null;
-    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%"><div class="gh"><span>Start ${esc(bf0.toFixed(1))}%</span><b>Now ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt"><span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span></div><p>${esc(fresh?`Baseline set ${base.label.replace(/^\w+ /,'')} · ${(bfNow-g).toFixed(1)} pts to go`:`${sg(bfNow-bf0,1)} pts so far · ${Math.round(done*100)}% of the way`)}${eta?esc(` · ~${eta} wk${eta===1?'':'s'} at this rate`):pr!=null?' · not moving toward goal yet':''}</p></div>`}
+    // Behind start: the bar's left edge becomes "now", the start tick moves right, and the gap is shaded as lost ground.
+    const back=bfNow-bf0>0.05;let bar,txt;
+    if(back){const sPos=Math.min(90,(bfNow-bf0)/(bfNow-g)*100);
+      bar=`<span class="gb" style="width:${sPos}%"></span><span class="gs" style="left:${sPos}%"></span><span class="gd" style="left:2%"></span>`;
+      txt=`${sg(bfNow-bf0,1)} pts above start · ${bfNow-bf0<P.band?'within noise so far':'moving away from goal'} · ${(bfNow-g).toFixed(1)} pts to go`}
+    else{bar=`<span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span>`;
+      txt=(fresh?`Baseline set ${base.label.replace(/^\w+ /,'')} · ${(bfNow-g).toFixed(1)} pts to go`:`${sg(bfNow-bf0,1)} pts so far · ${Math.round(done*100)}% of the way`)+(eta?` · ~${eta} wk${eta===1?'':'s'} at this rate`:pr!=null?' · not moving toward goal yet':'')}
+    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}"><div class="gh"><span>Start ${esc(bf0.toFixed(1))}%</span><b>Now ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p></div>`}
   else $('goalBox').innerHTML=D.offs.length&&!cal?'<div class="goal"><p>Switch to DEXA-calibrated to see goal progress.</p></div>':'';
   // ---- warnings
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
@@ -560,9 +569,11 @@ function render(){
   const cy=cyclePhase();
   const figs=[
    ['weight_kg','Weight',f(lastT(W),1,' kg'),win(W,2,' kg')+wStat,back(W,2,1)],
-   ['body_fat_pct','Body fat',f(bfNow,1,'%'),win(P,1,' pts'),back(P,1,1,'%')],
-   ['fat_mass_kg','Fat mass',f(lastT(F),1,' kg'),win(F,2,' kg'),back(F,2,2)],
    ['lean_mass_kg','Lean mass',f(lastT(L),1,' kg'),win(L,2,' kg'),back(L,2,2)],
+   // Body fat % and fat mass come from the same reading, so they share one card: % big, kg beside it.
+   ['body_fat_pct','Body fat',f(bfNow,1,'%'),P.d28==null?'pending':`${sg(P.d28,1)} pts · ${F.d28==null?'–':sg(F.d28,2)+' kg'} in ${P.span28}d`,
+     (()=>{const bk=back(P,1,1,'%');if(bk&&F.pts.length)bk.x=`${F.pts.at(-1).v.toFixed(2)} kg fat`;return bk})(),lastT(F)==null?null:`${lastT(F).toFixed(1)} kg fat`],
+   ['trunk_fat_kg','Trunk fat',f(lastT(T),2,' kg'),win(T,2,' kg'),back(T,2,2)],
    [null,'Waist',wNow?`${wNow.v.toFixed(1)} cm`:'–',!wNow?'not logged':wBase&&dnum(wBase.measured_on)!==wNow.n?`${sg(wNow.v-wBase.waist_cm,1)} cm in ${wNow.n-dnum(wBase.measured_on)}d · goal ${GOAL.waist_target_cm}`:`goal ${GOAL.waist_target_cm} cm`],
    cy?['cycle','Cycle',`Day ${cy.day}`,cy.front,{a:cy.phase,b:cy.head,c:cy.body}]:[null,'Cycle','–','log a period start']];
   FIGS=figs;renderFigs();
@@ -599,13 +610,15 @@ function cyclePhase(){
   return{day:d,...PHASES[k],front:k==='late'?`${d-cyc} day${d-cyc===1?'':'s'} late`:`${PHASES[k].phase.replace(' (est.)','')} phase · ~${left} day${left===1?'':'s'} left`};
 }
 function renderFigs(){
-  $('figs').innerHTML=FIGS.map(([k,a,b,c,d])=>{
-    if(!d)return`<div class="fg"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`;
-    const on=flipped.has(k);const face=(x,y,z,hint,cl)=>`<span class="face ${cl}"><span>${esc(x)}</span><b>${esc(y)}</b><i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
-    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}, ${d.c}`:`trend ${b}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr')}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk')}</span></button>`}).join('');
+  // Optional 6th field / d.x: a secondary value shown small beside the big number (e.g. fat kg next to body fat %).
+  const big=(y,sec)=>`<b>${esc(y)}${sec?`<em>${esc(sec)}</em>`:''}</b>`;
+  $('figs').innerHTML=FIGS.map(([k,a,b,c,d,x])=>{
+    if(!d)return`<div class="fg"><span>${esc(a)}</span>${big(b,x)}<i>${esc(c)}</i></div>`;
+    const on=flipped.has(k);const face=(p,y,z,hint,cl,sec)=>`<span class="face ${cl}"><span>${esc(p)}</span>${big(y,sec)}<i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
+    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}${d.x?' ('+d.x+')':''}, ${d.c}`:`trend ${b}${x?' ('+x+')':''}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr',x)}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk',d.x)}</span></button>`}).join('');
 }
 $('figs').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const k=b.dataset.flip;const on=!flipped.has(k);on?flipped.add(k):flipped.delete(k);b.setAttribute('aria-pressed',on);
-  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}, ${f[4].c}`:`trend ${f[2]}, ${f[3]}`}. Tap to flip`)});
+  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
 function draw(){
   const svg=$('chart'); if(!A)return;
   const W=svg.clientWidth,H=svg.clientHeight; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
