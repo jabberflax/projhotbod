@@ -173,6 +173,8 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .fg.flip .face.cyc b{font-size:17px;line-height:1.25;white-space:normal;margin:6px 0 4px}
 .cl{display:flex;align-items:center;gap:.3em}
 .cl+.cl{margin-top:.12em}
+.cl>span:last-child{white-space:nowrap}
+.cl.wrap>span:last-child{white-space:normal}
 .stp{width:.78em;height:.78em;border-radius:.13em;display:grid;place-items:center;flex:none;box-sizing:border-box}
 .stp.ok{background:var(--ink)}
 .stp.ok svg{width:62%;height:62%}
@@ -340,7 +342,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T08:55:28Z';
+const BUILD_TIME='2026-12-04T08:56:23Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -521,6 +523,15 @@ function weightGoal(rate){
 
 /* ---------- render ---------- */
 let A=null;
+// Shrink any headline line that would wrap so it fits on one line (down to 65% of the base size; below that it wraps).
+function fitTitle(){
+  for(const cl of document.querySelectorAll('#title .cl')){
+    cl.style.fontSize='';cl.classList.remove('wrap');
+    const avail=cl.clientWidth;if(!avail)continue;const need=cl.scrollWidth;if(need<=avail+1)continue;
+    const base=parseFloat(getComputedStyle(cl).fontSize);let fs=Math.max(base*.65,base*avail/need*.98);cl.style.fontSize=fs+'px';
+    for(let i=0;i<6&&cl.scrollWidth>cl.clientWidth+1&&fs>base*.65;i++){fs=Math.max(base*.65,fs*.97);cl.style.fontSize=fs+'px'}
+    if(cl.scrollWidth>cl.clientWidth+1)cl.classList.add('wrap')}}
+addEventListener('resize',()=>fitTitle());document.fonts?.ready.then(()=>fitTitle());
 function render(){
   A=analyse();
   for(const b of document.querySelectorAll('#rng [data-range]')){b.setAttribute('aria-pressed',b.dataset.range===RANGE);
@@ -560,7 +571,7 @@ function render(){
   if(lines&&wr!=null){lines.push(wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
   const STAMP={ok:'<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
     warn:'<span class="stp warn" aria-hidden="true"><b>!</b></span>',neutral:'<span class="stp neutral" aria-hidden="true"><i></i></span>'};
-  if(lines){$('title').innerHTML=lines.map(([t,st])=>`<span class="cl">${STAMP[st]}<span>${esc(t)}</span></span>`).join('');
+  if(lines){$('title').innerHTML=lines.map(([t,st])=>`<span class="cl">${STAMP[st]}<span>${esc(t)}</span></span>`).join('');fitTitle();
     $('title').setAttribute('aria-label',lines.map(([t,st])=>`${t}${st==='ok'?' (on track)':st==='warn'?' (watch)':''}`).join(', '))}
   else{$('title').textContent=head;$('title').removeAttribute('aria-label')}
   const dd=(x,dp,u)=>x==null?'pending':`${sg(x,dp)}${u}`;
