@@ -151,6 +151,10 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .testbar a{color:inherit}
 .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.stuck{border-bottom-color:var(--line)}
+.topbar{flex-wrap:wrap;row-gap:8px}
+.rngbar{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.rngbar[hidden]{display:none}
+.rngbar .rng{margin:0}.rngbar .rng button{background:var(--kl)}.rngbar .rng button[aria-pressed=true]{background:var(--ink)}
+#rngTxt{font:500 12px/1.3 'IBM Plex Mono',monospace;color:var(--mut)}
 .buildts{font:11px 'IBM Plex Mono',monospace;opacity:.75;margin-top:4px}
 .brand{display:flex;align-items:center;text-decoration:none;padding-left:6px}
 .wordmark{font:italic 700 28px/1 'Playfair Display',Georgia,serif;color:var(--ink);letter-spacing:-.005em}
@@ -259,12 +263,12 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 
 <div class="testbar">TEST PAGE · live data · saves and imports here write to your real Supabase · <a href="./">open live app</a><div class="buildts" id="buildTs"></div></div>
 <div id="appRoot" style="display:none">
-<div class="topbar"><a href="./" aria-label="Fig. home" class="brand"><span class="wordmark">Fig.</span></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+<div class="topbar"><a href="./" aria-label="Fig. home" class="brand"><span class="wordmark">Fig.</span></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="rngbar" id="rngBar"><div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div><span id="rngTxt"></span></div></div>
 <div class="sheet" id="sheet" hidden><div class="wrap"><p class="eb">Settings</p><div id="goalList"></div><p class="note" style="margin:10px 0 14px">To change your goals, ask Claude.</p><button type="button" class="lnk" id="signOut" style="background:var(--bg)">Sign out</button></div></div>
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
 <section data-tab="today" class="band top"><div class="wrap"><div class="hero">
-<div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div>
 <h1 id="title">Body trend</h1>
 <div class="hd" id="hd" hidden></div>
 <p id="sub">Loading your readings from Supabase…</p>
@@ -591,6 +595,8 @@ function fitTitle(){
 addEventListener('resize',()=>fitTitle());document.fonts?.ready.then(()=>fitTitle());
 function render(){
   A=analyse();
+  {const tn=dnum(today()),gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);const st=RANGE==='2w'?tn-13:RANGE==='goal'&&gk?dnum(gk.measured_on):tn-27;
+   $('rngTxt').textContent=`Showing ${fmtD(dstr(st))} → today`}
   for(const b of document.querySelectorAll('#rng [data-range]')){b.setAttribute('aria-pressed',b.dataset.range===RANGE);
     if(b.dataset.range==='goal'){const gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);b.hidden=!gk;if(gk)b.textContent=`Since ${fmtD(gk.measured_on)}`}}
   const W=A.series.weight_kg,F=A.series.fat_mass_kg,T=A.series.trunk_fat_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
@@ -1069,6 +1075,7 @@ function go(t,push){if(!TABS.includes(t))t='today';
   for(const sec of document.querySelectorAll('[data-tab]'))sec.classList.toggle('on',sec.dataset.tab===t);
   for(const b of document.querySelectorAll('.tabbar [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===t),b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if(push)history.replaceState(null,'',location.pathname+location.search+'#'+t);
+  $('rngBar').hidden=!['today','trends'].includes(t);
   window.scrollTo(0,0);if(t==='trends')requestAnimationFrame(()=>{draw();drawTraining()})}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,true)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
