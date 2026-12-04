@@ -179,6 +179,10 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .stp.warn{background:light-dark(#ffe86b,#6b5a14);border:.06em solid var(--ink)}
 .stp.warn b{font:700 .56em/1 'Space Grotesk',sans-serif;color:var(--ink)}
 .stp.neutral{border:.06em dashed var(--mut)}
+.rng{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.rng button{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:500 13px/1 'IBM Plex Mono',monospace;cursor:pointer}
+.rng button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rng button[hidden]{display:none}
 .win{display:block;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut);margin-bottom:2px}
 .chg{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 14px/1.4 'IBM Plex Mono',monospace;color:var(--ink);font-variant-numeric:tabular-nums}
 .chg>span{display:inline-flex;align-items:center;gap:5px}
@@ -232,6 +236,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
 <section data-tab="today" class="band top"><div class="wrap"><div class="hero">
+<div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div>
 <h1 id="title">Body trend</h1>
 <p id="sub">Loading your readings from Supabase…</p>
 <div id="goalBox"></div><div class="warns" id="warns"></div>
@@ -334,7 +339,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T08:42:05Z';
+const BUILD_TIME='2026-12-04T08:47:41Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -408,6 +413,8 @@ let GOAL=GOAL_DEFAULT;
 let MODE='cal';try{if(localStorage.getItem('bt_mode')==='raw')MODE='raw'}catch{}
 // Highlight the saved mode on load (the HTML defaults to DEXA, which hid a saved Raw choice).
 for(const b of document.querySelectorAll('#modeBox [data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===MODE);
+// Headline range: 4w (default) | 2w | goal (since first DEXA). Drives the window behind the headline, card changes and verdicts.
+let RANGE='4w';try{const r=localStorage.getItem('bt_range');if(['4w','2w','goal'].includes(r))RANGE=r}catch{}
 function calibrate(rows,cals){
   const byId=new Map(rows.map(r=>[r.id,r]));
   const offs=cals.map(c=>{const a=byId.get(c.anchor_reading_id);if(!a||c.fat_mass_kg==null||a.fat_mass_kg==null)return null;
@@ -423,6 +430,8 @@ function calibrate(rows,cals){
       raw:{body_fat_pct:r.body_fat_pct,fat_mass_kg:r.fat_mass_kg,trunk_fat_kg:r.trunk_fat_kg}}});
   return{rows:out,offs};
 }
+document.getElementById('rng').addEventListener('click',e=>{const b=e.target.closest('[data-range]');if(!b||b.dataset.range===RANGE)return;
+  RANGE=b.dataset.range;try{localStorage.setItem('bt_range',RANGE)}catch{}sel=[];if(D)render()});
 function setMode(m){MODE=m;try{localStorage.setItem('bt_mode',m)}catch{}
   for(const b of document.querySelectorAll('#modeBox [data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===m);
   if(!D)return;D.r=m==='cal'&&D.offs.length?D.rc:D.rr;sel=[];render()}
@@ -444,6 +453,8 @@ function analyse(src=D.r){
   const tagged=new Set(D.t.map(t=>dnum(t.tag_date)));
   const tn=dnum(today()); const last=starts.filter(s=>s<=tn).at(-1);
   const cycleDay=last!=null?tn-last+1:null;
+  const gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null),ga=gk?R.find(r=>r.id===gk.anchor_reading_id):null;
+  const goalN=ga?dnum(ga.day):null;
   const series={};
   for(const m of METRICS){
     const pts=m.k==='waist'?D.w.map(w=>({n:dnum(w.measured_on),v:+w.waist_cm})):clean.filter(r=>r[m.k]!=null).map(r=>({n:dnum(r.day),v:+r[m.k],id:r.id}));
@@ -457,11 +468,13 @@ function analyse(src=D.r){
     let rate=null;
     if(win.length>=3&&win.at(-1).n-win[0].n>=5){const mx=win.reduce((a,p)=>a+p.n,0)/win.length,my=win.reduce((a,p)=>a+p.t,0)/win.length;
       const sxy=win.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=win.reduce((a,p)=>a+(p.n-mx)**2,0);rate=sxx?sxy/sxx*7:null}
-    const w28=pts.filter(p=>p.n>=(pts.at(-1)?.n??0)-28);let rate28=null;
+    // Range window. Leading pre-period-week readings are skipped so a range never starts on a water-inflated day.
+    const lastN=pts.at(-1)?.n??0,cut=RANGE==='2w'?lastN-14:RANGE==='goal'&&goalN!=null?goalN:lastN-28;
+    const w28=pts.filter(p=>p.n>=cut);if(m.k!=='waist')while(w28.length>1&&pre(w28[0].n))w28.shift();let rate28=null;
     if(w28.length>=3&&w28.at(-1).n-w28[0].n>=7){const mx=w28.reduce((a,p)=>a+p.n,0)/w28.length,my=w28.reduce((a,p)=>a+p.t,0)/w28.length;
       const sxy=w28.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=w28.reduce((a,p)=>a+(p.n-mx)**2,0);rate28=sxx?sxy/sxx*7:null}
     series[m.k]={pts,band,rate,rate28,span:win.length?win.at(-1).n-win[0].n:0,span28:w28.length?w28.at(-1).n-w28[0].n:0,
-      d28:rate28!=null?rate28*(w28.at(-1).n-w28[0].n)/7:null,n0:w28[0]?.n,n1:w28.at(-1)?.n,drift:null};
+      d28:rate28!=null?rate28*(w28.at(-1).n-w28[0].n)/7:w28.length>=2?w28.at(-1).t-w28[0].t:null,n0:w28[0]?.n,n1:w28.at(-1)?.n,drift:null};
     if(m.k!=='waist'&&pts.length){const l7=pts.filter(p=>p.n>pts.at(-1).n-7);
       if(l7.length>=5){const up=l7.filter(p=>p.v>p.t).length,dn=l7.filter(p=>p.v<p.t).length;const dir=up>=4?'up':dn>=4?'down':null;
         const wet=l7.filter(p=>pre(p.n)||tagged.has(p.n)).length>=Math.ceil(l7.length/2);
@@ -478,6 +491,7 @@ function verdict(m,s,nClean){
   const need=7-nClean;
   const rt4=s.rate28!=null?s.rate28:s.rate,days=s.rate28!=null?s.span28:14;
   if(rt4==null||nClean<5)return{key:'baseline',st:'Building baseline',p:`${Math.max(need,1)} more clean on-waking day${need===1?'':'s'} before this means anything.`};
+  if(s.span28<10)return{key:'baseline',st:'Too short to call',p:`Only ${s.span28} day${s.span28===1?'':'s'} in this range. Pick a longer range for a verdict.`};
   const wk=days/7,move=rt4*wk, r=`${move>0?'+':'−'}${Math.abs(move).toFixed(2)} ${m.u} in ${days}d`, base={move,band:s.band,lim:m.lim?m.lim*wk:null,drift:s.drift};
   const prov=A.assumedShare>.5?' Most readings weren\'t confirmed as on-waking, so treat this as provisional.':'';
   if(Math.abs(move)<s.band)return{...base,key:'flat',st:'Flat (within noise)',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is inside your ±${s.band.toFixed(2)} noise band.`};
@@ -508,6 +522,8 @@ function weightGoal(rate){
 let A=null;
 function render(){
   A=analyse();
+  for(const b of document.querySelectorAll('#rng [data-range]')){b.setAttribute('aria-pressed',b.dataset.range===RANGE);
+    if(b.dataset.range==='goal'){const gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);b.hidden=!gk;if(gk)b.textContent=`Since ${fmtD(gk.measured_on)}`}}
   const W=A.series.weight_kg,F=A.series.fat_mass_kg,T=A.series.trunk_fat_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
   const lastT=s=>s.pts.length?s.pts.at(-1).t:null;
   const cal=isCal();
@@ -529,7 +545,8 @@ function render(){
   const fMove=F.d28,lMove=L.d28;
   const [lo,hi]=GOAL.target_kg_per_week||[-0.25,-0.15];
   let lines=null,head;
-  if(A.clean.length<5||fMove==null||lMove==null||F.span28<5)head=`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`;
+  if(A.clean.length<5||fMove==null||lMove==null)head=`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`;
+  else if(F.span28<10)head='Too short to call yet';
   else{const fDn=fMove<=-F.band,fUp=fMove>=F.band,lDn=lMove<=-L.band,lUp=lMove>=L.band;
     if(fDn&&lDn)lines=[['Losing fat','ok'],['Losing lean too','warn']];
     else if(fDn&&lr>=-0.05)lines=[['Losing fat','ok'],['Lean holding','ok']];
@@ -580,7 +597,7 @@ function render(){
   const back=(s,dp,gdp,u=' kg')=>{if(!s.pts.length)return null;const lp=s.pts.at(-1),d=lp.v-lp.t,out=Math.abs(d)>=s.band;
     return{a:`Latest · ${fmtD(dstr(lp.n))}`,b:`${lp.v.toFixed(dp)}${u}`,c:Math.abs(d)<.5*10**-gdp?'on trend':`${Math.abs(d).toFixed(gdp)} ${d<0?'below':'above'} trend · ${out?'outside noise':'noise'}`}};
   const wNow=Wa.pts.at(-1);
-  const wStat=wr==null?'':wr<-0.4?' · too fast':wr<lo-0.02?' · a bit fast':wr<=hi+0.02?' · on target':wr<=0.1?' · slower than target':' · gaining';
+  const wStat=wr==null||W.span28<10?'':wr<-0.4?' · too fast':wr<lo-0.02?' · a bit fast':wr<=hi+0.02?' · on target':wr<=0.1?' · slower than target':' · gaining';
   const cy=cyclePhase();
   const figs=[
    ['weight_kg','Weight',f(lastT(W),1,' kg'),win(W,2,' kg')+wStat,back(W,2,1)],
