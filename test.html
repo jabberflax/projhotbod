@@ -31,6 +31,7 @@ h3{font:700 16px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.01em}
 .fg{background:var(--bg);border-radius:14px;padding:16px 18px}
 .fg span{font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)}
 .fg b{display:block;font:700 26px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fg b em{display:block;font:500 13px/1.3 'IBM Plex Mono',monospace;letter-spacing:0;color:var(--mut);font-style:normal;margin-top:2px;white-space:nowrap}
 .fg i{font-style:normal;font:500 12px/1.4 'IBM Plex Mono',monospace;display:block}
 .fg.flip{border:0;padding:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%;perspective:900px}
 .fg.flip .fi{display:grid;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;font:inherit;color:inherit}
@@ -334,7 +335,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T05:23:35Z';
+const BUILD_TIME='2026-12-04T05:42:36Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -508,7 +509,7 @@ function weightGoal(rate){
 let A=null;
 function render(){
   A=analyse();
-  const W=A.series.weight_kg,F=A.series.fat_mass_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
+  const W=A.series.weight_kg,F=A.series.fat_mass_kg,T=A.series.trunk_fat_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
   const lastT=s=>s.pts.length?s.pts.at(-1).t:null;
   const cal=isCal();
   $('modeBox').hidden=!D.offs.length;
@@ -585,9 +586,11 @@ function render(){
   const cy=cyclePhase();
   const figs=[
    ['weight_kg','Weight',f(lastT(W),1,' kg'),win(W,2,' kg')+wStat,back(W,2,1)],
-   ['body_fat_pct','Body fat',f(bfNow,1,'%'),win(P,1,' pts'),back(P,1,1,'%')],
-   ['fat_mass_kg','Fat mass',f(lastT(F),1,' kg'),win(F,2,' kg'),back(F,2,2)],
+   // Body fat % and fat mass come from the same reading, so they share one card: % big, kg beside it.
+   ['body_fat_pct','Body fat',f(bfNow,1,'%'),P.d28==null?'pending':`${sg(P.d28,1)} pts · ${F.d28==null?'–':sg(F.d28,2)+' kg'} in ${P.span28}d`,
+     (()=>{const bk=back(P,1,1,'%');if(bk&&F.pts.length)bk.x=`${F.pts.at(-1).v.toFixed(2)} kg fat`;return bk})(),lastT(F)==null?null:`${lastT(F).toFixed(1)} kg fat`],
    ['lean_mass_kg','Lean mass',f(lastT(L),1,' kg'),win(L,2,' kg'),back(L,2,2)],
+   ['trunk_fat_kg','Trunk fat',f(lastT(T),2,' kg'),win(T,2,' kg'),back(T,2,2)],
    [null,'Waist',wNow?`${wNow.v.toFixed(1)} cm`:'–',!wNow?'not logged':wBase&&dnum(wBase.measured_on)!==wNow.n?`${sg(wNow.v-wBase.waist_cm,1)} cm in ${wNow.n-dnum(wBase.measured_on)}d · goal ${GOAL.waist_target_cm}`:`goal ${GOAL.waist_target_cm} cm`],
    cy?['cycle','Cycle',`Day ${cy.day}`,cy.front,{a:cy.phase,b:cy.head,c:cy.body}]:[null,'Cycle','–','log a period start']];
   FIGS=figs;renderFigs();
@@ -624,13 +627,15 @@ function cyclePhase(){
   return{day:d,...PHASES[k],front:k==='late'?`${d-cyc} day${d-cyc===1?'':'s'} late`:`${PHASES[k].phase.replace(' (est.)','')} phase · ~${left} day${left===1?'':'s'} left`};
 }
 function renderFigs(){
-  $('figs').innerHTML=FIGS.map(([k,a,b,c,d])=>{
-    if(!d)return`<div class="fg"><span>${esc(a)}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`;
-    const on=flipped.has(k);const face=(x,y,z,hint,cl)=>`<span class="face ${cl}"><span>${esc(x)}</span><b>${esc(y)}</b><i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
-    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}, ${d.c}`:`trend ${b}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr')}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk')}</span></button>`}).join('');
+  // Optional 6th field / d.x: a secondary value shown small beside the big number (e.g. fat kg next to body fat %).
+  const big=(y,sec)=>`<b>${esc(y)}${sec?`<em>${esc(sec)}</em>`:''}</b>`;
+  $('figs').innerHTML=FIGS.map(([k,a,b,c,d,x])=>{
+    if(!d)return`<div class="fg"><span>${esc(a)}</span>${big(b,x)}<i>${esc(c)}</i></div>`;
+    const on=flipped.has(k);const face=(p,y,z,hint,cl,sec)=>`<span class="face ${cl}"><span>${esc(p)}</span>${big(y,sec)}<i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
+    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}${d.x?' ('+d.x+')':''}, ${d.c}`:`trend ${b}${x?' ('+x+')':''}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr',x)}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk',d.x)}</span></button>`}).join('');
 }
 $('figs').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const k=b.dataset.flip;const on=!flipped.has(k);on?flipped.add(k):flipped.delete(k);b.setAttribute('aria-pressed',on);
-  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}, ${f[4].c}`:`trend ${f[2]}, ${f[3]}`}. Tap to flip`)});
+  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
 function draw(){
   const svg=$('chart'); if(!A)return;
   const W=svg.clientWidth,H=svg.clientHeight; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
