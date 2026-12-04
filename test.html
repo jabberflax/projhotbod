@@ -142,6 +142,7 @@ details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
 summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-serif;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
 .scroll.scrollY{max-height:440px;overflow-y:auto}
+#wkList .wk:last-child{margin-bottom:0}
 .scrollY thead th{position:sticky;top:0;background:var(--bg);z-index:1}
 .filterbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--kl);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .filterbar label{font-size:13px;color:var(--txt);display:grid;gap:4px;min-width:140px}
@@ -343,8 +344,13 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 
 <section data-tab="history" class="band top"><div class="wrap">
 <p class="eb">History</p><h2>Workouts</h2>
-<p class="note" id="wkNote"></p>
-<div id="wkList" style="margin-bottom:32px"></div>
+<div class="filterbar">
+<label>From<input type="date" id="wFrom"></label>
+<label>To<input type="date" id="wTo"></label>
+<button type="button" class="lnk" id="wAll" style="background:var(--bg)">Show all</button>
+<span class="note" id="wCount" style="margin:0 0 0 auto;align-self:center"></span>
+</div>
+<div class="scroll scrollY" id="wkList" style="margin-bottom:32px"></div>
 <h2>Scans</h2>
 <div class="scroll" style="margin-bottom:32px"><table class="stack"><thead><tr><th>Date</th><th>Method</th><th>Body fat</th><th>Fat kg</th><th>Scale gap</th></tr></thead><tbody id="scanRows"></tbody></table></div>
 <h2>Readings</h2>
@@ -912,7 +918,7 @@ function buildTraining(ws,ss,ts){
 // Same window as the body headline: 2 / 4 weeks, or since the first DEXA scan.
 function trCut(){const tn=dnum(today());if(RANGE==='2w')return tn-13;
   if(RANGE==='goal'){const gk=D?.k?.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);if(gk)return dnum(gk.measured_on)}return tn-27}
-function renderSyncNote(){const t=TR?.err?'':trSyncMsg;$('trSync').textContent=t;$('wkNote').textContent=t?t+'. Workouts come from Hevy; sessions before 2 Dec are from Garmin.':''}
+function renderSyncNote(){const t=TR?.err?'':trSyncMsg;$('trSync').textContent=t}
 function renderTraining(){renderSyncNote();renderWorkouts();if(FIGS.length)renderFigs();drawTraining()}
 
 /* today card */
@@ -932,11 +938,18 @@ function allFigs(){return FIGS.length?[...FIGS,trainingFig()]:FIGS}
 function renderWorkouts(){
   const box=$('wkList');
   if(!TR||TR.err){box.innerHTML=`<p class="note" style="margin:0">${esc(TR?.err?'Could not load workouts: '+TR.err:'Loading workouts…')}</p>`;return}
-  box.innerHTML=[...TR.list].reverse().map(w=>{
+  const from=$('wFrom').value?dnum($('wFrom').value):null,to=$('wTo').value?dnum($('wTo').value):null;
+  const shown=TR.list.filter(w=>(from==null||w.n>=from)&&(to==null||w.n<=to));
+  $('wCount').textContent=`${shown.length} workout${shown.length===1?'':'s'}`;
+  box.innerHTML=shown.slice().reverse().map(w=>{
     const meta=[fmtDow(w.local_date),w.duration_s?Math.round(w.duration_s/60)+' min':'',`${w.ex.length} exercise${w.ex.length===1?'':'s'}`,`${w.work} working sets`].filter(Boolean).join(' · ');
     const rows=w.ex.map(e=>`<tr><td>${esc(e.title)}</td><td>${e.sets.map(s=>`<span class="${s.type==='warmup'?'wu':s.lc?'lc':''}"${s.type==='warmup'?' title="Warm-up"':s.lc?' title="Garmin rep count looks off"':''}>${esc(setTxt(s))}</span>`).join(' · ')}</td></tr>`).join('');
-    return`<details class="wk"><summary><b>${esc(w.title||'Workout')}</b>${w.source!=='hevy'?'<span class="est">Garmin</span>':''}<span class="m">${esc(meta)}</span></summary><table><tbody>${rows}</tbody></table></details>`}).join('')||'<p class="note" style="margin:0">No workouts yet.</p>';
+    return`<details class="wk"><summary><b>${esc(w.title||'Workout')}</b>${w.source!=='hevy'?'<span class="est">Garmin</span>':''}<span class="m">${esc(meta)}</span></summary><table><tbody>${rows}</tbody></table></details>`}).join('')||`<p class="note" style="margin:0">${TR.list.length?'No workouts in these dates.':'No workouts yet.'}</p>`;
 }
+
+{const t=dnum(today());$('wFrom').value=dstr(t-29);$('wTo').value=today()}
+$('wFrom').addEventListener('change',renderWorkouts);$('wTo').addEventListener('change',renderWorkouts);
+$('wAll').addEventListener('click',()=>{$('wFrom').value='';$('wTo').value='';renderWorkouts()});
 
 /* trends: training charts (Fig. palette; single-hue marks; no dual axes) */
 const TRV=[['strength','Strength','<path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/>'],
