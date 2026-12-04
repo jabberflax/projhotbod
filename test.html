@@ -173,8 +173,17 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .fg.flip .face.cyc b{font-size:17px;line-height:1.25;white-space:normal;margin:6px 0 4px}
 .cl{display:flex;align-items:center;gap:.3em}
 .cl+.cl{margin-top:.12em}
-.cl>span:last-child{white-space:nowrap}
-.cl.wrap>span:last-child{white-space:normal}
+.cl .tx{white-space:nowrap}
+.cl.wrap .tx{white-space:normal}
+button.cl{all:unset;display:flex;align-items:center;gap:.3em;cursor:pointer;width:100%;box-sizing:border-box;border-radius:.12em}
+button.cl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cl .chev{width:.34em;height:.34em;flex:none;opacity:.45;transition:transform .2s;margin-left:.06em}
+.cl[aria-expanded=true] .chev{transform:rotate(180deg);opacity:.8}
+.cl .nb{width:.17em;height:.17em;border-radius:50%;flex:none;background:light-dark(#e0b800,#d9bb3a);box-shadow:0 0 0 .03em var(--ink)}
+.hd{background:var(--bg);border-radius:14px;padding:14px 16px;margin:14px 0 2px;font-size:15px;line-height:1.5;color:var(--txt)}
+.hd p{margin:0}.hd p+p{margin-top:8px}
+.hd .dn{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding-top:8px}
+.hd .dn svg{width:16px;height:16px;flex:none;margin-top:3px}
 .stp{width:.78em;height:.78em;border-radius:.13em;display:grid;place-items:center;flex:none;box-sizing:border-box}
 .stp.ok{background:var(--ink)}
 .stp.ok svg{width:62%;height:62%}
@@ -241,6 +250,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <section data-tab="today" class="band top"><div class="wrap"><div class="hero">
 <div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div>
 <h1 id="title">Body trend</h1>
+<div class="hd" id="hd" hidden></div>
 <p id="sub">Loading your readings from Supabase…</p>
 <div id="goalBox"></div><div class="warns" id="warns"></div>
 <div class="figs" id="figs"></div>
@@ -342,7 +352,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T08:58:49Z';
+const BUILD_TIME='2026-12-04T09:08:46Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -523,6 +533,11 @@ function weightGoal(rate){
 
 /* ---------- render ---------- */
 let A=null;
+// Tap-to-expand: each headline line opens its explanation (numbers, what it means, this-week drift notes).
+let HD_OPEN=null,HD={};
+function showHd(){const box=$('hd');for(const b of document.querySelectorAll('#title button.cl'))b.setAttribute('aria-expanded',b.dataset.k===HD_OPEN);
+  if(!HD_OPEN||!HD[HD_OPEN]){box.hidden=true;box.innerHTML='';return}box.innerHTML=HD[HD_OPEN];box.hidden=false}
+document.getElementById('title').addEventListener('click',e=>{const b=e.target.closest('button.cl');if(!b)return;HD_OPEN=HD_OPEN===b.dataset.k?null:b.dataset.k;showHd()});
 // Shrink any headline line that would wrap so it fits on one line (down to 65% of the base size; below that it wraps).
 function fitTitle(){
   for(const cl of document.querySelectorAll('#title .cl')){
@@ -569,9 +584,26 @@ function render(){
   if(lines&&wr!=null){lines.push(wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
   const STAMP={ok:'<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
     warn:'<span class="stp warn" aria-hidden="true"><b>!</b></span>',neutral:'<span class="stp neutral" aria-hidden="true"><i></i></span>'};
-  if(lines){$('title').innerHTML=lines.map(([t,st])=>`<span class="cl">${STAMP[st]}<span>${esc(t)}</span></span>`).join('');fitTitle();
+  // ---- tap-to-expand details for each headline line
+  const KEY={'Losing fat':'fat','Fat creeping up':'fat','Fat within noise':'fat','Losing lean too':'lean','Lean holding':'lean','Lean dipping':'lean','Building lean':'lean','Fat & lean flat':'comp'};
+  const rng=ser=>ser.n0!=null?`${fmtD(dstr(ser.n0))} → ${fmtD(dstr(ser.n1))}`:'';
+  const lastStart=A.starts.filter(x=>x<=(W.n0??0)).at(-1);const postPeriod=lastStart!=null&&W.n0-lastStart>=0&&W.n0-lastStart<=4;
+  const waterNote=postPeriod?' Your range starts just after a period, so part of this is water leaving.':'';
+  const fatTxt=()=>`Fat ${sg(fMove,2)} kg over ${rng(F)} (your noise band is ±${F.band.toFixed(2)} kg). `+(fMove<=-F.band?'That\'s bigger than day-to-day noise, so it\'s likely real fat loss.':fMove>=F.band?'That\'s bigger than noise, so fat is likely going up. Check your intake over the last 2 weeks.':'That\'s smaller than your day-to-day scatter, so it can\'t be told apart from water yet.');
+  const leanTxt=()=>`Lean ${sg(lMove,2)} kg over ${rng(L)} (noise band ±${L.band.toFixed(2)} kg). `+(lMove<=-L.band?'Bigger than noise. If your lifts are slipping too, eat a little more and keep protein around 100 g.':lMove>=L.band?'Bigger than noise: likely real lean gain, or water from training.':'Within noise, so lean is holding as far as the scale can tell.');
+  const wi0='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
+  const driftNote=(ser,dir,label,side)=>{const d=ser.drift;if(!d||d.dir!==dir)return'';
+    return`<p class="dn">${wi0}<span><b>${esc(label)} this week.</b> ${d.hits} of your last ${d.n} readings sat ${side} the trend. ${d.water?'Most were pre-period or tagged days, so it\'s likely water.':'If it holds another week, it\'s probably real.'}</span></p>`};
+  const losing=lines&&lines[0][0]==='Losing fat';
+  const fN=driftNote(F,'up',losing?'Fat loss slowing':'Fat drifting up','above'),lN=driftNote(L,'down','Lean drifting down','below'),wN=driftNote(W,'up','Weight drifting up','above');
+  const wTxt=()=>wr==null?'':`Weight ${sg(wr,2)} kg/wk over ${rng(W)}; your target is ${sg(hi,2).replace('-','−')} to ${sg(lo,2).replace('-','−')}. `+(wr<lo-0.02?`That's faster than target.${waterNote} If it holds for 2+ more weeks, eat about 100–150 kcal a day more to protect lean.`:wr<=hi+0.02?'Right on target.':wr<=0.1?'Slower than target. If fat is falling anyway, that\'s recomp working. If fat is also flat for 2+ weeks, trim 100–150 kcal or add steps.':'Check water first (pre-period, salty meals, a hard leg day). If it holds for 2+ weeks, you\'re eating above maintenance.');
+  HD={fat:`<p>${esc(fatTxt())}</p>${fN}`,lean:`<p>${esc(leanTxt())}</p>${lN}`,comp:`<p>${esc(fatTxt())}</p><p>${esc(leanTxt())}</p>${fN}${lN}`,weight:`<p>${esc(wTxt())}</p>${wN}`};
+  const hasNote={fat:!!fN,lean:!!lN,comp:!!(fN||lN),weight:!!wN};
+  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  if(lines){$('title').innerHTML=lines.map(([t,st])=>{const k=KEY[t]||'weight';return`<button type="button" class="cl" data-k="${k}" aria-expanded="false" aria-label="${esc(t)}${hasNote[k]?', has a note':''}. Tap for details">${STAMP[st]}<span class="tx">${esc(t)}</span>${hasNote[k]?'<i class="nb" aria-hidden="true"></i>':''}${chev}</button>`}).join('');fitTitle();
+    if(HD_OPEN&&!lines.some(([t])=>(KEY[t]||'weight')===HD_OPEN))HD_OPEN=null;showHd();
     $('title').setAttribute('aria-label',lines.map(([t,st])=>`${t}${st==='ok'?' (on track)':st==='warn'?' (watch)':''}`).join(', '))}
-  else{$('title').textContent=head;$('title').removeAttribute('aria-label')}
+  else{$('title').textContent=head;$('title').removeAttribute('aria-label');HD_OPEN=null;showHd()}
   const dd=(x,dp,u)=>x==null?'pending':`${sg(x,dp)}${u}`;
   const rr=(x,u)=>x==null?'pending':`${sg(x,2)} ${u}/wk`;
   $('sub').innerHTML=A.clean.length<5?'Weigh in right after waking each day. The verdict firms up after about a week.':
@@ -593,8 +625,7 @@ function render(){
   // ---- warnings
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
   const warns=[];
-  const dw=(ser,dir,label)=>{const d=ser.drift;if(d&&d.dir===dir)warns.push(d.water?`${label} this week · likely water`:`${label} this week`)};
-  dw(F,'up',lines&&lines[0][0]==='Losing fat'?'Fat loss slowing':'Fat drifting up');dw(L,'down','Lean drifting down');dw(W,'up','Weight drifting up');
+  // Fat/lean/weight drifts now live inside the headline's tap-to-expand details (dot on the line).
   if(A.cycleDay&&A.cycleDay>A.cyc+3)warns.push(`Period ${A.cycleDay-A.cyc} days late`);
   if(A.clean.length>=3&&W7<4)warns.push(`Only ${W7} weigh-in${W7===1?'':'s'} this week: verdict is less certain`);
   const wi='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
