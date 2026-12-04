@@ -242,7 +242,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <p class="eb">Trends</p><h2>What's happening</h2>
 <div class="panel"><div class="tabs" id="tabs" role="group" aria-label="Metric"></div>
 <div class="card"><div class="fig" id="figbox"><svg id="chart" role="img" aria-label="Trend chart"></svg></div>
-<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span><span id="lgGoal"><s style="background:none;border-top:2px dashed var(--slx);height:0;vertical-align:3px"></s>Target pace (weight)</span></div>
+<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span><span id="lgGoal"><s style="background:none;border-top:2px dashed var(--slx);height:0;vertical-align:3px"></s>Target pace</span></div>
 <div id="cmp" class="cmp"></div></div></div>
 </div></section>
 
@@ -334,7 +334,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T06:22:52Z';
+const BUILD_TIME='2026-12-04T06:25:03Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -640,13 +640,25 @@ function draw(){
   if(!s.pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">No ${esc(m.n.toLowerCase())} data yet</text>`;return}
   const small=W<520,L=small?2:52,Rm=small?6:14,Tp=small?22:16,B=30;
   const others=m.k==='waist'?[]:A.R.filter(r=>r[m.k]!=null&&!A.used.has(r.id)).map(r=>({n:dnum(r.day),v:+r[m.k]}));
-  // Target pace (weight only): starts from the trend on your first clean weigh-in (weight needs no DEXA calibration),
-  // two dashed lines at the goal's kg/week range, projected a week past the latest reading.
+  // Target pace: a dashed band from a start day, sloping at the goal's rate for this metric.
+  //  weight: goal kg/wk from the first clean weigh-in (weight needs no calibration).
+  //  body fat / lean / trunk fat: from the first DEXA scan in DEXA mode (else first clean day), assuming
+  //  lean mass holds and all weight lost is fat: fat −r kg/wk; body fat % −r×(100−bf₀)/weight₀ pts/wk;
+  //  trunk fat −r × its share of fat mass; lean mass flat to +0.05 kg/wk.
   let gp=null;
-  if(m.k==='weight_kg'&&GOAL.target_kg_per_week){const n0=A.clean[0]?dnum(A.clean[0].day):null;
-    const q=n0!=null?s.pts.filter(p=>p.n<=n0).at(-1)||s.pts[0]:null;
-    if(q){const nEnd=Math.max(s.pts.at(-1).n,n0)+7;const [r1,r2]=GOAL.target_kg_per_week;
-      gp={n0,nEnd,t0:q.t,v:(r,n)=>q.t+r*(n-n0)/7,r1,r2}}}
+  const GPK=['weight_kg','body_fat_pct','lean_mass_kg','trunk_fat_kg'];
+  if(GPK.includes(m.k)&&GOAL.target_kg_per_week&&A.clean.length){
+    const lc0=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null),a0=lc0&&m.k!=='weight_kg'&&isCal()?A.R.find(r=>r.id===lc0.anchor_reading_id):null;
+    const n0=a0?dnum(a0.day):dnum(A.clean[0].day);
+    const tAtN=k=>{const ps=A.series[k]?.pts||[];const q=ps.filter(p=>p.n<=n0).at(-1)||ps[0];return q?q.t:null};
+    const w0=tAtN('weight_kg'),f0=tAtN('fat_mass_kg'),b0=tAtN('body_fat_pct'),tr0=tAtN('trunk_fat_kg'),x0v=tAtN(m.k);
+    const [g1,g2]=GOAL.target_kg_per_week;let r1=null,r2=null;
+    if(m.k==='weight_kg'){r1=g1;r2=g2}
+    else if(m.k==='body_fat_pct'&&b0!=null&&w0){const k=(100-b0)/w0;r1=g1*k;r2=g2*k}
+    else if(m.k==='trunk_fat_kg'&&tr0!=null&&f0){const k=tr0/f0;r1=g1*k;r2=g2*k}
+    else if(m.k==='lean_mass_kg'){r1=0;r2=0.05}
+    if(x0v!=null&&r1!=null){const nEnd=Math.max(s.pts.at(-1).n,n0)+7;gp={n0,nEnd,t0:x0v,v:(r,n)=>x0v+r*(n-n0)/7,r1,r2}}}
+  if($('lgGoal'))$('lgGoal').hidden=!gp;
   const all=[...s.pts.flatMap(p=>[p.v,p.t+s.band,p.t-s.band]),...others.map(o=>o.v),...(gp?[gp.v(gp.r1,gp.nEnd),gp.v(gp.r2,gp.nEnd),gp.t0]:[])];
   let y0=Math.min(...all),y1=Math.max(...all);const pad=(y1-y0)*.08||.5;y0-=pad;y1+=pad;
   let x0=Math.min(...s.pts.map(p=>p.n),...others.map(o=>o.n))-1,x1=Math.max(s.pts.at(-1).n,...others.map(o=>o.n),gp?gp.nEnd:0)+1;
