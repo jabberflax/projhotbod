@@ -219,6 +219,15 @@ button.cl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .demo{background:light-dark(#ffe86b,#6b5a14);color:var(--ink);font:600 12px/1.4 'IBM Plex Mono',monospace;text-align:center;padding:8px 12px}
 td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
+.wk{background:var(--kl);border-radius:14px;padding:0 16px;margin-bottom:8px;border-top:0;font-size:14px}
+.wk summary{font:500 15px/1.3 Manrope,sans-serif;min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:10px 0}
+.wk summary b{font:700 16px/1.3 'Space Grotesk',sans-serif;color:var(--ink)}
+.wk summary .m{flex-basis:100%;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)}
+.wk table{margin:0 0 12px;font-size:14px}.wk td{white-space:normal;vertical-align:top;text-align:left;padding:9px 7px}
+.wk td:first-child{color:var(--ink);font-weight:600;width:42%}
+.wk .wu{color:var(--mut)}.wk .lc{color:var(--mut);text-decoration:underline dotted}
+#trLifts{margin:0 0 14px;max-width:340px}#trLifts[hidden]{display:none}
+@media(max-width:600px){.fg.flip[data-flip=training]{grid-column:1/-1}}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
 @media(prefers-reduced-motion:no-preference){.fig path.tr{stroke-dasharray:2000;stroke-dashoffset:2000;animation:dr 1.2s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
 </style></head><body>
@@ -269,6 +278,16 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="verd" id="verd"></div>
 </div></section>
 
+<section data-tab="trends" class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">Training</p><h2>Lifting</h2>
+<p class="note" id="trSync" style="margin:-6px 0 14px"></p>
+<div class="panel"><div class="tabs" id="trTabs" role="group" aria-label="Training view"></div>
+<div class="card"><div id="trLifts"></div>
+<div class="fig" id="trBox"><svg id="trChart" role="img" aria-label="Training chart"></svg></div>
+<div class="legend" id="trLeg"></div>
+<p class="note" id="trNote" style="margin:12px 0 0"></p></div></div>
+</div></section>
+
 <section data-tab="log" class="band top"><div class="wrap">
 <p class="eb">Log</p><h2>Add a measurement</h2>
 <div class="forms">
@@ -310,7 +329,10 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 </div></section>
 
 <section data-tab="history" class="band top"><div class="wrap">
-<p class="eb">History</p><h2>Scans</h2>
+<p class="eb">History</p><h2>Workouts</h2>
+<p class="note" id="wkNote"></p>
+<div id="wkList" style="margin-bottom:32px"></div>
+<h2>Scans</h2>
 <div class="scroll" style="margin-bottom:32px"><table class="stack"><thead><tr><th>Date</th><th>Method</th><th>Body fat</th><th>Fat kg</th><th>Scale gap</th></tr></thead><tbody id="scanRows"></tbody></table></div>
 <h2>Readings</h2>
 <p class="note">Each day the trend uses one reading: the one marked "on waking", otherwise the first of the day. Tap to change.</p>
@@ -352,7 +374,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T09:19:20Z';
+const BUILD_TIME='2026-12-04T16:32:13Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -394,6 +416,7 @@ function showErr(e){
 }
 
 async function load(){
+  trainingBoot();
   try{
     const [r,w,c,t,k]=await Promise.all([
       db().from('readings').select('id,measured_at,weight_kg,body_fat_pct,fat_mass_kg,lean_mass_kg,skeletal_muscle_kg,trunk_fat_kg,visceral_fat,on_waking,excluded').order('measured_at'),
@@ -660,7 +683,7 @@ function render(){
   $('scanRows').innerHTML=D.k.slice().reverse().map(k=>{const o=D.offs.find(x=>x.date===k.measured_on);
     return`<tr><td>${esc(fmtD(k.measured_on))}</td><td>${esc(k.method.toUpperCase())}</td><td>${k.body_fat_pct==null?'–':esc((+k.body_fat_pct).toFixed(1))+'%'}</td><td>${k.fat_mass_kg==null?'–':esc((+k.fat_mass_kg).toFixed(2))}</td><td>${o?esc(`scale ${o.fat>0?'under':'over'}-reads ${Math.abs(o.fat).toFixed(1)} kg`):'–'}</td></tr>`}).join('')||'<tr><td colspan="5">No scans logged yet.</td></tr>';
   const G=GOAL;$('goalList').innerHTML=`<dl><dt>Mode</dt><dd>${esc(G.mode==='recomp'?'Recomp (gradual cut)':G.mode)}</dd><dt>Weight pace</dt><dd>${esc((G.target_kg_per_week||[]).map(x=>x.toFixed(2)).join(' to '))} kg/wk</dd><dt>Body fat goal</dt><dd>${esc(G.bf_target_pct)}%</dd><dt>Waist goal</dt><dd>${esc(G.waist_target_cm)} cm</dd></dl>`;
-  draw();renderCal();renderCmp();
+  draw();renderCal();renderCmp();drawTraining();
 }
 
 
@@ -685,13 +708,13 @@ function cyclePhase(){
 function renderFigs(){
   // Optional 6th field / d.x: a secondary value shown small beside the big number (e.g. fat kg next to body fat %).
   const big=(y,sec)=>`<b>${esc(y)}${sec?`<em>${esc(sec)}</em>`:''}</b>`;
-  $('figs').innerHTML=FIGS.map(([k,a,b,c,d,x])=>{
+  $('figs').innerHTML=allFigs().map(([k,a,b,c,d,x])=>{
     if(!d)return`<div class="fg"><span>${esc(a)}</span>${big(b,x)}<i>${esc(c)}</i></div>`;
     const on=flipped.has(k);const face=(p,y,z,hint,cl,sec)=>`<span class="face ${cl}"><span>${esc(p)}</span>${big(y,sec)}<i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
     return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}${d.x?' ('+d.x+')':''}, ${d.c}`:`trend ${b}${x?' ('+x+')':''}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr',x)}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk',d.x)}</span></button>`}).join('');
 }
 $('figs').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const k=b.dataset.flip;const on=!flipped.has(k);on?flipped.add(k):flipped.delete(k);b.setAttribute('aria-pressed',on);
-  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
+  const f=allFigs().find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
 function draw(){
   const svg=$('chart'); if(!A)return;
   const W=svg.clientWidth,H=svg.clientHeight; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
@@ -800,13 +823,188 @@ document.addEventListener('click',e=>{
     c.textContent='…';act('mUp',async()=>{const{error}=await db().from('readings').update(set).eq('id',+r.id);if(error)throw error},'Updated.')}
 });
 
+/* ---------- training (Hevy → fitness schema) ---------- */
+const fit=()=>client.schema('fitness');
+const TRAIN_TARGET=4; // lifting days per week
+let TR=null,trView='strength',trLift=null,trSyncMsg='',trBooted=false;
+try{const v=localStorage.getItem('bt_trview');if(['strength','volume','recomp'].includes(v))trView=v;trLift=localStorage.getItem('bt_trlift')}catch{}
+const REGION={quadriceps:'Legs',hamstrings:'Legs',glutes:'Legs',calves:'Legs',adductors:'Legs',abductors:'Legs',lats:'Back',upper_back:'Back',lower_back:'Back',traps:'Back',neck:'Back',chest:'Chest',shoulders:'Shoulders',biceps:'Arms',triceps:'Arms',forearms:'Arms',abdominals:'Core',obliques:'Core'};
+const REGIONS=['Legs','Back','Chest','Shoulders','Arms','Core'];
+const nice=s=>String(s||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+const wkStart=n=>n-((new Date(n*864e5).getUTCDay()+6)%7); // Monday of that week
+const fmtDow=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const kgTxt=v=>String(+(+v).toFixed(1));
+const setTxt=s=>s.reps!=null?`${s.kg!=null?kgTxt(s.kg):'BW'}×${s.reps}`:s.dur!=null?`${Math.round(s.dur/60)} min`:'–';
+const working=e=>e.sets.filter(s=>s.type!=='warmup');
+async function fetchAll(mk){let out=[];for(let from=0;;from+=1000){const{data,error}=await mk().range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
+
+async function trainingBoot(){
+  if(trBooted)return;trBooted=true;
+  await loadTraining();
+  trSyncMsg='Syncing Hevy…';renderSyncNote();
+  try{const{data,error}=await fit().rpc('sync_hevy');if(error)throw error;
+    const up=data?.updated||0,del=data?.deleted||0;
+    trSyncMsg=`Hevy synced ${fmtT(data?.ran_at||Date.now())} · `+(up||del?`${up} new or changed${del?`, ${del} deleted`:''}`:'no changes');
+    if(up||del)await loadTraining();else renderSyncNote();
+  }catch(e){trSyncMsg='Hevy sync failed: '+(e.message||e.code||e);renderSyncNote()}
+}
+async function loadTraining(){
+  try{
+    const [ws,ss]=await Promise.all([
+      fetchAll(()=>fit().from('workouts').select('id,source,title,local_date,start_time,duration_s').order('local_date').order('id')),
+      fetchAll(()=>fit().from('workout_sets').select('workout_id,exercise_index,set_index,exercise_template_id,exercise_title,set_type,weight_kg,reps,duration_s,low_confidence').order('workout_id').order('exercise_index').order('set_index'))]);
+    const ids=[...new Set(ss.map(x=>x.exercise_template_id).filter(Boolean))];
+    let ts=[];if(ids.length){const r=await fit().from('exercise_templates').select('id,title,type,primary_muscle_group').in('id',ids);if(r.error)throw r.error;ts=r.data}
+    TR=buildTraining(ws,ss,ts);
+    if(!trSyncMsg){const st=await fit().from('sync_state').select('last_run_at').eq('source','hevy').maybeSingle();if(st.data?.last_run_at)trSyncMsg=`Hevy last synced ${fmtT(st.data.last_run_at)}`}
+  }catch(e){const m=e.message||e.code||String(e);TR={err:/schema must be one of/i.test(m)?'The fitness schema isn’t exposed yet: Supabase → Project Settings → Data API → Exposed schemas → add fitness.':m}}
+  renderTraining();
+}
+function buildTraining(ws,ss,ts){
+  const T=new Map(ts.map(t=>[t.id,t]));
+  const W=new Map(ws.map(w=>[w.id,{...w,n:dnum(w.local_date),ex:[]}]));
+  for(const s of ss){const w=W.get(s.workout_id);if(!w)continue;let e=w.ex.find(x=>x.i===s.exercise_index);
+    if(!e){const t=T.get(s.exercise_template_id);e={i:s.exercise_index,id:s.exercise_template_id,title:s.exercise_title,mg:t?.primary_muscle_group,sets:[]};w.ex.push(e)}
+    const kg=s.weight_kg!=null&&+s.weight_kg>0?+s.weight_kg:null,reps=s.reps!=null&&+s.reps>0?+s.reps:null;
+    e.sets.push({type:s.set_type,kg,reps,dur:s.duration_s!=null?+s.duration_s:null,lc:s.low_confidence,
+      e1:kg&&reps&&reps<=12&&!s.low_confidence&&s.set_type!=='warmup'?kg*(1+reps/30):null})}
+  const list=[...W.values()].sort((a,b)=>a.n-b.n||String(a.start_time).localeCompare(String(b.start_time)));
+  for(const w of list){w.ex.sort((a,b)=>a.i-b.i);w.work=w.ex.reduce((a,e)=>a+(e.mg==='cardio'?0:working(e).length),0)}
+  const lifts=new Map();
+  for(const w of list)for(const e of w.ex){if(!e.id)continue;const top=e.sets.filter(s=>s.e1!=null).sort((a,b)=>b.e1-a.e1)[0];if(!top)continue;
+    const L=lifts.get(e.id)??{id:e.id,title:e.title,pts:[]};L.title=e.title;const prev=L.pts.find(p=>p.n===w.n);
+    if(prev){if(top.e1>prev.v)Object.assign(prev,{v:top.e1,top,src:w.source})}else L.pts.push({n:w.n,v:top.e1,top,src:w.source});lifts.set(e.id,L)}
+  return{list,lifts:[...lifts.values()].filter(l=>l.pts.length>=2).sort((a,b)=>b.pts.length-a.pts.length||a.title.localeCompare(b.title))};
+}
+// Same window as the body headline: 2 / 4 weeks, or since the first DEXA scan.
+function trCut(){const tn=dnum(today());if(RANGE==='2w')return tn-13;
+  if(RANGE==='goal'){const gk=D?.k?.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);if(gk)return dnum(gk.measured_on)}return tn-27}
+function renderSyncNote(){const t=TR?.err?'':trSyncMsg;$('trSync').textContent=t;$('wkNote').textContent=t?t+'. Workouts come from Hevy; sessions before 2 Dec are from Garmin.':''}
+function renderTraining(){renderSyncNote();renderWorkouts();if(FIGS.length)renderFigs();drawTraining()}
+
+/* today card */
+function trainingFig(){
+  if(!TR)return['training','Training','…','loading',null];
+  if(TR.err)return[null,'Training','–','couldn’t load'];
+  const tn=dnum(today()),ws=wkStart(tn),wk=TR.list.filter(w=>w.n>=ws&&w.n<=tn&&w.work>0);
+  const days=new Set(wk.map(w=>w.n)).size,last=[...TR.list].reverse().find(w=>w.work>0),ago=last?tn-last.n:null;
+  const reg={};for(const w of wk)for(const e of w.ex){const r=REGION[e.mg];if(r)reg[r]=(reg[r]||0)+working(e).length}
+  const top=Object.entries(reg).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>`${r} ${n}`).join(' · ');
+  return['training','Training',`${days} / ${TRAIN_TARGET}`,`lifts this week · last ${ago==null?'–':ago===0?'today':ago===1?'yesterday':ago+'d ago'}`,
+    {a:'Sets this week',b:`${wk.reduce((a,w)=>a+w.work,0)} sets`,c:top||'nothing logged yet'}];
+}
+function allFigs(){return FIGS.length?[...FIGS,trainingFig()]:FIGS}
+
+/* history: workout list */
+function renderWorkouts(){
+  const box=$('wkList');
+  if(!TR||TR.err){box.innerHTML=`<p class="note" style="margin:0">${esc(TR?.err?'Could not load workouts: '+TR.err:'Loading workouts…')}</p>`;return}
+  box.innerHTML=[...TR.list].reverse().map(w=>{
+    const meta=[fmtDow(w.local_date),w.duration_s?Math.round(w.duration_s/60)+' min':'',`${w.ex.length} exercise${w.ex.length===1?'':'s'}`,`${w.work} working sets`].filter(Boolean).join(' · ');
+    const rows=w.ex.map(e=>`<tr><td>${esc(e.title)}</td><td>${e.sets.map(s=>`<span class="${s.type==='warmup'?'wu':s.lc?'lc':''}"${s.type==='warmup'?' title="Warm-up"':s.lc?' title="Garmin rep count looks off"':''}>${esc(setTxt(s))}</span>`).join(' · ')}</td></tr>`).join('');
+    return`<details class="wk"><summary><b>${esc(w.title||'Workout')}</b>${w.source!=='hevy'?'<span class="est">Garmin</span>':''}<span class="m">${esc(meta)}</span></summary><table><tbody>${rows}</tbody></table></details>`}).join('')||'<p class="note" style="margin:0">No workouts yet.</p>';
+}
+
+/* trends: training charts (Fig. palette; single-hue marks; no dual axes) */
+const TRV=[['strength','Strength','<path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/>'],
+  ['volume','Sets / muscle','<path d="M4 6h9M4 12h14M4 18h6"/>'],
+  ['recomp','Recomp','<path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/>']];
+const TX=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" ${o}>${t}</text>`;
+const HALO='style="paint-order:stroke;stroke:var(--bg);stroke-width:4px"';
+function frame(W,H,x0,x1,y0,y1,dp,u,top,bot,xlab=true){
+  const small=W<520,L=small?2:44,Rm=small?6:14;
+  const X=n=>L+(n-x0)/((x1-x0)||1)*(W-L-Rm),Y=v=>top+(1-(v-y0)/((y1-y0)||1))*(H-top-bot);
+  let g='';const tk=small?3:4;
+  for(let i=0;i<=tk;i++){const v=y0+(y1-y0)*i/tk;g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/>`;
+    g+=small?TX(L+2,Y(v)-5,`${v.toFixed(dp)}${i===tk&&u?' '+esc(u):''}`,`opacity=".75" font-size="11" ${HALO.replace('4px','3px')}`):TX(L-6,Y(v)+4,v.toFixed(dp),'text-anchor="end" opacity=".6"')}
+  if(xlab){const nx=small?3:5;for(let i=0;i<=nx;i++){const n=Math.round(x0+(x1-x0)*i/nx);g+=TX(X(n),H-bot+20,esc(fmtD(dstr(n))),`text-anchor="${i===0?'start':i===nx?'end':'middle'}" opacity=".6"`)}}
+  return{X,Y,g,L,Rm};
+}
+const barUp=(x,y,w,h,r=4)=>{r=Math.min(r,w/2,h);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+const barRight=(x,y,w,h,r=4)=>{r=Math.min(r,h/2,w);return`M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`};
+function drawTraining(){
+  const svg=$('trChart');if(!svg||!$('trTabs'))return;
+  $('trTabs').innerHTML=TRV.map(([k,n,ic])=>`<button type="button" data-tv="${k}" aria-pressed="${k===trView}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><span>${esc(n)}</span></button>`).join('');
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const msg=t=>{svg.innerHTML=TX(W/2,H/2,esc(t),'text-anchor="middle" opacity=".6" font-size="15"');$('trLeg').innerHTML='';$('trNote').textContent='';$('trLifts').innerHTML=''};
+  if(!TR)return msg('Loading workouts…');
+  if(TR.err)return msg('Couldn’t load workouts'),$('trNote').textContent=TR.err;
+  const cut=trCut(),tn=dnum(today());
+  $('trLifts').hidden=trView!=='strength';
+
+  if(trView==='strength'){
+    const lifts=TR.lifts;if(!lifts.length)return msg('Log a lift on two different days to see a trend.');
+    if(!lifts.some(l=>l.id===trLift))trLift=lifts[0].id;
+    const short=t=>{const s=t.replace(/ \((Barbell|Dumbbell|Cable|Machine)\)$/,'');return lifts.filter(l=>l.title.replace(/ \((Barbell|Dumbbell|Cable|Machine)\)$/,'')===s).length>1?t:s};
+    $('trLifts').innerHTML=`<select aria-label="Lift">${lifts.map(l=>`<option value="${esc(l.id)}"${l.id===trLift?' selected':''}>${esc(short(l.title))} · ${l.pts.length} sessions</option>`).join('')}</select>`;
+    const lift=lifts.find(l=>l.id===trLift),pts=lift.pts.filter(p=>p.n>=cut);
+    if(!pts.length){msg(`No ${lift.title} in this range. Pick a longer range.`);$('trLifts').innerHTML=`<select aria-label="Lift">${lifts.map(l=>`<option value="${esc(l.id)}"${l.id===trLift?' selected':''}>${esc(short(l.title))} · ${l.pts.length} sessions</option>`).join('')}</select>`;return}
+    const vs=pts.map(p=>p.v);let y0=Math.min(...vs),y1=Math.max(...vs);const pad=Math.max((y1-y0)*.15,2);y0=Math.max(0,y0-pad);y1+=pad;
+    const x0=Math.min(cut,pts[0].n)-1,x1=Math.max(tn,pts.at(-1).n)+1;
+    const f=frame(W,H,x0,x1,y0,y1,0,'kg',22,30);let g=f.g;
+    g+=`<path class="tr" d="M${pts.map(p=>`${f.X(p.n)},${f.Y(p.v)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+    for(const p of pts){const hv=p.src==='hevy';
+      g+=`<circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="5" style="fill:${hv?'var(--ink)':'var(--bg)'};stroke:var(--ink)" stroke-width="2"/>`;
+      g+=`<circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="16" fill="transparent"><title>${esc(`${fmtD(dstr(p.n))} · best set ${kgTxt(p.top.kg)} kg × ${p.top.reps} → est. 1RM ${p.v.toFixed(1)} kg${hv?'':' (Garmin)'}`)}</title></circle>`}
+    const lp=pts.at(-1);g+=TX(Math.min(f.X(lp.n),W-f.Rm-4),Math.max(f.Y(lp.v)-12,34),esc(lp.v.toFixed(1)+' kg'),`text-anchor="end" font-size="13" font-weight="600" ${HALO}`);
+    svg.innerHTML=g;
+    const hasG=pts.some(p=>p.src!=='hevy');
+    $('trLeg').innerHTML=`<span><s style="background:var(--ink);border-radius:999px;width:10px"></s>Hevy</span>${hasG?'<span><s style="background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink);border-radius:999px;width:10px"></s>Garmin (before Dec)</span>':''}`;
+    const ch=pts.length>1?lp.v-pts[0].v:null;
+    $('trNote').textContent=(ch!=null?`${ch>=0?'+':'−'}${Math.abs(ch).toFixed(1)} kg estimated 1RM since ${fmtD(dstr(pts[0].n))}. `:'')+'Estimated from your best working set each session (Epley formula, sets of 12 reps or fewer), so it tracks strength even when weight and reps change. It isn’t a max to test.';
+    return}
+
+  if(trView==='volume'){
+    const ws=TR.list.filter(w=>w.n>=cut&&w.n<=tn),weeks=Math.max(1,(tn-cut+1)/7);
+    const per={},det={};for(const w of ws)for(const e of w.ex){const r=REGION[e.mg];if(!r)continue;const k=working(e).length;per[r]=(per[r]||0)+k;(det[r]??={})[nice(e.mg)]=(det[r][nice(e.mg)]||0)+k}
+    const rows=REGIONS.map(r=>({r,v:(per[r]||0)/weeks,det:det[r]||{}}));
+    const small=W<520,lw=small?78:96,rw=small?40:52,top=26,rowH=(H-top-30)/rows.length,bh=Math.min(26,rowH*.56);
+    const xmax=Math.max(12,...rows.map(x=>x.v))*1.08,X=v=>lw+v/xmax*(W-lw-rw);
+    let g=TX(lw,14,'avg working sets / week','opacity=".6" font-size="11" font-family="\'IBM Plex Mono\',monospace"');
+    g+=`<line x1="${X(10)}" x2="${X(10)}" y1="${top-4}" y2="${H-26}" style="stroke:var(--slx)" stroke-width="2" stroke-dasharray="6 4"/>`+TX(X(10),H-8,'10 / wk','text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--slx)"');
+    rows.forEach((x,i)=>{const y=top+i*rowH+(rowH-bh)/2;
+      g+=TX(0,y+bh/2+4,esc(x.r),'font-size="13" font-weight="600"');
+      if(x.v>0)g+=`<path d="${barRight(lw,y,X(x.v)-lw,bh)}" style="fill:var(--ink)"><title>${esc(x.r+': '+Object.entries(x.det).map(([m,n])=>`${m} ${n}`).join(', ')+` (${Math.round(x.v*weeks)} sets in range)`)}</title></path>`;
+      g+=TX(X(x.v)+6,y+bh/2+4,x.v?x.v.toFixed(1):'0','font-size="12" opacity=".75"')});
+    svg.innerHTML=g;$('trLeg').innerHTML='';
+    const lo=rows.filter(x=>x.v<10).map(x=>x.r);
+    $('trNote').textContent=`${ws.filter(w=>w.work>0).length} sessions from ${fmtD(dstr(cut))}. Working sets (no warm-ups), counted on each exercise’s main muscle. Around 10+ hard sets a week per muscle is where most growth research lands`+(lo.length&&lo.length<REGIONS.length?`; under that here: ${lo.join(', ')}.`:'.')+' Hover a bar for the breakdown.';
+    return}
+
+  // recomp: weekly sets (top) and lean-mass trend (bottom), sharing the date axis
+  const first=TR.list.find(w=>w.work>0),w0=wkStart(Math.max(cut,first?first.n:cut)),w1=wkStart(tn),weeks=[];for(let n=w0;n<=w1;n+=7)weeks.push({n,v:TR.list.filter(w=>w.n>=n&&w.n<n+7).reduce((a,w)=>a+w.work,0)});
+  const lean=A?.series?.lean_mass_kg?.pts.filter(p=>p.n>=w0)||[];
+  const x0=w0,x1=w1+7,mid=Math.round(H*.48);
+  const ymax=Math.ceil(Math.max(10,...weeks.map(w=>w.v))*1.15/20)*20;
+  const ft=frame(W,H,x0,x1,0,ymax,0,'',22,H-mid+8,false);let g=ft.g;
+  g+=TX(ft.L+(W<520?40:0),14,'Working sets per week','font-size="11" opacity=".6" font-family="\'IBM Plex Mono\',monospace"');
+  for(const w of weeks){const xa=ft.X(w.n)+2,xb=ft.X(w.n+7)-2,ya=ft.Y(w.v),yb=ft.Y(0);const part=w.n===w1;
+    if(w.v>0)g+=`<path d="${barUp(xa,ya,xb-xa,yb-ya)}" style="fill:var(--ink)" opacity="${part?.45:1}"><title>${esc(`Week of ${fmtD(dstr(w.n))}: ${w.v} working sets${part?' (so far)':''}`)}</title></path>`;
+    if(w.v>0)g+=TX((xa+xb)/2,ya-6,String(w.v),'text-anchor="middle" font-size="11" opacity=".75"')}
+  if(lean.length){const vs=lean.flatMap(p=>[p.v,p.t]);let y0=Math.min(...vs),y1=Math.max(...vs);const pad=Math.max((y1-y0)*.12,.3);y0-=pad;y1+=pad;
+    const fb=frame(W,H,x0,x1,y0,y1,1,'kg',mid+26,30);g+=fb.g;
+    g+=TX(fb.L+(W<520?40:0),mid+16,'Lean mass trend · kg','font-size="11" opacity=".6" font-family="\'IBM Plex Mono\',monospace"');
+    for(const p of lean)g+=`<circle cx="${fb.X(p.n)}" cy="${fb.Y(p.v)}" r="3.5" fill="currentColor" opacity=".22"/>`;
+    g+=`<path class="tr" d="M${lean.map(p=>`${fb.X(p.n)},${fb.Y(p.t)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+    const l=lean.at(-1);g+=TX(Math.min(fb.X(l.n),W-fb.Rm-4),Math.max(fb.Y(l.t)-10,mid+40),esc(l.t.toFixed(1)+' kg'),`text-anchor="end" font-size="13" font-weight="600" ${HALO}`)}
+  else g+=TX(W/2,mid+(H-mid)/2,'No lean-mass readings in this range','text-anchor="middle" opacity=".6"');
+  svg.innerHTML=g;
+  $('trLeg').innerHTML='<span><s style="background:var(--ink)"></s>Working sets</span><span><s style="background:var(--ink);opacity:.45"></s>This week so far</span><span><s style="background:none;border-top:2px solid var(--ink);height:0;vertical-align:3px"></s>Lean trend</span>';
+  const L=A?.series?.lean_mass_kg,full=weeks.filter(w=>w.n<w1),avg=full.length?full.reduce((a,w)=>a+w.v,0)/full.length:null;
+  const dl=lean.length>1?lean.at(-1).t-lean[0].t:null;
+  $('trNote').textContent=(avg!=null?`About ${Math.round(avg)} working sets a week. `:'')+(dl!=null&&L?`Lean trend ${dl>=0?'+':'−'}${Math.abs(dl).toFixed(2)} kg over the range (noise band ±${L.band.toFixed(2)}): ${Math.abs(dl)<L.band?'holding':dl>0?'rising':'falling'}. `:'')+'While you’re cutting, the aim is steady training with lean mass holding.';
+}
+$('trTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;trView=b.dataset.tv;try{localStorage.setItem('bt_trview',trView)}catch{}drawTraining()});
+$('trLifts').addEventListener('change',e=>{const b=e.target.closest('select');if(!b)return;trLift=b.value;try{localStorage.setItem('bt_trlift',trLift)}catch{}drawTraining()});
+new ResizeObserver(()=>drawTraining()).observe($('trBox'));
+
 /* ---------- tabs ---------- */
 const TABS=['today','trends','log','history'];
 function go(t,push){if(!TABS.includes(t))t='today';
   for(const sec of document.querySelectorAll('[data-tab]'))sec.classList.toggle('on',sec.dataset.tab===t);
   for(const b of document.querySelectorAll('.tabbar [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===t),b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if(push)history.replaceState(null,'',location.pathname+location.search+'#'+t);
-  window.scrollTo(0,0);if(t==='trends')requestAnimationFrame(draw)}
+  window.scrollTo(0,0);if(t==='trends')requestAnimationFrame(()=>{draw();drawTraining()})}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,true)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
