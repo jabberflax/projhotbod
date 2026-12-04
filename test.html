@@ -195,7 +195,7 @@ button.cl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .stp.ok{background:var(--ink)}
 .stp.ok svg{width:62%;height:62%}
 .stp.warn{background:light-dark(#ffe86b,#6b5a14);border:.06em solid var(--ink)}
-.stp.warn b{font:700 .56em/1 'Space Grotesk',sans-serif;color:var(--ink)}
+.stp.warn b{display:block;font:700 .56em/1 'Space Grotesk',sans-serif;color:var(--ink);text-align:center;transform:translateY(.04em)}
 .stp.neutral{background:var(--bg);border:.06em solid var(--ink)}
 .stp.neutral i{display:block;width:46%;height:.09em;border-radius:.05em;background:var(--ink)}
 .rng{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
@@ -238,9 +238,9 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .rck h3{display:flex;align-items:center;gap:.4em;font:700 22px/1.25 'Space Grotesk',sans-serif;color:var(--ink);margin-bottom:12px}
 .rck ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .rck li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.4}
-.rck li .stp{font-size:20px;margin-top:1px}.rck li b{display:inline-block;min-width:6.6em;color:var(--ink);font-weight:600}
+.rck li .stp{font-size:20px;margin-top:1px}.rck li div>b{display:inline-block;min-width:6.6em;color:var(--ink);font-weight:600}
 .rck p{margin:12px 0 0;font-size:14px;line-height:1.55}.rck p.cv{margin-top:6px;font-size:13px;color:var(--mut)}
-@media(max-width:600px){.rck li b{display:block}}#trLifts[hidden]{display:none}
+@media(max-width:600px){.rck li div>b{display:block}}#trLifts[hidden]{display:none}
 @media(max-width:600px){.fg.flip[data-flip=training]{grid-column:1/-1}}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
 @media(prefers-reduced-motion:no-preference){.fig path.tr{stroke-dasharray:2000;stroke-dashoffset:2000;animation:dr 1.2s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
@@ -393,7 +393,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T17:12:04Z';
+const BUILD_TIME='2026-12-04T17:15:42Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -638,12 +638,12 @@ function render(){
     else if(fDn&&lr>=-0.05)lines=[['Losing fat','ok'],['Lean holding','ok']];
     else if(fDn)lines=[['Losing fat','ok'],['Lean dipping','warn']];
     else if(fUp)lines=[['Fat creeping up','warn']];
-    else if(fPace)lines=[['Fat on pace so far','neutral'],lDn?['Lean dipping','warn']:['Lean holding','ok']];
+    else if(fPace)lines=[['Fat on pace so far','ok'],lDn?['Lean dipping','warn']:['Lean holding','ok']];
     else if(early)lines=lUp?[['Building lean','ok'],['Fat: too early','neutral']]:[['Fat: too early to call','neutral']];
     else if(lUp)lines=[['Building lean','ok'],['Fat within noise','neutral']];
     else lines=[['Fat & lean flat','neutral']]}
   const wQuiet=W.d28!=null&&Math.abs(W.d28)<W.thr;
-  if(lines&&wr!=null){lines.push(wQuiet?(wPace?['Weight on pace so far','neutral']:['Weight within noise','neutral']):wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
+  if(lines&&wr!=null){lines.push(wQuiet?(wPace?['Weight on pace so far','ok']:['Weight within noise','neutral']):wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
   const STAMP={ok:'<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
     warn:'<span class="stp warn" aria-hidden="true"><b>!</b></span>',neutral:'<span class="stp neutral" aria-hidden="true"><i></i></span>'};
   // ---- tap-to-expand details for each headline line
@@ -1068,12 +1068,12 @@ function recompCheck(cut,tn){
   // training frequency
   const sess=new Set(TR.list.filter(w=>w.n>=start&&w.n<=tn&&w.work>0).map(w=>w.n)).size,wks=Math.max(1,(tn-start+1)/7),pw=sess/wks;
   const rows=[
-    ['Fat',fd==null||fd==='early'||fd==='pace'?neu:fd==='down'?ok:fd==='up'?warn:neu,fd==null?'not enough readings yet':`${sg(F.d28,2)} kg · ${fd==='down'?'coming off':fd==='up'?'going up':fd==='early'?'too early to call on 2 weeks':fd==='pace'?`on pace so far (${sg(fr,2)} kg/wk), confirming`:'within noise'}`],
+    ['Fat',fd==null||fd==='early'?neu:fd==='down'||fd==='pace'?ok:fd==='up'?warn:neu,fd==null?'not enough readings yet':`${sg(F.d28,2)} kg · ${fd==='down'?'coming off':fd==='up'?'going up':fd==='early'?'too early to call on 2 weeks':fd==='pace'?`on pace so far (${sg(fr,2)} kg/wk), confirming`:'within noise'}`],
     ['Strength',sd==null?neu:sd==='down'?warn:ok,sd==null?'needs 3+ lifts done twice in this range':`${nUp} of ${lifts.length} lifts up, median ${sg(mp,0)}% · ${sd==='up'?'training is working':sd==='flat'?'holding':'slipping'}`],
     ['Lean (scale)',ld==null?neu:ld==='down'?warn:ok,ld==null?'not enough readings yet':`${sg(L.d28,2)} kg · ${ld==='flat'?'within noise, so holding':ld==='up'?'rising':'dropping'}`],
     ['Training',pw>=TRAIN_TARGET-.5?ok:warn,`${pw.toFixed(1)} lifting days/wk · ${pw>=TRAIN_TARGET-.5?'on plan':pw>=TRAIN_TARGET-1?`just under your ${TRAIN_TARGET}`:`well under your ${TRAIN_TARGET}`}`]];
   let head,st,why;
-  if(fd==='pace'&&sd!=null&&sd!=='down'){head='On pace so far';st=neu;why=`Fat is trending down at your target pace while your lifts ${sd==='up'?'go up':'hold'}, which is the recomp pattern. It confirms once the fat change beats the day-to-day wobble, usually by week 3–4.`}
+  if(fd==='pace'&&sd!=null&&sd!=='down'){head='On pace so far';st=ok;why=`Fat is trending down at your target pace while your lifts ${sd==='up'?'go up':'hold'}, which is the recomp pattern. It confirms once the fat change beats the day-to-day wobble, usually by week 3–4.`}
   else if(fd==='pace'&&sd==='down'){head='Watch: strength slipping';st=warn;why='Fat is trending down on pace, but your lifts are sliding. Eat a little more (keep protein around 100 g) and prioritise sleep.'}
   else if(fd==='early'&&sd!=null){head='Too early to call fat';st=neu;why=`Lifts are ${sd==='up'?'going up':sd==='flat'?'holding':'slipping'}. At a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter, so check the 4-week view for the recomp verdict.`}
   else if(fd==null||fd==='early'||sd==null){head='Building baseline';st=neu;why='Needs about two weeks of readings and lifts in this range before it can call it.'}
