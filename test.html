@@ -50,7 +50,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .tabs button span{font-size:11px;line-height:1.2;text-align:center;white-space:normal}
 .tabs button[aria-pressed=true]{background:var(--slx);color:var(--ink)}
 .tabs button[aria-pressed=true] span{font-weight:600}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}#chart text{pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
 .legend s{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
 .verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
@@ -242,7 +242,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <p class="eb">Trends</p><h2>What's happening</h2>
 <div class="panel"><div class="tabs" id="tabs" role="group" aria-label="Metric"></div>
 <div class="card"><div class="fig" id="figbox"><svg id="chart" role="img" aria-label="Trend chart"></svg></div>
-<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span></div>
+<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span><span id="lgGoal"><s style="background:none;border-top:2px dashed var(--slx);height:0;vertical-align:3px"></s>Target pace (weight)</span></div>
 <div id="cmp" class="cmp"></div></div></div>
 </div></section>
 
@@ -334,7 +334,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-04T05:49:41Z';
+const BUILD_TIME='2026-12-04T06:22:52Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -640,9 +640,16 @@ function draw(){
   if(!s.pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">No ${esc(m.n.toLowerCase())} data yet</text>`;return}
   const small=W<520,L=small?2:52,Rm=small?6:14,Tp=small?22:16,B=30;
   const others=m.k==='waist'?[]:A.R.filter(r=>r[m.k]!=null&&!A.used.has(r.id)).map(r=>({n:dnum(r.day),v:+r[m.k]}));
-  const all=[...s.pts.flatMap(p=>[p.v,p.t+s.band,p.t-s.band]),...others.map(o=>o.v)];
+  // Target pace (weight only): starts from the trend on your first clean weigh-in (weight needs no DEXA calibration),
+  // two dashed lines at the goal's kg/week range, projected a week past the latest reading.
+  let gp=null;
+  if(m.k==='weight_kg'&&GOAL.target_kg_per_week){const n0=A.clean[0]?dnum(A.clean[0].day):null;
+    const q=n0!=null?s.pts.filter(p=>p.n<=n0).at(-1)||s.pts[0]:null;
+    if(q){const nEnd=Math.max(s.pts.at(-1).n,n0)+7;const [r1,r2]=GOAL.target_kg_per_week;
+      gp={n0,nEnd,t0:q.t,v:(r,n)=>q.t+r*(n-n0)/7,r1,r2}}}
+  const all=[...s.pts.flatMap(p=>[p.v,p.t+s.band,p.t-s.band]),...others.map(o=>o.v),...(gp?[gp.v(gp.r1,gp.nEnd),gp.v(gp.r2,gp.nEnd),gp.t0]:[])];
   let y0=Math.min(...all),y1=Math.max(...all);const pad=(y1-y0)*.08||.5;y0-=pad;y1+=pad;
-  let x0=Math.min(...s.pts.map(p=>p.n),...others.map(o=>o.n))-1,x1=Math.max(s.pts.at(-1).n,...others.map(o=>o.n))+1;
+  let x0=Math.min(...s.pts.map(p=>p.n),...others.map(o=>o.n))-1,x1=Math.max(s.pts.at(-1).n,...others.map(o=>o.n),gp?gp.nEnd:0)+1;
   const X=n=>L+(n-x0)/(x1-x0)*(W-L-Rm),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(H-Tp-B);
   let g='';
   for(const st of A.allStarts){const a=Math.max(st-7,x0),b=Math.min(st,x1);if(b>a)g+=`<rect x="${X(a)}" y="${Tp}" width="${X(b)-X(a)}" height="${H-Tp-B}" style="fill:var(--slate)" opacity=".7"/>`}
@@ -653,10 +660,15 @@ function draw(){
   const nx=small?3:6;for(let i=0;i<=nx;i++){const n=Math.round(x0+(x1-x0)*i/nx);g+=`<text x="${X(n)}" y="${H-8}" text-anchor="${i===0?'start':i===nx?'end':'middle'}" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${esc(fmtD(dstr(n)))}</text>`}
   const up=s.pts.map(p=>`${X(p.n)},${Y(p.t+s.band)}`),dn=s.pts.slice().reverse().map(p=>`${X(p.n)},${Y(p.t-s.band)}`);
   g+=`<polygon points="${[...up,...dn].join(' ')}" style="fill:var(--sage)" opacity=".6"/>`;
+  if(gp){const xa=X(Math.max(gp.n0,x0)),xb=X(Math.min(gp.nEnd,x1)),na=Math.max(gp.n0,x0),nb=Math.min(gp.nEnd,x1);
+    g+=`<polygon points="${xa},${Y(gp.v(gp.r1,na))} ${xb},${Y(gp.v(gp.r1,nb))} ${xb},${Y(gp.v(gp.r2,nb))} ${xa},${Y(gp.v(gp.r2,na))}" style="fill:var(--slx)" opacity=".18"/>`;
+    for(const r of [gp.r1,gp.r2])g+=`<line x1="${xa}" y1="${Y(gp.v(r,na))}" x2="${xb}" y2="${Y(gp.v(r,nb))}" style="stroke:var(--slx)" stroke-width="2" stroke-dasharray="6 4"/>`;
+    g+=`<text x="${xb-2}" y="${Y(gp.v(gp.r1,nb))+16}" text-anchor="end" font-size="11" font-weight="600" font-family="'IBM Plex Mono',monospace" style="fill:var(--slx);paint-order:stroke;stroke:var(--bg);stroke-width:3px">target</text>`}
   for(const o of others)g+=`<circle cx="${X(o.n)}" cy="${Y(o.v)}" r="3.5" fill="currentColor" opacity=".22"/>`;
   g+=`<path class="tr" d="M${s.pts.map(p=>`${X(p.n)},${Y(p.t)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`;
   for(const p of s.pts){const si=p.id!=null?sel.indexOf(p.id):-1;
-    if(si>=0)g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="10" fill="none" style="stroke:var(--ink)" stroke-width="2"/><text x="${X(p.n)}" y="${Y(p.v)-15}" text-anchor="middle" font-size="12" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${si?'B':'A'}</text>`;
+    if(si>=0){const lx=X(p.n),anc=lx<70?'start':lx>W-70?'end':'middle',ly=Y(p.v)-15<Tp+4?Y(p.v)+26:Y(p.v)-15;
+      g+=`<circle cx="${lx}" cy="${Y(p.v)}" r="10" fill="none" style="stroke:var(--ink)" stroke-width="2"/><text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="12" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${si?'B':'A'} · ${esc(fmtD(dstr(p.n)))} · ${esc(p.v.toFixed(m.dp+1))} ${esc(m.u)}</text>`}
     g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="5" style="fill:${si>=0?'var(--ink)':'var(--sage)'};stroke:var(--ink)" stroke-width="1.5"/>`;
     if(p.id!=null)g+=`<circle class="hit" data-id="${+p.id}" cx="${X(p.n)}" cy="${Y(p.v)}" r="16" fill="transparent" style="cursor:pointer"><title>${esc(fmtD(dstr(p.n)))}: ${esc(p.v.toFixed(m.dp))} ${esc(m.u)}</title></circle>`}
   const lp=s.pts.at(-1);g+=`<text x="${Math.min(X(lp.n),W-Rm-4)}" y="${Math.max(Y(lp.t)-12,Tp+12)}" text-anchor="end" font-size="13" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(lp.t.toFixed(m.dp)+' '+m.u)}</text>`;
@@ -666,7 +678,8 @@ function renderCmp(){
   const box=$('cmp');if(!A)return;
   const hint=cur==='waist'?'Switch to another tab to compare two readings.':'Tap two dots on the chart to compare them.';
   if(sel.length<2){const a=sel[0]!=null?A.R.find(r=>r.id===sel[0]):null;
-    box.innerHTML=`<div class="cmph">${a?`<span><b>A</b> ${esc(fmtD(a.day))} selected. Now tap a second dot.</span>`:`<span>${hint}</span>`}${a?'<button type="button" class="lnk" data-clear="1">Clear</button>':''}</div>`;return}
+    const av=a&&cur!=='waist'&&a[cur]!=null?` · ${(+a[cur]).toFixed((METRICS.find(x=>x.k===cur)?.dp??1)+1)} ${METRICS.find(x=>x.k===cur)?.u??''}`:'';
+    box.innerHTML=`<div class="cmph">${a?`<span><b>A</b> ${esc(fmtD(a.day)+av)} selected. Tap another dot to compare.</span>`:`<span>${hint}</span>`}${a?'<button type="button" class="lnk" data-clear="1">Clear</button>':''}</div>`;return}
   const [ra,rb]=sel.map(id=>A.R.find(r=>r.id===id)).sort((x,y)=>dnum(x.day)-dnum(y.day));
   const days=dnum(rb.day)-dnum(ra.day)||1;
   const tr=(k,r)=>A.series[k]?.pts.find(p=>p.id===r.id)?.t;
