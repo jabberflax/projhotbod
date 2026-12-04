@@ -54,7 +54,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
 .legend s{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
 .verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
-.vc{border-radius:14px;padding:28px;background:var(--kl);display:grid;gap:16px}
+.vc{border-radius:14px;padding:28px;background:var(--kl);display:grid;gap:16px;align-content:start}
 .vc h3{font:600 11px/1.4 'IBM Plex Mono',monospace;color:var(--mut);letter-spacing:.02em;text-transform:uppercase}.vc .st{font:700 21px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--ink)}
 .vc.hot{background:var(--sage)}
 .vc.hot .st{display:inline-block;background:var(--yellow);color:light-dark(#1a1200,#fdf6d8);padding:4px 10px 2px;border-radius:4px;transform:rotate(-1deg);box-shadow:2px 2px 0 rgba(0,0,0,.08)}
@@ -142,6 +142,7 @@ details{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
 summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-serif;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
 .scroll.scrollY{max-height:440px;overflow-y:auto}
+#wkList .wk:last-child{margin-bottom:0}
 .scrollY thead th{position:sticky;top:0;background:var(--bg);z-index:1}
 .filterbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--kl);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .filterbar label{font-size:13px;color:var(--txt);display:grid;gap:4px;min-width:140px}
@@ -149,6 +150,12 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .note{font-size:14px;color:var(--mut);margin:-8px 0 14px}
 .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 10px max(5vw,16px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.stuck{border-bottom-color:var(--line)}
+.topbar{flex-wrap:wrap;row-gap:8px}
+.rngbar{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.rngbar[hidden]{display:none}
+.rngbar .rng{margin:0;gap:2px;background:none;border:1px solid var(--line);border-radius:999px;padding:2px}
+.rngbar .rng button{background:none;color:var(--mut);min-height:28px;padding:3px 10px;font-size:12px}
+.rngbar .rng button[aria-pressed=true]{background:var(--kl);color:var(--ink);font-weight:600}
+#rngTxt{font:500 12px/1.3 'IBM Plex Mono',monospace;color:var(--mut)}
 .brand{display:flex;align-items:center;text-decoration:none;padding-left:6px}
 .wordmark{font:italic 700 28px/1 'Playfair Display',Georgia,serif;color:var(--ink);letter-spacing:-.005em}
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
@@ -185,7 +192,7 @@ button.cl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .stp.ok{background:var(--ink)}
 .stp.ok svg{width:62%;height:62%}
 .stp.warn{background:light-dark(#ffe86b,#6b5a14);border:.06em solid var(--ink)}
-.stp.warn b{font:700 .56em/1 'Space Grotesk',sans-serif;color:var(--ink)}
+.stp.warn b{display:block;font:700 .56em/1 'Space Grotesk',sans-serif;color:var(--ink);text-align:center;transform:translateY(.04em)}
 .stp.neutral{background:var(--bg);border:.06em solid var(--ink)}
 .stp.neutral i{display:block;width:46%;height:.09em;border-radius:.05em;background:var(--ink)}
 .rng{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
@@ -216,6 +223,22 @@ button.cl:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .demo{background:light-dark(#ffe86b,#6b5a14);color:var(--ink);font:600 12px/1.4 'IBM Plex Mono',monospace;text-align:center;padding:8px 12px}
 td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 .est{font:500 10px/1 'IBM Plex Mono',monospace;color:var(--mut);background:var(--bg);border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:2px}
+.wk{background:var(--kl);border-radius:14px;padding:0 16px;margin-bottom:8px;border-top:0;font-size:14px}
+.wk summary{font:500 15px/1.3 Manrope,sans-serif;min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:10px 0}
+.wk summary b{font:700 16px/1.3 'Space Grotesk',sans-serif;color:var(--ink)}
+.wk summary .m{flex-basis:100%;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)}
+.wk table{margin:0 0 12px;font-size:14px}.wk td{white-space:normal;vertical-align:top;text-align:left;padding:9px 7px}
+.wk td:first-child{color:var(--ink);font-weight:600;width:42%}
+.wk .wu{color:var(--mut)}.wk .lc{color:var(--mut);text-decoration:underline dotted}
+#trLifts{margin:0 0 14px;max-width:340px}
+.rck{background:var(--kl);border-radius:14px;padding:18px 18px 14px;margin-bottom:18px}
+.rck h3{display:flex;align-items:center;gap:.4em;font:700 22px/1.25 'Space Grotesk',sans-serif;color:var(--ink);margin-bottom:12px}
+.rck ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.rck li{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.4}
+.rck li .stp{font-size:20px;margin-top:1px}.rck li div>b{display:inline-block;min-width:6.6em;color:var(--ink);font-weight:600}
+.rck p{margin:12px 0 0;font-size:14px;line-height:1.55}.rck p.cv{margin-top:6px;font-size:13px;color:var(--mut)}
+@media(max-width:600px){.rck li div>b{display:block}}#trLifts[hidden]{display:none}
+@media(max-width:600px){.fg.flip[data-flip=training]{grid-column:1/-1}}
 @media(max-width:600px){.panel{padding:14px 10px}.panel .card{padding:14px 8px}.panel .legend,.panel .cmp{padding-inline:6px}.tabs{padding-inline:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{content:none}.stack td:empty{display:none}.figs{grid-template-columns:1fr 1fr}.vc,form{padding:21px}}
 @media(prefers-reduced-motion:no-preference){.fig path.tr{stroke-dasharray:2000;stroke-dashoffset:2000;animation:dr 1.2s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
 </style></head><body>
@@ -239,12 +262,12 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 </div></section>
 
 <div id="appRoot" style="display:none">
-<div class="topbar"><a href="./" aria-label="Fig. home" class="brand"><span class="wordmark">Fig.</span></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+<div class="topbar"><a href="./" aria-label="Fig. home" class="brand"><span class="wordmark">Fig.</span></a><div class="tbr"><div id="modeBox" hidden><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="rngbar" id="rngBar"><div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div><span id="rngTxt"></span></div></div>
 <div class="sheet" id="sheet" hidden><div class="wrap"><p class="eb">Settings</p><div id="goalList"></div><p class="note" style="margin:10px 0 14px">To change your goals, ask Claude.</p><button type="button" class="lnk" id="signOut" style="background:var(--bg)">Sign out</button></div></div>
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
 <section data-tab="today" class="band top"><div class="wrap"><div class="hero">
-<div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div>
 <h1 id="title">Body trend</h1>
 <div class="hd" id="hd" hidden></div>
 <p id="sub">Loading your readings from Supabase…</p>
@@ -256,13 +279,23 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <p class="eb">Trends</p><h2>What's happening</h2>
 <div class="panel"><div class="tabs" id="tabs" role="group" aria-label="Metric"></div>
 <div class="card"><div class="fig" id="figbox"><svg id="chart" role="img" aria-label="Trend chart"></svg></div>
-<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Noise band</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span><span id="lgGoal"><s style="background:none;border-top:2px dashed var(--slx);height:0;vertical-align:3px"></s>Target pace</span></div>
+<div class="legend"><span><s style="background:var(--ink)"></s>Trend</span><span><s style="background:var(--sage)"></s>Trend confidence</span><span><s style="background:var(--sage);box-shadow:inset 0 0 0 1.5px var(--ink)"></s>Clean reading</span><span><s style="background:var(--mut);opacity:.35"></s>Other reading (ignored)</span><span><s style="background:var(--slate)"></s>Pre-period week</span><span id="lgGoal"><s style="background:none;border-top:2px dashed var(--slx);height:0;vertical-align:3px"></s>Target pace</span></div>
 <div id="cmp" class="cmp"></div></div></div>
 </div></section>
 
 <section data-tab="trends" class="band" style="padding-top:0"><div class="wrap">
 <p class="eb">Verdicts</p><h2>Signal or noise?</h2>
 <div class="verd" id="verd"></div>
+</div></section>
+
+<section data-tab="trends" class="band" style="padding-top:0"><div class="wrap">
+<p class="eb">Training</p><h2>Lifting</h2>
+<p class="note" id="trSync" style="margin:-6px 0 14px"></p>
+<div class="panel"><div class="tabs" id="trTabs" role="group" aria-label="Training view"></div>
+<div class="card"><div id="trLifts"></div><div id="trCheck"></div>
+<div class="fig" id="trBox"><svg id="trChart" role="img" aria-label="Training chart"></svg></div>
+<div class="legend" id="trLeg"></div>
+<p class="note" id="trNote" style="margin:12px 0 0"></p></div></div>
 </div></section>
 
 <section data-tab="log" class="band top"><div class="wrap">
@@ -306,7 +339,15 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 </div></section>
 
 <section data-tab="history" class="band top"><div class="wrap">
-<p class="eb">History</p><h2>Scans</h2>
+<p class="eb">History</p><h2>Workouts</h2>
+<div class="filterbar">
+<label>From<input type="date" id="wFrom"></label>
+<label>To<input type="date" id="wTo"></label>
+<button type="button" class="lnk" id="wAll" style="background:var(--bg)">Show all</button>
+<span class="note" id="wCount" style="margin:0 0 0 auto;align-self:center"></span>
+</div>
+<div class="scroll scrollY" id="wkList" style="margin-bottom:32px"></div>
+<h2>Scans</h2>
 <div class="scroll" style="margin-bottom:32px"><table class="stack"><thead><tr><th>Date</th><th>Method</th><th>Body fat</th><th>Fat kg</th><th>Scale gap</th></tr></thead><tbody id="scanRows"></tbody></table></div>
 <h2>Readings</h2>
 <p class="note">Each day the trend uses one reading: the one marked "on waking", otherwise the first of the day. Tap to change.</p>
@@ -320,8 +361,8 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <details style="margin-top:24px"><summary>How the filtering works</summary>
 <p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
 <p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. Tap the weight, fat mass, muscle or trunk fat card to flip to your latest clean reading and how far it sits from the trend. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
-<p>The noise band starts at ±0.5 kg weight, ±0.8 pts body fat, ±0.45 kg fat mass and ±0.25 kg muscle. Once there are 10+ clean days it uses twice the spread of your own readings around the trend.</p>
-<p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (inside it), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is the slope of the trend over the last 28 days (or all your data until then), so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
+<p>The shaded area around the trend line shows how sure the trend is (about ±2 standard errors). It narrows as readings build up, so the target pace band can be read against it. Single readings swing much more than that: the dots show it, and the card back says whether the latest reading is inside its normal swing.</p><p><b>When a change counts as real.</b> Over the selected range, the slope of your readings has to be clearly different from zero given your day-to-day scatter (more than 2 standard errors). More readings and longer ranges need smaller moves; short ranges need big ones. At a slow-cut pace, scale fat usually needs 3–4 weeks to show, so on the 2-week range fat says “too early to call” rather than “flat”.</p>
+<p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (not enough to call it real), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is the slope of the trend over the last 28 days (or all your data until then), so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
 <p><b>Early warning.</b> If at least 4 of your last 5–7 waking readings sit on the same side of the trend, the card and headline flag a drift this week (for example "Fat drifting up"). Salty meals and bad nights clear in 2–4 days, so a drift that holds most of a week is worth acting on. If most of those days are pre-period or tagged as noisy, it's labelled "likely water" instead. Fat changing faster than 0.5 kg/week, or lean faster than 0.35 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
 </details>
 </div></section>
@@ -380,6 +421,7 @@ function showErr(e){
 }
 
 async function load(){
+  trainingBoot();
   try{
     const [r,w,c,t,k]=await Promise.all([
       db().from('readings').select('id,measured_at,weight_kg,body_fat_pct,fat_mass_kg,lean_mass_kg,skeletal_muscle_kg,trunk_fat_kg,visceral_fat,on_waking,excluded').order('measured_at'),
@@ -458,10 +500,14 @@ function analyse(src=D.r){
     const pts=m.k==='waist'?D.w.map(w=>({n:dnum(w.measured_on),v:+w.waist_cm})):clean.filter(r=>r[m.k]!=null).map(r=>({n:dnum(r.day),v:+r[m.k],id:r.id}));
     // Bias-corrected time-weighted average: weights decay 0.9/day, noisy days count half.
     // Unlike a plain EWMA it isn't anchored to the first reading while history is short.
-    let S=0,Wt=0,pn=null;
-    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k!=='waist'&&(pre(p.n)||tagged.has(p.n))?.5:1; S=S*dec+w*p.v; Wt=Wt*dec+w; p.t=S/Wt; pn=p.n}
+    let S=0,Wt=0,W2=0,pn=null;
+    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k!=='waist'&&(pre(p.n)||tagged.has(p.n))?.5:1; S=S*dec+w*p.v; Wt=Wt*dec+w; W2=W2*dec*dec+w*w; p.t=S/Wt; p.ne=Wt*Wt/W2; pn=p.n}
     const res=pts.map(p=>p.v-p.t); const sd=res.length>2?Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(res.length-1)):0;
     const band=m.k!=='waist'&&pts.length>=10?Math.max(m.band*.5,2*sd):m.band;
+    // Day-to-day scatter of single readings (prior of band/2 until there are 10 clean days).
+    const sdU=pts.length>=10?Math.max(m.band*.25,sd):m.band/2;
+    // Trend confidence: ±2 standard errors of the smoothed value, using the average's effective sample size.
+    for(const p of pts)p.ci=m.k==='waist'?band:2*sdU/Math.sqrt(p.ne);
     const win=pts.filter(p=>p.n>=(pts.at(-1)?.n??0)-14);
     let rate=null;
     if(win.length>=3&&win.at(-1).n-win[0].n>=5){const mx=win.reduce((a,p)=>a+p.n,0)/win.length,my=win.reduce((a,p)=>a+p.t,0)/win.length;
@@ -471,7 +517,13 @@ function analyse(src=D.r){
     const w28=pts.filter(p=>p.n>=cut);if(m.k!=='waist')while(w28.length>1&&pre(w28[0].n))w28.shift();let rate28=null;
     if(w28.length>=3&&w28.at(-1).n-w28[0].n>=7){const mx=w28.reduce((a,p)=>a+p.n,0)/w28.length,my=w28.reduce((a,p)=>a+p.t,0)/w28.length;
       const sxy=w28.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=w28.reduce((a,p)=>a+(p.n-mx)**2,0);rate28=sxx?sxy/sxx*7:null}
-    series[m.k]={pts,band,rate,rate28,span:win.length?win.at(-1).n-win[0].n:0,span28:w28.length?w28.at(-1).n-w28[0].n:0,
+    // Move needed to call it real over this range: 2 standard errors of the readings' slope × days.
+    let thr=band;
+    if(m.k!=='waist'&&w28.length>=3&&w28.at(-1).n-w28[0].n>=5){const sp=w28.at(-1).n-w28[0].n,mx=w28.reduce((a,p)=>a+p.n,0)/w28.length,my=w28.reduce((a,p)=>a+p.v,0)/w28.length;
+      const sxx=w28.reduce((a,p)=>a+(p.n-mx)**2,0),b=w28.reduce((a,p)=>a+(p.n-mx)*(p.v-my),0)/sxx;
+      const rs=Math.sqrt(w28.reduce((a,p)=>a+(p.v-my-b*(p.n-mx))**2,0)/Math.max(1,w28.length-2));
+      thr=Math.max(2*Math.max(rs,sdU)/Math.sqrt(sxx)*sp,m.band*.2)}
+    series[m.k]={pts,band,thr,sdU,rate,rate28,span:win.length?win.at(-1).n-win[0].n:0,span28:w28.length?w28.at(-1).n-w28[0].n:0,
       d28:rate28!=null?rate28*(w28.at(-1).n-w28[0].n)/7:w28.length>=2?w28.at(-1).t-w28[0].t:null,n0:w28[0]?.n,n1:w28.at(-1)?.n,drift:null};
     if(m.k!=='waist'&&pts.length){const l7=pts.filter(p=>p.n>pts.at(-1).n-7);
       if(l7.length>=5){const up=l7.filter(p=>p.v>p.t).length,dn=l7.filter(p=>p.v<p.t).length;const dir=up>=4?'up':dn>=4?'down':null;
@@ -490,19 +542,23 @@ function verdict(m,s,nClean){
   const rt4=s.rate28!=null?s.rate28:s.rate,days=s.rate28!=null?s.span28:14;
   if(rt4==null||nClean<5)return{key:'baseline',st:'Building baseline',p:`${Math.max(need,1)} more clean on-waking day${need===1?'':'s'} before this means anything.`};
   if(s.span28<10)return{key:'baseline',st:'Too short to call',p:`Only ${s.span28} day${s.span28===1?'':'s'} in this range. Pick a longer range for a verdict.`};
-  const wk=days/7,move=rt4*wk, r=`${move>0?'+':'−'}${Math.abs(move).toFixed(2)} ${m.u} in ${days}d`, base={move,band:s.band,lim:m.lim?m.lim*wk:null,drift:s.drift};
+  const wk=days/7,move=rt4*wk, r=`${move>0?'+':'−'}${Math.abs(move).toFixed(2)} ${m.u} in ${days}d`, base={move,band:s.thr,lim:m.lim?m.lim*wk:null,drift:s.drift};
   const prov=A.assumedShare>.5?' Most readings weren\'t confirmed as on-waking, so treat this as provisional.':'';
-  if(Math.abs(move)<s.band)return{...base,key:'flat',st:'Flat (within noise)',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is inside your ±${s.band.toFixed(2)} noise band.`};
+  const [glo,ghi]=GOAL.target_kg_per_week||[-0.25,-0.15],pr=m.k==='weight_kg'?rt4:FATK.includes(m.k)?A.series.fat_mass_kg.rate28??A.series.fat_mass_kg.rate:null;
+  if(Math.abs(move)<s.thr&&pr!=null&&pr>=glo-0.05&&pr<=ghi+0.05)return{...base,key:'flat',st:'On pace so far',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. The trend is running inside your target pace; it needs ±${s.thr.toFixed(2)} ${m.u} over ${days} days to confirm, usually by week 3–4.`};
+  if(Math.abs(move)<s.thr){if(RANGE==='2w'&&FATK.includes(m.k))return{...base,key:'flat',st:'Too early to call',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. At a slow-cut pace, scale fat needs 3–4 weeks to show above day-to-day scatter. Check the 4-week view.`};
+    return{...base,key:'flat',st:'Flat (within noise)',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. Over ${days} days it needs ±${s.thr.toFixed(2)} ${m.u} to count as real, given your day-to-day scatter.`}};
   if(m.lim&&Math.abs(rt4)>m.lim)return{...base,key:'fast',st:'Too fast: likely water',p:`Trend ${r}. Tissue doesn't change this fast; check cycle phase and tags.${prov}`,hot:true};
-  return{...base,key:move<0?'down':'up',st:`${prov?'Likely':'Real'} ${move<0?'drop':'rise'}: ${r}`,p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u} is bigger than your ±${s.band.toFixed(2)} noise band.${prov}`,hot:true};
+  return{...base,key:move<0?'down':'up',st:`${prov?'Likely':'Real'} ${move<0?'drop':'rise'}: ${r}`,p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u} beats the ±${s.thr.toFixed(2)} needed to call it over ${days} days.${prov}`,hot:true};
 }
+const FATK=['fat_mass_kg','body_fat_pct','trunk_fat_kg'];
 const STATES=[['baseline','Baseline'],['down','Down'],['flat','Flat'],['up','Up'],['fast','Too fast']];
 function meter(v,m){
   if(v.move==null)return'';
   const R=Math.max(v.band*2.5,Math.abs(v.move)*1.3,v.lim?v.lim*1.15:0);const pct=x=>50+x/R*50;
   const bw=v.band/R*50;const mk=Math.min(98,Math.max(2,pct(v.move)));
   const lim=v.lim&&v.lim<R?`<i class="lim" style="left:${pct(-v.lim)}%"></i><i class="lim" style="left:${pct(v.lim)}%"></i>`:'';
-  return`<div class="mt" role="img" aria-label="Change ${v.move.toFixed(2)} ${esc(m.u)}; noise band plus or minus ${v.band.toFixed(2)}"><div class="tr"><span class="nz" style="left:${50-bw}%;width:${bw*2}%"></span>${lim}<i class="zero"></i><b style="left:${mk}%"></b></div><div class="ml"><span>Down</span><span>Noise ±${esc(v.band.toFixed(2))}</span><span>Up</span></div></div>`;
+  return`<div class="mt" role="img" aria-label="Change ${v.move.toFixed(2)} ${esc(m.u)}; noise band plus or minus ${v.band.toFixed(2)}"><div class="tr"><span class="nz" style="left:${50-bw}%;width:${bw*2}%"></span>${lim}<i class="zero"></i><b style="left:${mk}%"></b></div><div class="ml"><span>Down</span><span>Needs ±${esc(v.band.toFixed(2))}</span><span>Up</span></div></div>`;
 }
 function weightGoal(rate){
   if(rate==null)return{headline:'Trend rate pending',detail:'Not enough clean days yet to judge your weekly rate.'};
@@ -534,6 +590,8 @@ function fitTitle(){
 addEventListener('resize',()=>fitTitle());document.fonts?.ready.then(()=>fitTitle());
 function render(){
   A=analyse();
+  {const tn=dnum(today()),gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);const st=RANGE==='2w'?tn-13:RANGE==='goal'&&gk?dnum(gk.measured_on):tn-27;
+   $('rngTxt').textContent=`Showing ${fmtD(dstr(st))} → today`}
   for(const b of document.querySelectorAll('#rng [data-range]')){b.setAttribute('aria-pressed',b.dataset.range===RANGE);
     if(b.dataset.range==='goal'){const gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);b.hidden=!gk;if(gk)b.textContent=`Since ${fmtD(gk.measured_on)}`}}
   const W=A.series.weight_kg,F=A.series.fat_mass_kg,T=A.series.trunk_fat_kg,L=A.series.lean_mass_kg,Wa=A.series.waist,P=A.series.body_fat_pct;
@@ -557,35 +615,39 @@ function render(){
   const fMove=F.d28,lMove=L.d28;
   const [lo,hi]=GOAL.target_kg_per_week||[-0.25,-0.15];
   let lines=null,head;
+  const onPace=r=>r!=null&&r>=lo-0.05&&r<=hi+0.05,fPace=onPace(fr),wPace=onPace(wr);
   if(A.clean.length<5||fMove==null||lMove==null)head=`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`;
   else if(F.span28<10)head='Too short to call yet';
-  else{const fDn=fMove<=-F.band,fUp=fMove>=F.band,lDn=lMove<=-L.band,lUp=lMove>=L.band;
+  else{const fDn=fMove<=-F.thr,fUp=fMove>=F.thr,lDn=lMove<=-L.thr,lUp=lMove>=L.thr,early=RANGE==='2w'&&!fDn&&!fUp;
     if(fDn&&lDn)lines=[['Losing fat','ok'],['Losing lean too','warn']];
     else if(fDn&&lr>=-0.05)lines=[['Losing fat','ok'],['Lean holding','ok']];
     else if(fDn)lines=[['Losing fat','ok'],['Lean dipping','warn']];
     else if(fUp)lines=[['Fat creeping up','warn']];
+    else if(fPace)lines=[['Fat on pace so far','ok'],lDn?['Lean dipping','warn']:['Lean holding','ok']];
+    else if(early)lines=lUp?[['Building lean','ok'],['Fat: too early','neutral']]:[['Fat: too early to call','neutral']];
     else if(lUp)lines=[['Building lean','ok'],['Fat within noise','neutral']];
     else lines=[['Fat & lean flat','neutral']]}
-  if(lines&&wr!=null){lines.push(wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
+  const wQuiet=W.d28!=null&&Math.abs(W.d28)<W.thr;
+  if(lines&&wr!=null){lines.push(wQuiet?(wPace?['Weight on pace so far','ok']:['Weight within noise','neutral']):wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
   const STAMP={ok:'<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
     warn:'<span class="stp warn" aria-hidden="true"><b>!</b></span>',neutral:'<span class="stp neutral" aria-hidden="true"><i></i></span>'};
   // ---- tap-to-expand details for each headline line
-  const KEY={'Losing fat':'fat','Fat creeping up':'fat','Fat within noise':'fat','Losing lean too':'lean','Lean holding':'lean','Lean dipping':'lean','Building lean':'lean','Fat & lean flat':'comp'};
+  const KEY={'Fat on pace so far':'fat','Fat: too early':'fat','Fat: too early to call':'fat','Losing fat':'fat','Fat creeping up':'fat','Fat within noise':'fat','Losing lean too':'lean','Lean holding':'lean','Lean dipping':'lean','Building lean':'lean','Fat & lean flat':'comp'};
   const rng=ser=>ser.n0!=null?`${fmtD(dstr(ser.n0))} → ${fmtD(dstr(ser.n1))}`:'';
   const lastStart=A.starts.filter(x=>x<=(W.n0??0)).at(-1);const postPeriod=lastStart!=null&&W.n0-lastStart>=0&&W.n0-lastStart<=4;
   const waterNote=postPeriod?' Your range starts just after a period, so part of this is water leaving.':'';
-  const fatTxt=()=>`Fat ${sg(fMove,2)} kg over ${rng(F)} (your noise band is ±${F.band.toFixed(2)} kg). `+(fMove<=-F.band?'That\'s bigger than day-to-day noise, so it\'s likely real fat loss.':fMove>=F.band?'That\'s bigger than noise, so fat is likely going up. Check your intake over the last 2 weeks.':'That\'s smaller than your day-to-day scatter, so it can\'t be told apart from water yet.');
-  const leanTxt=()=>`Lean ${sg(lMove,2)} kg over ${rng(L)} (noise band ±${L.band.toFixed(2)} kg). `+(lMove<=-L.band?'Bigger than noise. If your lifts are slipping too, eat a little more and keep protein around 100 g.':lMove>=L.band?'Bigger than noise: likely real lean gain, or water from training.':'Within noise, so lean is holding as far as the scale can tell.');
+  const fatTxt=()=>`Fat ${sg(fMove,2)} kg over ${rng(F)} (needs ±${F.thr.toFixed(2)} kg to count as real over this range). `+(fMove<=-F.thr?'That\'s bigger than day-to-day noise, so it\'s likely real fat loss.':fMove>=F.thr?'That\'s bigger than noise, so fat is likely going up. Check your intake over the last 2 weeks.':fPace?`The trend is running at ${sg(fr,2)} kg/wk, inside your target pace, so it’s on pace so far. It confirms once the total beats the ±${F.thr.toFixed(2)} kg wobble, usually by week 3–4.`:RANGE==='2w'?'Two weeks is too short: at a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter. Check the 4-week view.':'That\'s smaller than your day-to-day scatter, so it can\'t be told apart from water yet.');
+  const leanTxt=()=>`Lean ${sg(lMove,2)} kg over ${rng(L)} (needs ±${L.thr.toFixed(2)} kg to count as real). `+(lMove<=-L.thr?'Bigger than noise. If your lifts are slipping too, eat a little more and keep protein around 100 g.':lMove>=L.thr?'Bigger than noise: likely real lean gain, or water from training.':'Within noise, so lean is holding as far as the scale can tell.');
   const wi0='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
   const driftNote=(ser,dir,label,side)=>{const d=ser.drift;if(!d||d.dir!==dir)return'';
     return`<p class="dn">${wi0}<span><b>${esc(label)} this week.</b> ${d.hits} of your last ${d.n} readings sat ${side} the trend. ${d.water?'Most were pre-period or tagged days, so it\'s likely water.':'If it holds another week, it\'s probably real.'}</span></p>`};
   const losing=lines&&lines[0][0]==='Losing fat';
   const fN=driftNote(F,'up',losing?'Fat loss slowing':'Fat drifting up','above'),lN=driftNote(L,'down','Lean drifting down','below'),wN=driftNote(W,'up','Weight drifting up','above');
-  const wTxt=()=>wr==null?'':`Weight ${sg(wr,2)} kg/wk over ${rng(W)}; your target is ${sg(hi,2).replace('-','−')} to ${sg(lo,2).replace('-','−')}. `+(wr<lo-0.02?`That's faster than target.${waterNote} If it holds for 2+ more weeks, eat about 100–150 kcal a day more to protect lean.`:wr<=hi+0.02?'Right on target.':wr<=0.1?'Slower than target. If fat is falling anyway, that\'s recomp working. If fat is also flat for 2+ weeks, trim 100–150 kcal or add steps.':'Check water first (pre-period, salty meals, a hard leg day). If it holds for 2+ weeks, you\'re eating above maintenance.');
+  const wTxt=()=>wr==null?'':wQuiet?`Weight ${sg(W.d28,2)} kg over ${rng(W)}. Over this range it needs ±${W.thr.toFixed(2)} kg to count as real, so ${wPace?`it’s on pace so far (${sg(wr,2)} kg/wk, inside your target) and confirms once the total beats that, usually by week 3–4.`:`the pace (${sg(wr,2)} kg/wk) can’t be judged against your target yet.`}`:`Weight ${sg(wr,2)} kg/wk over ${rng(W)}; your target is ${sg(hi,2).replace('-','−')} to ${sg(lo,2).replace('-','−')}. `+(wr<lo-0.02?`That's faster than target.${waterNote} If it holds for 2+ more weeks, eat about 100–150 kcal a day more to protect lean.`:wr<=hi+0.02?'Right on target.':wr<=0.1?'Slower than target. If fat is falling anyway, that\'s recomp working. If fat is also flat for 2+ weeks, trim 100–150 kcal or add steps.':'Check water first (pre-period, salty meals, a hard leg day). If it holds for 2+ weeks, you\'re eating above maintenance.');
   HD={fat:`<p>${esc(fatTxt())}</p>${fN}`,lean:`<p>${esc(leanTxt())}</p>${lN}`,comp:`<p>${esc(fatTxt())}</p><p>${esc(leanTxt())}</p>${fN}${lN}`,weight:`<p>${esc(wTxt())}</p>${wN}`};
   const hasNote={fat:!!fN,lean:!!lN,comp:!!(fN||lN),weight:!!wN};
   const info='<svg class="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/></svg>';
-  if(lines){$('title').innerHTML=lines.map(([t,st])=>{const k=KEY[t]||'weight';return`<button type="button" class="cl" data-k="${k}" aria-expanded="false" aria-label="${esc(t)}${hasNote[k]?', has a note':''}. Tap for details">${STAMP[st]}<span class="tx">${esc(t)}</span>${info}</button>`}).join('');fitTitle();
+  if(lines){$('title').innerHTML=lines.map(([t,st])=>{const k=KEY[t]||'weight';return`<button type="button" class="cl" data-k="${k}" aria-expanded="false" aria-label="${esc(t)}${hasNote[k]?', has a note':''}. Tap for details">${STAMP[st]}<span class="tx">${esc(t)}</span></button>`}).join('');fitTitle();
     if(HD_OPEN&&!lines.some(([t])=>(KEY[t]||'weight')===HD_OPEN))HD_OPEN=null;showHd();
     $('title').setAttribute('aria-label',lines.map(([t,st])=>`${t}${st==='ok'?' (on track)':st==='warn'?' (watch)':''}`).join(', '))}
   else{$('title').textContent=head;$('title').removeAttribute('aria-label');HD_OPEN=null;showHd()}
@@ -623,7 +685,7 @@ function render(){
   const back=(s,dp,gdp,u=' kg')=>{if(!s.pts.length)return null;const lp=s.pts.at(-1),d=lp.v-lp.t,out=Math.abs(d)>=s.band;
     return{a:`Latest · ${fmtD(dstr(lp.n))}`,b:`${lp.v.toFixed(dp)}${u}`,c:Math.abs(d)<.5*10**-gdp?'on trend':`${Math.abs(d).toFixed(gdp)} ${d<0?'below':'above'} trend · ${out?'outside noise':'noise'}`}};
   const wNow=Wa.pts.at(-1);
-  const wStat=wr==null||W.span28<10?'':wr<-0.4?' · too fast':wr<lo-0.02?' · a bit fast':wr<=hi+0.02?' · on target':wr<=0.1?' · slower than target':' · gaining';
+  const wStat=wr==null||W.span28<10?'':W.d28!=null&&Math.abs(W.d28)<W.thr?' · within noise':wr<-0.4?' · too fast':wr<lo-0.02?' · a bit fast':wr<=hi+0.02?' · on target':wr<=0.1?' · slower than target':' · gaining';
   const cy=cyclePhase();
   const figs=[
    ['weight_kg','Weight',f(lastT(W),1,' kg'),win(W,2,' kg')+wStat,back(W,2,1)],
@@ -645,7 +707,7 @@ function render(){
   $('scanRows').innerHTML=D.k.slice().reverse().map(k=>{const o=D.offs.find(x=>x.date===k.measured_on);
     return`<tr><td>${esc(fmtD(k.measured_on))}</td><td>${esc(k.method.toUpperCase())}</td><td>${k.body_fat_pct==null?'–':esc((+k.body_fat_pct).toFixed(1))+'%'}</td><td>${k.fat_mass_kg==null?'–':esc((+k.fat_mass_kg).toFixed(2))}</td><td>${o?esc(`scale ${o.fat>0?'under':'over'}-reads ${Math.abs(o.fat).toFixed(1)} kg`):'–'}</td></tr>`}).join('')||'<tr><td colspan="5">No scans logged yet.</td></tr>';
   const G=GOAL;$('goalList').innerHTML=`<dl><dt>Mode</dt><dd>${esc(G.mode==='recomp'?'Recomp (gradual cut)':G.mode)}</dd><dt>Weight pace</dt><dd>${esc((G.target_kg_per_week||[]).map(x=>x.toFixed(2)).join(' to '))} kg/wk</dd><dt>Body fat goal</dt><dd>${esc(G.bf_target_pct)}%</dd><dt>Waist goal</dt><dd>${esc(G.waist_target_cm)} cm</dd></dl>`;
-  draw();renderCal();renderCmp();
+  draw();renderCal();renderCmp();drawTraining();
 }
 
 
@@ -670,13 +732,13 @@ function cyclePhase(){
 function renderFigs(){
   // Optional 6th field / d.x: a secondary value shown small beside the big number (e.g. fat kg next to body fat %).
   const big=(y,sec)=>`<b>${esc(y)}${sec?`<em>${esc(sec)}</em>`:''}</b>`;
-  $('figs').innerHTML=FIGS.map(([k,a,b,c,d,x])=>{
+  $('figs').innerHTML=allFigs().map(([k,a,b,c,d,x])=>{
     if(!d)return`<div class="fg"><span>${esc(a)}</span>${big(b,x)}<i>${esc(c)}</i></div>`;
     const on=flipped.has(k);const face=(p,y,z,hint,cl,sec)=>`<span class="face ${cl}"><span>${esc(p)}</span>${big(y,sec)}<i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
     return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}${d.x?' ('+d.x+')':''}, ${d.c}`:`trend ${b}${x?' ('+x+')':''}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr',x)}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk',d.x)}</span></button>`}).join('');
 }
 $('figs').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const k=b.dataset.flip;const on=!flipped.has(k);on?flipped.add(k):flipped.delete(k);b.setAttribute('aria-pressed',on);
-  const f=FIGS.find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
+  const f=allFigs().find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
 function draw(){
   const svg=$('chart'); if(!A)return;
   const W=svg.clientWidth,H=svg.clientHeight; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
@@ -701,7 +763,7 @@ function draw(){
     else if(m.k==='lean_mass_kg'){r1=0;r2=0.05}
     if(x0v!=null&&r1!=null){const nEnd=Math.max(s.pts.at(-1).n,n0)+7;gp={n0,nEnd,t0:x0v,v:(r,n)=>x0v+r*(n-n0)/7,r1,r2}}}
   if($('lgGoal'))$('lgGoal').hidden=!gp;
-  const all=[...s.pts.flatMap(p=>[p.v,p.t+s.band,p.t-s.band]),...others.map(o=>o.v),...(gp?[gp.v(gp.r1,gp.nEnd),gp.v(gp.r2,gp.nEnd),gp.t0]:[])];
+  const all=[...s.pts.flatMap(p=>[p.v,p.t+p.ci,p.t-p.ci]),...others.map(o=>o.v),...(gp?[gp.v(gp.r1,gp.nEnd),gp.v(gp.r2,gp.nEnd),gp.t0]:[])];
   let y0=Math.min(...all),y1=Math.max(...all);const pad=(y1-y0)*.08||.5;y0-=pad;y1+=pad;
   let x0=Math.min(...s.pts.map(p=>p.n),...others.map(o=>o.n))-1,x1=Math.max(s.pts.at(-1).n,...others.map(o=>o.n),gp?gp.nEnd:0)+1;
   const X=n=>L+(n-x0)/(x1-x0)*(W-L-Rm),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(H-Tp-B);
@@ -712,7 +774,7 @@ function draw(){
     g+=`<line x1="${X(n)}" x2="${X(n)}" y1="${Tp}" y2="${H-B}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55"/><text x="${X(n)-5}" y="${Tp+12}" text-anchor="end" font-size="11" font-weight="600" font-family="'IBM Plex Mono',monospace" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">${esc(k.method.toUpperCase())}</text>`}
   let yl='';const ticks=small?4:5;for(let i=0;i<=ticks;i++){const v=y0+(y1-y0)*i/ticks;g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/>`;yl+=`${small?`<text x="${L+2}" y="${Y(v)-5}" font-size="11" font-family="Manrope,sans-serif" fill="currentColor" opacity=".75" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">${v.toFixed(m.dp)}${i===ticks?' '+esc(m.u):''}</text>`:`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${v.toFixed(m.dp)}</text>`}`}
   const nx=small?3:6;for(let i=0;i<=nx;i++){const n=Math.round(x0+(x1-x0)*i/nx);g+=`<text x="${X(n)}" y="${H-8}" text-anchor="${i===0?'start':i===nx?'end':'middle'}" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" opacity=".6">${esc(fmtD(dstr(n)))}</text>`}
-  const up=s.pts.map(p=>`${X(p.n)},${Y(p.t+s.band)}`),dn=s.pts.slice().reverse().map(p=>`${X(p.n)},${Y(p.t-s.band)}`);
+  const up=s.pts.map(p=>`${X(p.n)},${Y(p.t+p.ci)}`),dn=s.pts.slice().reverse().map(p=>`${X(p.n)},${Y(p.t-p.ci)}`);
   g+=`<polygon points="${[...up,...dn].join(' ')}" style="fill:var(--sage)" opacity=".6"/>`;
   if(gp){const xa=X(Math.max(gp.n0,x0)),xb=X(Math.min(gp.nEnd,x1)),na=Math.max(gp.n0,x0),nb=Math.min(gp.nEnd,x1);
     g+=`<polygon points="${xa},${Y(gp.v(gp.r1,na))} ${xb},${Y(gp.v(gp.r1,nb))} ${xb},${Y(gp.v(gp.r2,nb))} ${xa},${Y(gp.v(gp.r2,na))}" style="fill:var(--slx)" opacity=".18"/>`;
@@ -785,13 +847,244 @@ document.addEventListener('click',e=>{
     c.textContent='…';act('mUp',async()=>{const{error}=await db().from('readings').update(set).eq('id',+r.id);if(error)throw error},'Updated.')}
 });
 
+/* ---------- training (Hevy → fitness schema) ---------- */
+const fit=()=>client.schema('fitness');
+const TRAIN_TARGET=4; // lifting days per week
+let TR=null,trView='strength',trLift=null,trSyncMsg='',trBooted=false;
+try{const v=localStorage.getItem('bt_trview');if(['strength','volume','recomp'].includes(v))trView=v;trLift=localStorage.getItem('bt_trlift')}catch{}
+const REGION={quadriceps:'Legs',hamstrings:'Legs',glutes:'Legs',calves:'Legs',adductors:'Legs',abductors:'Legs',lats:'Back',upper_back:'Back',lower_back:'Back',traps:'Back',neck:'Back',chest:'Chest',shoulders:'Shoulders',biceps:'Arms',triceps:'Arms',forearms:'Arms',abdominals:'Core',obliques:'Core'};
+const REGIONS=['Legs','Back','Chest','Shoulders','Arms','Core'];
+const nice=s=>String(s||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+const wkStart=n=>n-((new Date(n*864e5).getUTCDay()+6)%7); // Monday of that week
+const fmtDow=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const kgTxt=v=>String(+(+v).toFixed(1));
+const setTxt=s=>s.reps!=null?`${s.kg!=null?kgTxt(s.kg):'BW'}×${s.reps}`:s.dur!=null?`${Math.round(s.dur/60)} min`:'–';
+const working=e=>e.sets.filter(s=>s.type!=='warmup');
+async function fetchAll(mk){let out=[];for(let from=0;;from+=1000){const{data,error}=await mk().range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
+
+async function trainingBoot(){
+  if(trBooted)return;trBooted=true;
+  await loadTraining();
+  trSyncMsg='Syncing Hevy…';renderSyncNote();
+  try{const{data,error}=await fit().rpc('sync_hevy');if(error)throw error;
+    const up=data?.updated||0,del=data?.deleted||0;
+    trSyncMsg=`Hevy synced ${fmtT(data?.ran_at||Date.now())} · `+(up||del?`${up} new or changed${del?`, ${del} deleted`:''}`:'no changes');
+    if(up||del)await loadTraining();else renderSyncNote();
+  }catch(e){trSyncMsg='Hevy sync failed: '+(e.message||e.code||e);renderSyncNote()}
+}
+async function loadTraining(){
+  try{
+    const [ws,ss]=await Promise.all([
+      fetchAll(()=>fit().from('workouts').select('id,source,title,local_date,start_time,duration_s').order('local_date').order('id')),
+      fetchAll(()=>fit().from('workout_sets').select('workout_id,exercise_index,set_index,exercise_template_id,exercise_title,set_type,weight_kg,reps,duration_s,low_confidence').order('workout_id').order('exercise_index').order('set_index'))]);
+    const ids=[...new Set(ss.map(x=>x.exercise_template_id).filter(Boolean))];
+    let ts=[];if(ids.length){const r=await fit().from('exercise_templates').select('id,title,type,primary_muscle_group').in('id',ids);if(r.error)throw r.error;ts=r.data}
+    TR=buildTraining(ws,ss,ts);
+    if(!trSyncMsg){const st=await fit().from('sync_state').select('last_run_at').eq('source','hevy').maybeSingle();if(st.data?.last_run_at)trSyncMsg=`Hevy last synced ${fmtT(st.data.last_run_at)}`}
+  }catch(e){const m=e.message||e.code||String(e);TR={err:/schema must be one of/i.test(m)?'The fitness schema isn’t exposed yet: Supabase → Project Settings → Data API → Exposed schemas → add fitness.':m}}
+  renderTraining();
+}
+function buildTraining(ws,ss,ts){
+  const T=new Map(ts.map(t=>[t.id,t]));
+  const W=new Map(ws.map(w=>[w.id,{...w,n:dnum(w.local_date),ex:[]}]));
+  for(const s of ss){const w=W.get(s.workout_id);if(!w)continue;let e=w.ex.find(x=>x.i===s.exercise_index);
+    if(!e){const t=T.get(s.exercise_template_id);e={i:s.exercise_index,id:s.exercise_template_id,title:s.exercise_title,mg:t?.primary_muscle_group,sets:[]};w.ex.push(e)}
+    const kg=s.weight_kg!=null&&+s.weight_kg>0?+s.weight_kg:null,reps=s.reps!=null&&+s.reps>0?+s.reps:null;
+    e.sets.push({type:s.set_type,kg,reps,dur:s.duration_s!=null?+s.duration_s:null,lc:s.low_confidence,
+      e1:kg&&reps&&reps<=12&&!s.low_confidence&&s.set_type!=='warmup'?kg*(1+reps/30):null})}
+  const list=[...W.values()].sort((a,b)=>a.n-b.n||String(a.start_time).localeCompare(String(b.start_time)));
+  for(const w of list){w.ex.sort((a,b)=>a.i-b.i);w.work=w.ex.reduce((a,e)=>a+(e.mg==='cardio'?0:working(e).length),0)}
+  const lifts=new Map();
+  for(const w of list)for(const e of w.ex){if(!e.id)continue;const top=e.sets.filter(s=>s.e1!=null).sort((a,b)=>b.e1-a.e1)[0];if(!top)continue;
+    const L=lifts.get(e.id)??{id:e.id,title:e.title,pts:[]};L.title=e.title;const prev=L.pts.find(p=>p.n===w.n);
+    if(prev){if(top.e1>prev.v)Object.assign(prev,{v:top.e1,top,src:w.source})}else L.pts.push({n:w.n,v:top.e1,top,src:w.source});lifts.set(e.id,L)}
+  return{list,lifts:[...lifts.values()].filter(l=>l.pts.length>=2).sort((a,b)=>b.pts.length-a.pts.length||a.title.localeCompare(b.title))};
+}
+// Same window as the body headline: 2 / 4 weeks, or since the first DEXA scan.
+function trCut(){const tn=dnum(today());if(RANGE==='2w')return tn-13;
+  if(RANGE==='goal'){const gk=D?.k?.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);if(gk)return dnum(gk.measured_on)}return tn-27}
+function renderSyncNote(){const t=TR?.err?'':trSyncMsg;$('trSync').textContent=t}
+function renderTraining(){renderSyncNote();renderWorkouts();if(FIGS.length)renderFigs();drawTraining()}
+
+/* today card */
+function trainingFig(){
+  if(!TR)return['training','Training','…','loading',null];
+  if(TR.err)return[null,'Training','–','couldn’t load'];
+  const tn=dnum(today()),ws=wkStart(tn),wk=TR.list.filter(w=>w.n>=ws&&w.n<=tn&&w.work>0);
+  const days=new Set(wk.map(w=>w.n)).size,last=[...TR.list].reverse().find(w=>w.work>0),ago=last?tn-last.n:null;
+  const reg={};for(const w of wk)for(const e of w.ex){const r=REGION[e.mg];if(r)reg[r]=(reg[r]||0)+working(e).length}
+  const top=Object.entries(reg).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>`${r} ${n}`).join(' · ');
+  return['training','Training',`${days} / ${TRAIN_TARGET}`,`lifts this week · last ${ago==null?'–':ago===0?'today':ago===1?'yesterday':ago+'d ago'}`,
+    {a:'Sets this week',b:`${wk.reduce((a,w)=>a+w.work,0)} sets`,c:top||'nothing logged yet'}];
+}
+function allFigs(){return FIGS.length?[...FIGS,trainingFig()]:FIGS}
+
+/* history: workout list */
+function renderWorkouts(){
+  const box=$('wkList');
+  if(!TR||TR.err){box.innerHTML=`<p class="note" style="margin:0">${esc(TR?.err?'Could not load workouts: '+TR.err:'Loading workouts…')}</p>`;return}
+  const from=$('wFrom').value?dnum($('wFrom').value):null,to=$('wTo').value?dnum($('wTo').value):null;
+  const shown=TR.list.filter(w=>(from==null||w.n>=from)&&(to==null||w.n<=to));
+  $('wCount').textContent=`${shown.length} workout${shown.length===1?'':'s'}`;
+  box.innerHTML=shown.slice().reverse().map(w=>{
+    const meta=[fmtDow(w.local_date),w.duration_s?Math.round(w.duration_s/60)+' min':'',`${w.ex.length} exercise${w.ex.length===1?'':'s'}`,`${w.work} working sets`].filter(Boolean).join(' · ');
+    const rows=w.ex.map(e=>`<tr><td>${esc(e.title)}</td><td>${e.sets.map(s=>`<span class="${s.type==='warmup'?'wu':s.lc?'lc':''}"${s.type==='warmup'?' title="Warm-up"':s.lc?' title="Garmin rep count looks off"':''}>${esc(setTxt(s))}</span>`).join(' · ')}</td></tr>`).join('');
+    return`<details class="wk"><summary><b>${esc(w.title||'Workout')}</b>${w.source!=='hevy'?'<span class="est">Garmin</span>':''}<span class="m">${esc(meta)}</span></summary><table><tbody>${rows}</tbody></table></details>`}).join('')||`<p class="note" style="margin:0">${TR.list.length?'No workouts in these dates.':'No workouts yet.'}</p>`;
+}
+
+{const t=dnum(today());$('wFrom').value=dstr(t-29);$('wTo').value=today()}
+$('wFrom').addEventListener('change',renderWorkouts);$('wTo').addEventListener('change',renderWorkouts);
+$('wAll').addEventListener('click',()=>{$('wFrom').value='';$('wTo').value='';renderWorkouts()});
+
+/* trends: training charts (Fig. palette; single-hue marks; no dual axes) */
+const TRV=[['strength','Strength','<path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/>'],
+  ['volume','Sets / muscle','<path d="M4 6h9M4 12h14M4 18h6"/>'],
+  ['recomp','Recomp','<path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/>']];
+const TX=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="12" font-family="Manrope,sans-serif" fill="currentColor" ${o}>${t}</text>`;
+const HALO='style="paint-order:stroke;stroke:var(--bg);stroke-width:4px"';
+function frame(W,H,x0,x1,y0,y1,dp,u,top,bot,xlab=true){
+  const small=W<520,L=small?2:44,Rm=small?6:14;
+  const X=n=>L+(n-x0)/((x1-x0)||1)*(W-L-Rm),Y=v=>top+(1-(v-y0)/((y1-y0)||1))*(H-top-bot);
+  let g='';const tk=small?3:4;
+  for(let i=0;i<=tk;i++){let v=y0+(y1-y0)*i/tk;if(Math.abs(v)<.5*10**-dp)v=0;g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".08"/>`;
+    g+=small?TX(L+2,Y(v)-5,`${v.toFixed(dp)}${i===tk&&u?' '+esc(u):''}`,`opacity=".75" font-size="11" ${HALO.replace('4px','3px')}`):TX(L-6,Y(v)+4,v.toFixed(dp),'text-anchor="end" opacity=".6"')}
+  if(xlab){const nx=small?3:5;for(let i=0;i<=nx;i++){const n=Math.round(x0+(x1-x0)*i/nx);g+=TX(X(n),H-bot+20,esc(fmtD(dstr(n))),`text-anchor="${i===0?'start':i===nx?'end':'middle'}" opacity=".6"`)}}
+  return{X,Y,g,L,Rm};
+}
+const barUp=(x,y,w,h,r=4)=>{r=Math.min(r,w/2,h);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+const barRight=(x,y,w,h,r=4)=>{r=Math.min(r,h/2,w);return`M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`};
+function drawTraining(){
+  const svg=$('trChart');if(!svg||!$('trTabs'))return;
+  $('trTabs').innerHTML=TRV.map(([k,n,ic])=>`<button type="button" data-tv="${k}" aria-pressed="${k===trView}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><span>${esc(n)}</span></button>`).join('');
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const msg=t=>{svg.innerHTML=TX(W/2,H/2,esc(t),'text-anchor="middle" opacity=".6" font-size="15"');$('trLeg').innerHTML='';$('trNote').textContent='';$('trLifts').innerHTML='';$('trCheck').innerHTML=''};
+  if(!TR)return msg('Loading workouts…');
+  if(TR.err)return msg('Couldn’t load workouts'),$('trNote').textContent=TR.err;
+  const cut=trCut(),tn=dnum(today());
+  $('trLifts').hidden=trView!=='strength';if(trView!=='recomp')$('trCheck').innerHTML='';$('trBox').style.minHeight=trView==='recomp'?'480px':'';
+
+  if(trView==='strength'){
+    const lifts=TR.lifts;if(!lifts.length)return msg('Log a lift on two different days to see a trend.');
+    if(!lifts.some(l=>l.id===trLift))trLift=lifts[0].id;
+    const short=t=>{const s=t.replace(/ \((Barbell|Dumbbell|Cable|Machine)\)$/,'');return lifts.filter(l=>l.title.replace(/ \((Barbell|Dumbbell|Cable|Machine)\)$/,'')===s).length>1?t:s};
+    $('trLifts').innerHTML=`<select aria-label="Lift">${lifts.map(l=>`<option value="${esc(l.id)}"${l.id===trLift?' selected':''}>${esc(short(l.title))} · ${l.pts.length} sessions</option>`).join('')}</select>`;
+    const lift=lifts.find(l=>l.id===trLift),pts=lift.pts.filter(p=>p.n>=cut);
+    if(!pts.length){msg(`No ${lift.title} in this range. Pick a longer range.`);$('trLifts').innerHTML=`<select aria-label="Lift">${lifts.map(l=>`<option value="${esc(l.id)}"${l.id===trLift?' selected':''}>${esc(short(l.title))} · ${l.pts.length} sessions</option>`).join('')}</select>`;return}
+    const vs=pts.map(p=>p.v);let y0=Math.min(...vs),y1=Math.max(...vs);const pad=Math.max((y1-y0)*.15,2);y0=Math.max(0,y0-pad);y1+=pad;
+    const x0=Math.min(cut,pts[0].n)-1,x1=Math.max(tn,pts.at(-1).n)+1;
+    const f=frame(W,H,x0,x1,y0,y1,0,'kg',22,30);let g=f.g;
+    g+=`<path class="tr" d="M${pts.map(p=>`${f.X(p.n)},${f.Y(p.v)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+    for(const p of pts){const hv=p.src==='hevy';
+      g+=`<circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="5" style="fill:${hv?'var(--ink)':'var(--bg)'};stroke:var(--ink)" stroke-width="2"/>`;
+      g+=`<circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="16" fill="transparent"><title>${esc(`${fmtD(dstr(p.n))} · best set ${kgTxt(p.top.kg)} kg × ${p.top.reps} → est. 1RM ${p.v.toFixed(1)} kg${hv?'':' (Garmin)'}`)}</title></circle>`}
+    const lp=pts.at(-1);g+=TX(Math.min(f.X(lp.n),W-f.Rm-4),Math.max(f.Y(lp.v)-12,34),esc(lp.v.toFixed(1)+' kg'),`text-anchor="end" font-size="13" font-weight="600" ${HALO}`);
+    svg.innerHTML=g;
+    const hasG=pts.some(p=>p.src!=='hevy');
+    $('trLeg').innerHTML=`<span><s style="background:var(--ink);border-radius:999px;width:10px"></s>Hevy</span>${hasG?'<span><s style="background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink);border-radius:999px;width:10px"></s>Garmin (before Dec)</span>':''}`;
+    const ch=pts.length>1?lp.v-pts[0].v:null;
+    $('trNote').textContent=(ch!=null?`${ch>=0?'+':'−'}${Math.abs(ch).toFixed(1)} kg estimated 1RM since ${fmtD(dstr(pts[0].n))}. `:'')+'Estimated from your best working set each session (Epley formula, sets of 12 reps or fewer), so it tracks strength even when weight and reps change. It isn’t a max to test.';
+    return}
+
+  if(trView==='volume'){
+    const ws=TR.list.filter(w=>w.n>=cut&&w.n<=tn),weeks=Math.max(1,(tn-cut+1)/7);
+    const per={},det={};for(const w of ws)for(const e of w.ex){const r=REGION[e.mg];if(!r)continue;const k=working(e).length;per[r]=(per[r]||0)+k;(det[r]??={})[nice(e.mg)]=(det[r][nice(e.mg)]||0)+k}
+    const rows=REGIONS.map(r=>({r,v:(per[r]||0)/weeks,det:det[r]||{}}));
+    const small=W<520,lw=small?78:96,rw=small?40:52,top=26,rowH=(H-top-30)/rows.length,bh=Math.min(26,rowH*.56);
+    const xmax=Math.max(12,...rows.map(x=>x.v))*1.08,X=v=>lw+v/xmax*(W-lw-rw);
+    let g=TX(lw,14,'avg working sets / week','opacity=".6" font-size="11" font-family="\'IBM Plex Mono\',monospace"');
+    g+=`<line x1="${X(10)}" x2="${X(10)}" y1="${top-4}" y2="${H-26}" style="stroke:var(--slx)" stroke-width="2" stroke-dasharray="6 4"/>`+TX(X(10),H-8,'10 / wk','text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--slx)"');
+    rows.forEach((x,i)=>{const y=top+i*rowH+(rowH-bh)/2;
+      g+=TX(0,y+bh/2+4,esc(x.r),'font-size="13" font-weight="600"');
+      if(x.v>0)g+=`<path d="${barRight(lw,y,X(x.v)-lw,bh)}" style="fill:var(--ink)"><title>${esc(x.r+': '+Object.entries(x.det).map(([m,n])=>`${m} ${n}`).join(', ')+` (${Math.round(x.v*weeks)} sets in range)`)}</title></path>`;
+      g+=TX(X(x.v)+6,y+bh/2+4,x.v?x.v.toFixed(1):'0','font-size="12" opacity=".75"')});
+    svg.innerHTML=g;$('trLeg').innerHTML='';
+    const lo=rows.filter(x=>x.v<10).map(x=>x.r);
+    $('trNote').textContent=`${ws.filter(w=>w.work>0).length} sessions from ${fmtD(dstr(cut))}. Working sets (no warm-ups), counted on each exercise’s main muscle. Around 10+ hard sets a week per muscle is where most growth research lands`+(lo.length&&lo.length<REGIONS.length?`; under that here: ${lo.join(', ')}.`:'.')+' Hover a bar for the breakdown.';
+    return}
+
+  // recomp: a one-sentence check (fat · strength · lean · training), then fat / lean / strength on shared weekly dates
+  const C=recompCheck(cut,tn);
+  $('trCheck').innerHTML=C.html;
+  const x0=C.start-1,x1=tn+1;
+  const panels=[['Strength · median % vs start of range',C.idx,'%',0,true],
+    ['Lean mass trend · kg',(A?.series?.lean_mass_kg?.pts||[]).filter(p=>p.n>=C.start),'kg',1],
+    ['Fat mass trend · kg',(A?.series?.fat_mass_kg?.pts||[]).filter(p=>p.n>=C.start),'kg',1]];
+  const top0=6,gap=14,ph=(H-30-top0)/3;let g='';
+  panels.forEach(([title,pts,u,dp,isIdx],i)=>{
+    const top=top0+i*ph+26;
+    const bottom=i===2?30:H-(top0+(i+1)*ph)+gap;
+    g+=TX(W<520?6:44,top-16,esc(title),'font-size="11" opacity=".6" font-family="\'IBM Plex Mono\',monospace"');
+    if(!pts.length){g+=TX(W/2,top+(H-bottom-top)/2,'Not enough data in this range','text-anchor="middle" opacity=".5" font-size="13"');return}
+    const vs=isIdx?pts.map(p=>p.v):pts.flatMap(p=>[p.v,p.t+p.ci,p.t-p.ci]);let y0=Math.min(...vs,isIdx?0:Infinity),y1=Math.max(...vs,isIdx?0:-Infinity);
+    const pad=Math.max((y1-y0)*.15,isIdx?3:.2);y0-=pad;y1+=pad;
+    const f=frame(W,H,x0,x1,y0,y1,dp,u,top,bottom,i===2);
+    g+=f.g;
+    if(isIdx){g+=`<line x1="${f.L}" x2="${W-f.Rm}" y1="${f.Y(0)}" y2="${f.Y(0)}" style="stroke:var(--slx)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      g+=`<path class="tr" d="M${pts.map(p=>`${f.X(p.n)},${f.Y(p.v)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+      for(const p of pts)g+=`<circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="4" style="fill:var(--ink);stroke:var(--bg)" stroke-width="1.5"/><circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="14" fill="transparent"><title>${esc(`${fmtD(dstr(p.n))}: median lift ${p.v>=0?'+':'−'}${Math.abs(p.v).toFixed(0)}% vs start (${p.k} lifts)`)}</title></circle>`;
+      const l=pts.at(-1);g+=TX(Math.min(f.X(l.n),W-f.Rm-4),Math.max(f.Y(l.v)-9,top+10),esc(`${l.v>=0?'+':'−'}${Math.abs(l.v).toFixed(0)}%`),`text-anchor="end" font-size="13" font-weight="600" ${HALO}`)}
+    else{g+=`<polygon points="${[...pts.map(p=>`${f.X(p.n)},${f.Y(p.t+p.ci)}`),...pts.slice().reverse().map(p=>`${f.X(p.n)},${f.Y(p.t-p.ci)}`)].join(' ')}" style="fill:var(--sage)" opacity=".6"/>`;
+      for(const p of pts)g+=`<circle cx="${f.X(p.n)}" cy="${f.Y(p.v)}" r="3" fill="currentColor" opacity=".22"/>`;
+      g+=`<path class="tr" d="M${pts.map(p=>`${f.X(p.n)},${f.Y(p.t)}`).join('L')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
+      const l=pts.at(-1);g+=TX(Math.min(f.X(l.n),W-f.Rm-4),Math.max(f.Y(l.t)-9,top+10),esc(l.t.toFixed(1)+' kg'),`text-anchor="end" font-size="13" font-weight="600" ${HALO}`)}});
+  svg.innerHTML=g;
+  $('trLeg').innerHTML='<span><s style="background:none;border-top:2px solid var(--ink);height:0;vertical-align:3px"></s>Trend</span><span><s style="background:var(--mut);opacity:.35;border-radius:999px;width:8px;height:8px"></s>Daily reading</span><span><s style="background:var(--sage)"></s>Trend confidence</span><span><s style="background:none;border-top:2px dashed var(--slx);height:0;vertical-align:3px"></s>Strength at start</span>';
+  $('trNote').textContent='Read top to bottom: lifts going up while fat comes down is the recomp pattern. Strength index = the median of each lift’s change since its first session in this range, so light and heavy lifts count equally.';
+}
+// Recomp verdict from four signals over the selected range.
+function recompCheck(cut,tn){
+  const ok='<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+    warn='<span class="stp warn" aria-hidden="true"><b>!</b></span>',neu='<span class="stp neutral" aria-hidden="true"><i></i></span>';
+  const firstW=TR.list.find(w=>w.work>0),start=Math.max(cut,firstW?firstW.n:cut);
+  const sg=(x,dp)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(dp);
+  // body signals (same window as the headline)
+  const dir=s=>!s||s.d28==null||s.span28<10?null:s.d28<=-s.thr?'down':s.d28>=s.thr?'up':'flat';
+  const F=A?.series?.fat_mass_kg,L=A?.series?.lean_mass_kg,ld=dir(L);let fd=dir(F);
+  const [glo,ghi]=GOAL.target_kg_per_week||[-0.25,-0.15],fr=F?(F.rate28??F.rate):null;
+  if(fd==='flat'&&fr!=null&&fr>=glo-0.05&&fr<=ghi+0.05)fd='pace';else if(fd==='flat'&&RANGE==='2w')fd='early';
+  // strength: lifts with 2+ sessions in range
+  const lifts=TR.lifts.map(l=>({...l,pts:l.pts.filter(p=>p.n>=cut)})).filter(l=>l.pts.length>=2).map(l=>({...l,pct:(l.pts.at(-1).v/l.pts[0].v-1)*100}));
+  const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?(s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2):null};
+  const mp=med(lifts.map(l=>l.pct)),nUp=lifts.filter(l=>l.pct>2.5).length,dn=lifts.filter(l=>l.pct<-2.5);
+  const sd=lifts.length<3?null:mp>=2.5?'up':mp<=-2.5?'down':'flat';
+  // strength index over time
+  const days=[...new Set(lifts.flatMap(l=>l.pts.map(p=>p.n)))].sort((a,b)=>a-b);
+  const idx=days.map(n=>{const r=lifts.filter(l=>l.pts[0].n<=n).map(l=>{const q=l.pts.filter(p=>p.n<=n).at(-1);return(q.v/l.pts[0].v-1)*100});return{n,v:med(r),k:r.length}});
+  // training frequency
+  const sess=new Set(TR.list.filter(w=>w.n>=start&&w.n<=tn&&w.work>0).map(w=>w.n)).size,wks=Math.max(1,(tn-start+1)/7),pw=sess/wks;
+  const rows=[
+    ['Fat',fd==null||fd==='early'?neu:fd==='down'||fd==='pace'?ok:fd==='up'?warn:neu,fd==null?'not enough readings yet':`${sg(F.d28,2)} kg · ${fd==='down'?'coming off':fd==='up'?'going up':fd==='early'?'too early to call on 2 weeks':fd==='pace'?`on pace so far (${sg(fr,2)} kg/wk), confirming`:'within noise'}`],
+    ['Strength',sd==null?neu:sd==='down'?warn:ok,sd==null?'needs 3+ lifts done twice in this range':`${nUp} of ${lifts.length} lifts up, median ${sg(mp,0)}% · ${sd==='up'?'training is working':sd==='flat'?'holding':'slipping'}`],
+    ['Lean (scale)',ld==null?neu:ld==='down'?warn:ok,ld==null?'not enough readings yet':`${sg(L.d28,2)} kg · ${ld==='flat'?'within noise, so holding':ld==='up'?'rising':'dropping'}`],
+    ['Training',pw>=TRAIN_TARGET-.5?ok:warn,`${pw.toFixed(1)} lifting days/wk · ${pw>=TRAIN_TARGET-.5?'on plan':pw>=TRAIN_TARGET-1?`just under your ${TRAIN_TARGET}`:`well under your ${TRAIN_TARGET}`}`]];
+  let head,st,why;
+  if(fd==='pace'&&sd!=null&&sd!=='down'){head='On pace so far';st=ok;why=`Fat is trending down at your target pace while your lifts ${sd==='up'?'go up':'hold'}, which is the recomp pattern. It confirms once the fat change beats the day-to-day wobble, usually by week 3–4.`}
+  else if(fd==='pace'&&sd==='down'){head='Watch: strength slipping';st=warn;why='Fat is trending down on pace, but your lifts are sliding. Eat a little more (keep protein around 100 g) and prioritise sleep.'}
+  else if(fd==='early'&&sd!=null){head='Too early to call fat';st=neu;why=`Lifts are ${sd==='up'?'going up':sd==='flat'?'holding':'slipping'}. At a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter, so check the 4-week view for the recomp verdict.`}
+  else if(fd==null||fd==='early'||sd==null){head='Building baseline';st=neu;why='Needs about two weeks of readings and lifts in this range before it can call it.'}
+  else if(fd==='up'){head='Fat creeping up';st=warn;why=sd==='down'?'Fat is rising and lifts are slipping. Check intake and recovery.':'Lifts are fine, but fat is rising. Check intake over the last two weeks.'}
+  else if(fd==='down'&&sd!=='down'){head='Recomp: on track';st=ok;why=`Fat is dropping while your lifts ${sd==='up'?'go up':'hold'}. That’s the recomp pattern. The scale can’t see small muscle changes, so strength is the better sign muscle is being kept.`}
+  else if(fd==='down'){head=ld==='down'?'Watch: may be losing muscle':'Watch: strength slipping';st=warn;why='Fat is coming off but your lifts are sliding'+(ld==='down'?' and scale lean is dropping too':'')+'. Eat a little more (keep protein around 100 g) and prioritise sleep before cutting further.'}
+  else if(sd==='up'){head='Stronger, fat steady';st=neu;why='Lifts are climbing but fat isn’t moving yet. If it stays flat another 2 weeks, trim 100–150 kcal a day.'}
+  else{head='Stalled';st=warn;why='Fat and strength are both flat. Push progression on your main lifts, and if fat stays flat 2 more weeks, trim 100–150 kcal a day.'}
+  const notes=[];
+  if(firstW&&tn-firstW.n<70&&sd==='up')notes.push('Early on, most strength gains come from getting better at each movement, so rising lifts mean muscle is being kept more than proof it’s being built.');
+  if(dn.length&&sd!=='down')notes.push(`Down: ${dn.map(l=>l.title.replace(/ \((Barbell|Dumbbell|Cable|Machine)\)$/,'')).join(', ')}. A few sessions each, not enough to change the verdict.`);
+  const html=`<div class="rck"><h3>${st}<span>${esc(head)}</span></h3><ul>${rows.map(([n,s,t])=>`<li>${s}<div><b>${esc(n)}</b> <span>${esc(t)}</span></div></li>`).join('')}</ul><p>${esc(why)}</p>${notes.map(t=>`<p class="cv">${esc(t)}</p>`).join('')}</div>`;
+  return{html,idx,start};
+}
+$('trTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;trView=b.dataset.tv;try{localStorage.setItem('bt_trview',trView)}catch{}drawTraining()});
+$('trLifts').addEventListener('change',e=>{const b=e.target.closest('select');if(!b)return;trLift=b.value;try{localStorage.setItem('bt_trlift',trLift)}catch{}drawTraining()});
+new ResizeObserver(()=>drawTraining()).observe($('trBox'));
+
 /* ---------- tabs ---------- */
 const TABS=['today','trends','log','history'];
 function go(t,push){if(!TABS.includes(t))t='today';
   for(const sec of document.querySelectorAll('[data-tab]'))sec.classList.toggle('on',sec.dataset.tab===t);
   for(const b of document.querySelectorAll('.tabbar [data-go]'))b.toggleAttribute('aria-current',b.dataset.go===t),b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   if(push)history.replaceState(null,'',location.pathname+location.search+'#'+t);
-  window.scrollTo(0,0);if(t==='trends')requestAnimationFrame(draw)}
+  $('rngBar').hidden=!['today','trends'].includes(t);
+  window.scrollTo(0,0);if(t==='trends')requestAnimationFrame(()=>{draw();drawTraining()})}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,true)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
