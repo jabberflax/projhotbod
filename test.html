@@ -54,7 +54,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin-top:14px}
 .legend s{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px;text-decoration:none}
 .verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
-.vc{border-radius:14px;padding:28px;background:var(--kl);display:grid;gap:16px}
+.vc{border-radius:14px;padding:28px;background:var(--kl);display:grid;gap:16px;align-content:start}
 .vc h3{font:600 11px/1.4 'IBM Plex Mono',monospace;color:var(--mut);letter-spacing:.02em;text-transform:uppercase}.vc .st{font:700 21px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.01em;color:var(--ink)}
 .vc.hot{background:var(--sage)}
 .vc.hot .st{display:inline-block;background:var(--yellow);color:light-dark(#1a1200,#fdf6d8);padding:4px 10px 2px;border-radius:4px;transform:rotate(-1deg);box-shadow:2px 2px 0 rgba(0,0,0,.08)}
@@ -153,7 +153,9 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .topbar.stuck{border-bottom-color:var(--line)}
 .topbar{flex-wrap:wrap;row-gap:8px}
 .rngbar{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.rngbar[hidden]{display:none}
-.rngbar .rng{margin:0}.rngbar .rng button{background:var(--kl)}.rngbar .rng button[aria-pressed=true]{background:var(--ink)}
+.rngbar .rng{margin:0;gap:2px;background:none;border:1px solid var(--line);border-radius:999px;padding:2px}
+.rngbar .rng button{background:none;color:var(--mut);min-height:28px;padding:3px 10px;font-size:12px}
+.rngbar .rng button[aria-pressed=true]{background:var(--kl);color:var(--ink);font-weight:600}
 #rngTxt{font:500 12px/1.3 'IBM Plex Mono',monospace;color:var(--mut)}
 .buildts{font:11px 'IBM Plex Mono',monospace;opacity:.75;margin-top:4px}
 .brand{display:flex;align-items:center;text-decoration:none;padding-left:6px}
@@ -551,6 +553,8 @@ function verdict(m,s,nClean){
   if(s.span28<10)return{key:'baseline',st:'Too short to call',p:`Only ${s.span28} day${s.span28===1?'':'s'} in this range. Pick a longer range for a verdict.`};
   const wk=days/7,move=rt4*wk, r=`${move>0?'+':'−'}${Math.abs(move).toFixed(2)} ${m.u} in ${days}d`, base={move,band:s.thr,lim:m.lim?m.lim*wk:null,drift:s.drift};
   const prov=A.assumedShare>.5?' Most readings weren\'t confirmed as on-waking, so treat this as provisional.':'';
+  const [glo,ghi]=GOAL.target_kg_per_week||[-0.25,-0.15],pr=m.k==='weight_kg'?rt4:FATK.includes(m.k)?A.series.fat_mass_kg.rate28??A.series.fat_mass_kg.rate:null;
+  if(Math.abs(move)<s.thr&&pr!=null&&pr>=glo-0.05&&pr<=ghi+0.05)return{...base,key:'flat',st:'On pace so far',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. The trend is running inside your target pace; it needs ±${s.thr.toFixed(2)} ${m.u} over ${days} days to confirm, usually by week 3–4.`};
   if(Math.abs(move)<s.thr){if(RANGE==='2w'&&FATK.includes(m.k))return{...base,key:'flat',st:'Too early to call',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. At a slow-cut pace, scale fat needs 3–4 weeks to show above day-to-day scatter. Check the 4-week view.`};
     return{...base,key:'flat',st:'Flat (within noise)',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. Over ${days} days it needs ±${s.thr.toFixed(2)} ${m.u} to count as real, given your day-to-day scatter.`}};
   if(m.lim&&Math.abs(rt4)>m.lim)return{...base,key:'fast',st:'Too fast: likely water',p:`Trend ${r}. Tissue doesn't change this fast; check cycle phase and tags.${prov}`,hot:true};
@@ -620,6 +624,7 @@ function render(){
   const fMove=F.d28,lMove=L.d28;
   const [lo,hi]=GOAL.target_kg_per_week||[-0.25,-0.15];
   let lines=null,head;
+  const onPace=r=>r!=null&&r>=lo-0.05&&r<=hi+0.05,fPace=onPace(fr),wPace=onPace(wr);
   if(A.clean.length<5||fMove==null||lMove==null)head=`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`;
   else if(F.span28<10)head='Too short to call yet';
   else{const fDn=fMove<=-F.thr,fUp=fMove>=F.thr,lDn=lMove<=-L.thr,lUp=lMove>=L.thr,early=RANGE==='2w'&&!fDn&&!fUp;
@@ -627,30 +632,31 @@ function render(){
     else if(fDn&&lr>=-0.05)lines=[['Losing fat','ok'],['Lean holding','ok']];
     else if(fDn)lines=[['Losing fat','ok'],['Lean dipping','warn']];
     else if(fUp)lines=[['Fat creeping up','warn']];
+    else if(fPace)lines=[['Fat on pace so far','neutral'],lDn?['Lean dipping','warn']:['Lean holding','ok']];
     else if(early)lines=lUp?[['Building lean','ok'],['Fat: too early','neutral']]:[['Fat: too early to call','neutral']];
     else if(lUp)lines=[['Building lean','ok'],['Fat within noise','neutral']];
     else lines=[['Fat & lean flat','neutral']]}
   const wQuiet=W.d28!=null&&Math.abs(W.d28)<W.thr;
-  if(lines&&wr!=null){lines.push(wQuiet?['Weight within noise','neutral']:wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
+  if(lines&&wr!=null){lines.push(wQuiet?(wPace?['Weight on pace so far','neutral']:['Weight within noise','neutral']):wr<lo-0.02?['Weight ↓ fast','warn']:wr<=hi+0.02?['Weight on pace','ok']:wr<=0.1?['Weight flat','neutral']:['Weight going up','warn'])}
   const STAMP={ok:'<span class="stp ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13 C7 15,8 17,10 20 C13 12,17 7,21 4" fill="none" style="stroke:var(--sage)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
     warn:'<span class="stp warn" aria-hidden="true"><b>!</b></span>',neutral:'<span class="stp neutral" aria-hidden="true"><i></i></span>'};
   // ---- tap-to-expand details for each headline line
-  const KEY={'Fat: too early':'fat','Fat: too early to call':'fat','Losing fat':'fat','Fat creeping up':'fat','Fat within noise':'fat','Losing lean too':'lean','Lean holding':'lean','Lean dipping':'lean','Building lean':'lean','Fat & lean flat':'comp'};
+  const KEY={'Fat on pace so far':'fat','Fat: too early':'fat','Fat: too early to call':'fat','Losing fat':'fat','Fat creeping up':'fat','Fat within noise':'fat','Losing lean too':'lean','Lean holding':'lean','Lean dipping':'lean','Building lean':'lean','Fat & lean flat':'comp'};
   const rng=ser=>ser.n0!=null?`${fmtD(dstr(ser.n0))} → ${fmtD(dstr(ser.n1))}`:'';
   const lastStart=A.starts.filter(x=>x<=(W.n0??0)).at(-1);const postPeriod=lastStart!=null&&W.n0-lastStart>=0&&W.n0-lastStart<=4;
   const waterNote=postPeriod?' Your range starts just after a period, so part of this is water leaving.':'';
-  const fatTxt=()=>`Fat ${sg(fMove,2)} kg over ${rng(F)} (needs ±${F.thr.toFixed(2)} kg to count as real over this range). `+(fMove<=-F.thr?'That\'s bigger than day-to-day noise, so it\'s likely real fat loss.':fMove>=F.thr?'That\'s bigger than noise, so fat is likely going up. Check your intake over the last 2 weeks.':RANGE==='2w'?'Two weeks is too short: at a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter. Check the 4-week view.':'That\'s smaller than your day-to-day scatter, so it can\'t be told apart from water yet.');
+  const fatTxt=()=>`Fat ${sg(fMove,2)} kg over ${rng(F)} (needs ±${F.thr.toFixed(2)} kg to count as real over this range). `+(fMove<=-F.thr?'That\'s bigger than day-to-day noise, so it\'s likely real fat loss.':fMove>=F.thr?'That\'s bigger than noise, so fat is likely going up. Check your intake over the last 2 weeks.':fPace?`The trend is running at ${sg(fr,2)} kg/wk, inside your target pace, so it’s on pace so far. It confirms once the total beats the ±${F.thr.toFixed(2)} kg wobble, usually by week 3–4.`:RANGE==='2w'?'Two weeks is too short: at a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter. Check the 4-week view.':'That\'s smaller than your day-to-day scatter, so it can\'t be told apart from water yet.');
   const leanTxt=()=>`Lean ${sg(lMove,2)} kg over ${rng(L)} (needs ±${L.thr.toFixed(2)} kg to count as real). `+(lMove<=-L.thr?'Bigger than noise. If your lifts are slipping too, eat a little more and keep protein around 100 g.':lMove>=L.thr?'Bigger than noise: likely real lean gain, or water from training.':'Within noise, so lean is holding as far as the scale can tell.');
   const wi0='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
   const driftNote=(ser,dir,label,side)=>{const d=ser.drift;if(!d||d.dir!==dir)return'';
     return`<p class="dn">${wi0}<span><b>${esc(label)} this week.</b> ${d.hits} of your last ${d.n} readings sat ${side} the trend. ${d.water?'Most were pre-period or tagged days, so it\'s likely water.':'If it holds another week, it\'s probably real.'}</span></p>`};
   const losing=lines&&lines[0][0]==='Losing fat';
   const fN=driftNote(F,'up',losing?'Fat loss slowing':'Fat drifting up','above'),lN=driftNote(L,'down','Lean drifting down','below'),wN=driftNote(W,'up','Weight drifting up','above');
-  const wTxt=()=>wr==null?'':wQuiet?`Weight ${sg(W.d28,2)} kg over ${rng(W)}. Over this range it needs ±${W.thr.toFixed(2)} kg to count as real, so the pace (${sg(wr,2)} kg/wk) can’t be judged against your target yet.`:`Weight ${sg(wr,2)} kg/wk over ${rng(W)}; your target is ${sg(hi,2).replace('-','−')} to ${sg(lo,2).replace('-','−')}. `+(wr<lo-0.02?`That's faster than target.${waterNote} If it holds for 2+ more weeks, eat about 100–150 kcal a day more to protect lean.`:wr<=hi+0.02?'Right on target.':wr<=0.1?'Slower than target. If fat is falling anyway, that\'s recomp working. If fat is also flat for 2+ weeks, trim 100–150 kcal or add steps.':'Check water first (pre-period, salty meals, a hard leg day). If it holds for 2+ weeks, you\'re eating above maintenance.');
+  const wTxt=()=>wr==null?'':wQuiet?`Weight ${sg(W.d28,2)} kg over ${rng(W)}. Over this range it needs ±${W.thr.toFixed(2)} kg to count as real, so ${wPace?`it’s on pace so far (${sg(wr,2)} kg/wk, inside your target) and confirms once the total beats that, usually by week 3–4.`:`the pace (${sg(wr,2)} kg/wk) can’t be judged against your target yet.`}`:`Weight ${sg(wr,2)} kg/wk over ${rng(W)}; your target is ${sg(hi,2).replace('-','−')} to ${sg(lo,2).replace('-','−')}. `+(wr<lo-0.02?`That's faster than target.${waterNote} If it holds for 2+ more weeks, eat about 100–150 kcal a day more to protect lean.`:wr<=hi+0.02?'Right on target.':wr<=0.1?'Slower than target. If fat is falling anyway, that\'s recomp working. If fat is also flat for 2+ weeks, trim 100–150 kcal or add steps.':'Check water first (pre-period, salty meals, a hard leg day). If it holds for 2+ weeks, you\'re eating above maintenance.');
   HD={fat:`<p>${esc(fatTxt())}</p>${fN}`,lean:`<p>${esc(leanTxt())}</p>${lN}`,comp:`<p>${esc(fatTxt())}</p><p>${esc(leanTxt())}</p>${fN}${lN}`,weight:`<p>${esc(wTxt())}</p>${wN}`};
   const hasNote={fat:!!fN,lean:!!lN,comp:!!(fN||lN),weight:!!wN};
   const info='<svg class="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.01"/></svg>';
-  if(lines){$('title').innerHTML=lines.map(([t,st])=>{const k=KEY[t]||'weight';return`<button type="button" class="cl" data-k="${k}" aria-expanded="false" aria-label="${esc(t)}${hasNote[k]?', has a note':''}. Tap for details">${STAMP[st]}<span class="tx">${esc(t)}</span>${info}</button>`}).join('');fitTitle();
+  if(lines){$('title').innerHTML=lines.map(([t,st])=>{const k=KEY[t]||'weight';return`<button type="button" class="cl" data-k="${k}" aria-expanded="false" aria-label="${esc(t)}${hasNote[k]?', has a note':''}. Tap for details">${STAMP[st]}<span class="tx">${esc(t)}</span></button>`}).join('');fitTitle();
     if(HD_OPEN&&!lines.some(([t])=>(KEY[t]||'weight')===HD_OPEN))HD_OPEN=null;showHd();
     $('title').setAttribute('aria-label',lines.map(([t,st])=>`${t}${st==='ok'?' (on track)':st==='warn'?' (watch)':''}`).join(', '))}
   else{$('title').textContent=head;$('title').removeAttribute('aria-label');HD_OPEN=null;showHd()}
@@ -1035,7 +1041,9 @@ function recompCheck(cut,tn){
   const sg=(x,dp)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(dp);
   // body signals (same window as the headline)
   const dir=s=>!s||s.d28==null||s.span28<10?null:s.d28<=-s.thr?'down':s.d28>=s.thr?'up':'flat';
-  const F=A?.series?.fat_mass_kg,L=A?.series?.lean_mass_kg,ld=dir(L);let fd=dir(F);if(fd==='flat'&&RANGE==='2w')fd='early';
+  const F=A?.series?.fat_mass_kg,L=A?.series?.lean_mass_kg,ld=dir(L);let fd=dir(F);
+  const [glo,ghi]=GOAL.target_kg_per_week||[-0.25,-0.15],fr=F?(F.rate28??F.rate):null;
+  if(fd==='flat'&&fr!=null&&fr>=glo-0.05&&fr<=ghi+0.05)fd='pace';else if(fd==='flat'&&RANGE==='2w')fd='early';
   // strength: lifts with 2+ sessions in range
   const lifts=TR.lifts.map(l=>({...l,pts:l.pts.filter(p=>p.n>=cut)})).filter(l=>l.pts.length>=2).map(l=>({...l,pct:(l.pts.at(-1).v/l.pts[0].v-1)*100}));
   const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?(s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2):null};
@@ -1047,12 +1055,14 @@ function recompCheck(cut,tn){
   // training frequency
   const sess=new Set(TR.list.filter(w=>w.n>=start&&w.n<=tn&&w.work>0).map(w=>w.n)).size,wks=Math.max(1,(tn-start+1)/7),pw=sess/wks;
   const rows=[
-    ['Fat',fd==null||fd==='early'?neu:fd==='down'?ok:fd==='up'?warn:neu,fd==null?'not enough readings yet':`${sg(F.d28,2)} kg · ${fd==='down'?'coming off':fd==='up'?'going up':fd==='early'?'too early to call on 2 weeks':'within noise'}`],
+    ['Fat',fd==null||fd==='early'||fd==='pace'?neu:fd==='down'?ok:fd==='up'?warn:neu,fd==null?'not enough readings yet':`${sg(F.d28,2)} kg · ${fd==='down'?'coming off':fd==='up'?'going up':fd==='early'?'too early to call on 2 weeks':fd==='pace'?`on pace so far (${sg(fr,2)} kg/wk), confirming`:'within noise'}`],
     ['Strength',sd==null?neu:sd==='down'?warn:ok,sd==null?'needs 3+ lifts done twice in this range':`${nUp} of ${lifts.length} lifts up, median ${sg(mp,0)}% · ${sd==='up'?'training is working':sd==='flat'?'holding':'slipping'}`],
     ['Lean (scale)',ld==null?neu:ld==='down'?warn:ok,ld==null?'not enough readings yet':`${sg(L.d28,2)} kg · ${ld==='flat'?'within noise, so holding':ld==='up'?'rising':'dropping'}`],
     ['Training',pw>=TRAIN_TARGET-.5?ok:warn,`${pw.toFixed(1)} lifting days/wk · ${pw>=TRAIN_TARGET-.5?'on plan':pw>=TRAIN_TARGET-1?`just under your ${TRAIN_TARGET}`:`well under your ${TRAIN_TARGET}`}`]];
   let head,st,why;
-  if(fd==='early'&&sd!=null){head='Too early to call fat';st=neu;why=`Lifts are ${sd==='up'?'going up':sd==='flat'?'holding':'slipping'}. At a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter, so check the 4-week view for the recomp verdict.`}
+  if(fd==='pace'&&sd!=null&&sd!=='down'){head='On pace so far';st=neu;why=`Fat is trending down at your target pace while your lifts ${sd==='up'?'go up':'hold'}, which is the recomp pattern. It confirms once the fat change beats the day-to-day wobble, usually by week 3–4.`}
+  else if(fd==='pace'&&sd==='down'){head='Watch: strength slipping';st=warn;why='Fat is trending down on pace, but your lifts are sliding. Eat a little more (keep protein around 100 g) and prioritise sleep.'}
+  else if(fd==='early'&&sd!=null){head='Too early to call fat';st=neu;why=`Lifts are ${sd==='up'?'going up':sd==='flat'?'holding':'slipping'}. At a slow-cut pace scale fat needs 3–4 weeks to show above day-to-day scatter, so check the 4-week view for the recomp verdict.`}
   else if(fd==null||fd==='early'||sd==null){head='Building baseline';st=neu;why='Needs about two weeks of readings and lifts in this range before it can call it.'}
   else if(fd==='up'){head='Fat creeping up';st=warn;why=sd==='down'?'Fat is rising and lifts are slipping. Check intake and recovery.':'Lifts are fine, but fat is rising. Check intake over the last two weeks.'}
   else if(fd==='down'&&sd!=='down'){head='Recomp: on track';st=ok;why=`Fat is dropping while your lifts ${sd==='up'?'go up':'hold'}. That’s the recomp pattern. The scale can’t see small muscle changes, so strength is the better sign muscle is being kept.`}
