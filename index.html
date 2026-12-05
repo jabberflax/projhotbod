@@ -588,6 +588,10 @@ function fitTitle(){
     for(let i=0;i<6&&cl.scrollWidth>cl.clientWidth+1&&fs>base*.65;i++){fs=Math.max(base*.65,fs*.97);cl.style.fontSize=fs+'px'}
     if(cl.scrollWidth>cl.clientWidth+1)cl.classList.add('wrap')}}
 addEventListener('resize',()=>fitTitle());document.fonts?.ready.then(()=>fitTitle());
+// Refit when the headline becomes visible again (it can be re-rendered while another tab is showing,
+// when it has no width to measure) and when a web font finishes loading after the first render.
+new ResizeObserver(()=>fitTitle()).observe(document.getElementById('title'));
+document.fonts?.addEventListener?.('loadingdone',()=>fitTitle());
 function render(){
   A=analyse();
   {const tn=dnum(today()),gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null);const st=RANGE==='2w'?tn-13:RANGE==='goal'&&gk?dnum(gk.measured_on):tn-27;
