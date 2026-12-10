@@ -268,7 +268,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 
 <div class="testbar">TEST PAGE · live data · saves and imports here write to your real Supabase · <a href="./">open live app</a><div class="buildts" id="buildTs"></div></div>
 <div id="appRoot" style="display:none">
-<div class="topbar"><a href="./" aria-label="Fig. home" class="brand"><span class="wordmark">Fig.</span></a><div class="tbr"><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="topbar"><a href="./" aria-label="Fig. home" class="brand"><span class="wordmark">Fig.</span></a><div class="tbr"><button type="button" class="gear" id="refreshBtn" aria-label="Reload page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button><button type="button" class="gear" id="gearBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 <div class="rngbar" id="rngBar"><div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div><span id="rngTxt"></span></div></div>
 <div class="sheet" id="sheet" hidden><div class="wrap"><p class="eb">Settings</p>
 <div class="srow" id="modeRow"><span>Body composition values</span><div id="modeBox"><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div></div>
@@ -397,7 +397,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-10T05:31:02Z';
+const BUILD_TIME='2026-12-10T05:32:43Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -1139,6 +1139,7 @@ function holFill(){$('hFrom').value=HOL?.from||'';$('hTo').value=HOL?.to||'';$('
   $('hSave').addEventListener('click',()=>{const f=$('hFrom').value,t=$('hTo').value;if(!f){$('hMsg').textContent='Pick a start date.';return}if(t&&t<f){$('hMsg').textContent='End date is before the start.';return}
     saveHol({from:f,to:t||null},`Saved · on ${fmtD(f)}${t?' → '+fmtD(t):' onward'}`)});
   $('hOff').addEventListener('click',()=>saveHol(null,'Holiday mode off'))}
+$('refreshBtn').addEventListener('click',()=>location.reload());
 // Refresh data when the app comes back to the foreground (replaces the reload button).
 {let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(D&&away&&Date.now()-away>60000)load()})}
 
