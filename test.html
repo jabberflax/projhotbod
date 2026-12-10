@@ -272,7 +272,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="rngbar" id="rngBar"><div class="rng" id="rng" role="group" aria-label="Time range"><button type="button" data-range="4w">4 wks</button><button type="button" data-range="2w">2 wks</button><button type="button" data-range="goal">Since goal start</button></div><span id="rngTxt"></span></div></div>
 <div class="sheet" id="sheet" hidden><div class="wrap"><p class="eb">Settings</p>
 <div class="srow" id="modeRow"><span>Body composition values</span><div id="modeBox"><div class="seg" role="group" aria-label="Body composition values"><button type="button" data-mode="cal" aria-pressed="true">DEXA</button><button type="button" data-mode="raw" aria-pressed="false">Raw</button></div></div></div>
-<div class="srow hol"><span>Holiday mode <small>saved on this device</small></span><div class="holf"><label>From<input type="date" id="hFrom"></label><label>To<input type="date" id="hTo"></label></div><div class="holb"><button type="button" class="lnk" id="hSave" style="background:var(--bg)">Save</button><button type="button" class="lnk" id="hOff" style="background:var(--bg)">Turn off</button></div><p class="note" id="hMsg" style="margin:0"></p></div><div id="goalList"></div><p class="note" style="margin:10px 0 14px">To change your goals, ask Claude.</p><button type="button" class="lnk" id="signOut" style="background:var(--bg)">Sign out</button></div></div>
+<div class="srow hol"><span>Holiday mode</span><div class="holf"><label>From<input type="date" id="hFrom"></label><label>To<input type="date" id="hTo"></label></div><div class="holb"><button type="button" class="lnk" id="hSave" style="background:var(--bg)">Save</button><button type="button" class="lnk" id="hOff" style="background:var(--bg)">Turn off</button></div><p class="note" id="hMsg" style="margin:0"></p></div><div id="goalList"></div><p class="note" style="margin:10px 0 14px">To change your goals, ask Claude.</p><button type="button" class="lnk" id="signOut" style="background:var(--bg)">Sign out</button></div></div>
 <div class="wrap" style="padding:0 max(5vw,16px)"><div id="errbox"></div></div>
 
 <section data-tab="today" class="band top"><div class="wrap"><div class="hero">
@@ -397,7 +397,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-10T05:29:02Z';
+const BUILD_TIME='2026-12-10T05:31:02Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -456,6 +456,8 @@ async function load(){
     // Goal settings are optional: if they can't be read, fall back to maintenance.
     let goal=GOAL_DEFAULT;
     try{const s=await db().from('settings').select('value').eq('key','goal').maybeSingle();if(!s.error&&s.data?.value?.mode)goal={...GOAL_DEFAULT,...s.data.value}}catch{}
+    // Holiday dates live in body.settings (synced across devices); the local copy is only a fallback.
+    try{const h=await db().from('settings').select('value').eq('key','holiday').maybeSingle();if(!h.error){HOL=h.data?.value?.from?h.data.value:null;try{HOL?localStorage.setItem('bt_holiday',JSON.stringify(HOL)):localStorage.removeItem('bt_holiday')}catch{}holFill()}}catch{}
     GOAL=goal;
     if(DEMO&&r.data.length){const last=[...r.data].reverse().find(x=>x.fat_mass_kg!=null);const n0=dnum(dayOf(last.measured_at));
       for(let i=1;i<=6;i++){const wt=+last.weight_kg+0.04*i,fm=+last.fat_mass_kg+0.09*i;r.data.push({...last,id:-i,measured_at:dstr(n0+i)+'T07:00:00+08:00',weight_kg:+wt.toFixed(2),fat_mass_kg:+fm.toFixed(2),body_fat_pct:+(fm/wt*100).toFixed(1),lean_mass_kg:+(wt-fm).toFixed(2),on_waking:true,excluded:false})}}
@@ -1129,10 +1131,14 @@ document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
 $('gearBtn').addEventListener('click',()=>{const open=$('sheet').hidden;$('sheet').hidden=!open;$('gearBtn').setAttribute('aria-expanded',open)});
-{const fill=()=>{$('hFrom').value=HOL?.from||'';$('hTo').value=HOL?.to||'';$('hOff').hidden=!HOL;$('hMsg').textContent=HOL?`On: ${fmtD(HOL.from)}${HOL.to?' → '+fmtD(HOL.to):' onward'}`:'Off'};fill();
+function holFill(){$('hFrom').value=HOL?.from||'';$('hTo').value=HOL?.to||'';$('hOff').hidden=!HOL;$('hMsg').textContent=HOL?`On: ${fmtD(HOL.from)}${HOL.to?' → '+fmtD(HOL.to):' onward'}`:'Off'}
+{holFill();
+  const saveHol=async(v,ok)=>{$('hMsg').textContent='Saving…';const{error}=await db().from('settings').upsert({key:'holiday',value:v||{}},{onConflict:'key'});
+    if(error){$('hMsg').textContent='Couldn’t save: '+(error.message||error.code);return}
+    HOL=v;try{v?localStorage.setItem('bt_holiday',JSON.stringify(v)):localStorage.removeItem('bt_holiday')}catch{}holFill();$('hMsg').textContent=ok;if(D)render()};
   $('hSave').addEventListener('click',()=>{const f=$('hFrom').value,t=$('hTo').value;if(!f){$('hMsg').textContent='Pick a start date.';return}if(t&&t<f){$('hMsg').textContent='End date is before the start.';return}
-    HOL={from:f,to:t||null};try{localStorage.setItem('bt_holiday',JSON.stringify(HOL))}catch{}fill();if(D)render()});
-  $('hOff').addEventListener('click',()=>{HOL=null;try{localStorage.removeItem('bt_holiday')}catch{}fill();if(D)render()})}
+    saveHol({from:f,to:t||null},`Saved · on ${fmtD(f)}${t?' → '+fmtD(t):' onward'}`)});
+  $('hOff').addEventListener('click',()=>saveHol(null,'Holiday mode off'))}
 // Refresh data when the app comes back to the foreground (replaces the reload button).
 {let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(D&&away&&Date.now()-away>60000)load()})}
 
