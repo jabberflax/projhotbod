@@ -4,10 +4,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Fig. · TEST</title>
-<link rel="icon" href="icons/icon-512.png" sizes="any" type="image/png">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<!-- TEST-ONLY HEAD (keep index.html's own lines when promoting): own manifest, name and icon so "Add to Home Screen" opens test.html -->
+<meta name="apple-mobile-web-app-title" content="Fig. test">
+<link rel="icon" href="icons/test-icon-512.png" sizes="any" type="image/png">
+<link rel="icon" href="icons/test-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/test-apple-touch-icon.png">
+<link rel="manifest" href="manifest-test.webmanifest">
 <meta name="theme-color" content="#0f3e17">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;800&family=IBM+Plex+Mono:wght@500;600&family=Playfair+Display:ital,wght@1,700;1,900&display=swap" rel="stylesheet">
@@ -400,7 +402,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-10T05:39:50Z';
+const BUILD_TIME='2026-12-10T06:15:34Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
