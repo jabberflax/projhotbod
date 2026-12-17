@@ -405,7 +405,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T18:38:20Z';
+const BUILD_TIME='2026-12-17T18:38:34Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -784,7 +784,7 @@ function readVsTrend(s,dir,dp,u,gdp){const lp=s.pts.at(-1),d=lp.v-lp.t,isPre=A.p
   const gap=`${Math.abs(d).toFixed(gdp)}${u} ${d<0?'below':'above'} trend (${lp.t.toFixed(dp)}${u})`;
   if(Math.abs(d)<.5*10**-gdp)return{lp,c:`on trend (${lp.t.toFixed(dp)}${u})`};
   const why=exp?(out?'more pre-period water than usual':'pre-period water, expected')
-    :isPre?(out?'despite pre-period, likely real':'within noise')
+    :isPre?(out?(dir>0?'low for pre-period week':'high for pre-period week'):'within noise')
     :tag?(out?'big swing on a tagged day':'normal for a tagged day')
     :(out?'bigger than your usual swing':'within noise');
   return{lp,c:`${gap} · ${why}`}}
