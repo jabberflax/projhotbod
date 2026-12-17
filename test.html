@@ -405,7 +405,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T18:40:38Z';
+const BUILD_TIME='2026-12-17T18:45:40Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -414,7 +414,7 @@ function renderBuildTs(){
 }
 renderBuildTs();setInterval(renderBuildTs,30000);
 
-// Holiday mode: dates kept in this browser. Holiday days count half in the trend (like tagged days),
+// Holiday mode: dates kept in this browser. Holiday mode only pauses the weekly lift target;
 // the weigh-in warning is replaced by a holiday note and the weekly lift target is paused.
 let HOL=null;try{HOL=JSON.parse(localStorage.getItem('bt_holiday')||'null')}catch{}
 const onHol=n=>!!(HOL&&HOL.from&&n>=dnum(HOL.from)&&(!HOL.to||n<=dnum(HOL.to)));
@@ -523,7 +523,7 @@ function analyse(src=D.r){
   const cyc=gaps.length?Math.round(gaps.reduce((a,b)=>a+b)/gaps.length):28;
   const allStarts=starts.length?[...starts,starts.at(-1)+cyc]:[];
   const pre=n=>allStarts.some(s=>n>=s-7&&n<s+3); // water window: 7 days before through period day 3 (retention peaks on day 1 of flow)
-  const tagged=new Set(D.t.map(t=>dnum(t.tag_date)));if(HOL?.from)for(let n=dnum(HOL.from),e=Math.min(dnum(HOL.to||today()),dnum(today()));n<=e;n++)tagged.add(n);
+  const tagged=new Set(D.t.map(t=>dnum(t.tag_date))); // holiday mode no longer affects the trend: it only pauses the lift target
   const tn=dnum(today()); const last=starts.filter(s=>s<=tn).at(-1);
   const cycleDay=last!=null?tn-last+1:null;
   const gk=D.k.find(k=>k.anchor_reading_id!=null&&k.fat_mass_kg!=null),ga=gk?R.find(r=>r.id===gk.anchor_reading_id):null;
@@ -563,7 +563,7 @@ function analyse(src=D.r){
         const wet=l7.filter(p=>pre(p.n)||tagged.has(p.n)).length>=Math.ceil(l7.length/2);
         if(dir)series[m.k].drift={dir,water:wet,n:l7.length,hits:dir==='up'?up:dn}}}
   }
-  const recent=clean.slice(-14);const assumedShare=recent.length?recent.filter(r=>r.on_waking!==true).length/recent.length:0;
+  const recent=clean.slice(-14);const assumedShare=recent.length?recent.filter(r=>r.on_waking===false).length/recent.length:0;
   return {R,clean,used,series,allStarts,pre,tagged,cycleDay,cyc,starts,assumedShare};
 }
 
@@ -717,7 +717,7 @@ function render(){
   const warns=[];
   // Fat/lean/weight drifts now live inside the headline's tap-to-expand details (dot on the line).
   if(A.cycleDay&&A.cycleDay>A.cyc+3)warns.push(`Period ${A.cycleDay-A.cyc} days late`);
-  if(onHol(dnum(today())))warns.push(`ⓘHoliday mode${HOL.to?` until ${fmtD(HOL.to)}`:''}: holiday readings count half in the trend, lift target paused`);
+  if(onHol(dnum(today())))warns.push(`ⓘHoliday mode${HOL.to?` until ${fmtD(HOL.to)}`:''}: lift target paused`);
   else if(A.clean.length>=3&&W7<4)warns.push(`Only ${W7} weigh-in${W7===1?'':'s'} this week: verdict is less certain`);
   const wi='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
   const ii='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>';
@@ -869,7 +869,7 @@ function renderCmp(){
   const wa=near(ra.day),wb=near(rb.day);
   const waist=wa&&wb&&wa!==wb?`<tr><td>Waist <span class="dim">(nearest)</span></td><td>${esc((+wa.waist_cm).toFixed(1))}</td><td>${esc((+wb.waist_cm).toFixed(1))}</td><td>${esc(((wb.waist_cm-wa.waist_cm)>0?'+':'')+(wb.waist_cm-wa.waist_cm).toFixed(1))} cm</td><td>–</td><td>${Math.abs(wb.waist_cm-wa.waist_cm)>=1?`<span class="pill on">${wb.waist_cm<wa.waist_cm?'Down':'Up'}</span>`:'<span class="pill">Noise</span>'}</td></tr>`:'';
   const warn=[];
-  for(const [l,r] of [['A',ra],['B',rb]]){if(A.pre(dnum(r.day)))warn.push(`${l} was in a pre-period week, so expect extra water.`);if(r.on_waking!==true)warn.push(`${l} wasn't confirmed as on-waking.`)}
+  for(const [l,r] of [['A',ra],['B',rb]]){if(A.pre(dnum(r.day)))warn.push(`${l} was in your cycle water window, so expect extra water.`);if(r.on_waking===false)warn.push(`${l} is marked as not on waking.`)}
   box.innerHTML=`<div class="cmph"><span><b>A</b> ${esc(fmtT(ra.measured_at))} → <b>B</b> ${esc(fmtT(rb.measured_at))} · ${days} day${days===1?'':'s'}</span><button type="button" class="lnk" data-clear="1">Clear</button></div>
   <div class="scroll"><table class="ct stack"><thead><tr><th>Metric</th><th>A</th><th>B</th><th>Raw change</th><th>Trend change</th><th></th></tr></thead><tbody>${body}${waist}</tbody></table></div>
   <p class="note" style="margin:10px 0 0">Raw change is reading vs reading. Trend change compares the smoothed line at each date and is the one to trust; it counts as Down or Up only when it beats your noise band.${isCal()?' Fat mass, body fat, trunk fat and lean mass are DEXA-calibrated; skeletal muscle and visceral fat are scale estimates.':''}${warn.length?' '+esc(warn.join(' ')):''}</p>`;
