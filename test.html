@@ -382,7 +382,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="scroll scrollY"><table class="stack"><thead><tr><th>Time</th><th>Weight</th><th id="thBf">Fat %</th><th id="thFm">Fat kg</th><th>Muscle kg <span class="est">scale</span></th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
 <details style="margin-top:24px"><summary>How the filtering works</summary>
 <p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
-<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. The weight card shows your latest on-waking scale reading, with how far it sits from the trend underneath (tap to flip to the trend and its 4-week change). The lean, body fat and trunk fat cards show the trend first; tap to see the latest reading. From a week before your period to its third day, water retention pushes weight up (it peaks on day 1 of the period), so a weight reading above trend then gets a 1.5× wider allowance and is labelled as water; a reading below trend is judged normally. Scale body fat % doesn't shift reliably with the cycle, so it gets no cycle allowance. Tagged days get the wider allowance either way. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings from a week before a period to its third day, and days you tag as noisy, count half as much (a quarter if both), because water swings there are large.</p>
+<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. The weight card shows your latest on-waking scale reading, with how far it sits from the trend underneath (tap to flip to the trend and its 4-week change). The lean mass, body fat and trunk fat cards work the same way. From a week before your period to its third day, water retention pushes weight up (it peaks on day 1 of the period), so a weight reading above trend then gets a 1.5× wider allowance and is labelled as water; a reading below trend is judged normally. Scale body fat % doesn't shift reliably with the cycle, so it gets no cycle allowance. Tagged days get the wider allowance either way. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings from a week before a period to its third day, and days you tag as noisy, count half as much (a quarter if both), because water swings there are large.</p>
 <p>The shaded area around the trend line shows how sure the trend is (about ±2 standard errors). It narrows as readings build up, so the target pace band can be read against it. Single readings swing much more than that: the dots show it, and the card back says whether the latest reading is inside its normal swing.</p><p><b>When a change counts as real.</b> Over the selected range, the slope of your readings has to be clearly different from zero given your day-to-day scatter (more than 2 standard errors). More readings and longer ranges need smaller moves; short ranges need big ones. At a slow-cut pace, scale fat usually needs 3–4 weeks to show, so on the 2-week range fat says “too early to call” rather than “flat”.</p>
 <p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (not enough to call it real), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is a straight-line fit through your readings over the last 28 days (or all your data until then), with cycle-window and tagged days counting half, so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
 <p><b>Early warning.</b> If at least 4 of your last 5–7 waking readings sit on the same side of the trend, the card and headline flag a drift this week (for example "Fat drifting up"). Salty meals and bad nights clear in 2–4 days, so a drift that holds most of a week is worth acting on. If most of those days are pre-period or tagged as noisy, it's labelled "likely water" instead. Fat changing faster than 0.5 kg/week, or lean faster than 0.35 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
@@ -411,7 +411,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T18:55:10Z';
+const BUILD_TIME='2026-12-17T19:05:48Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -740,14 +740,19 @@ function render(){
   const wNow=Wa.pts.at(-1);
   const wStat=wr==null||W.span28<10?'':W.d28!=null&&Math.abs(W.d28)<W.thr?' · within noise':wr<-0.4?' · too fast':wr<lo-0.02?' · a bit fast':wr<=hi+0.02?' · on target':wr<=0.1?' · slower than target':' · gaining';
   const cy=cyclePhase();
+  // Reading-first card: front = latest scale reading (dated) + how it sits vs the trend; back = trend and its range change.
+  // dir: 1 = cycle water pushes it up (weight, lean = weight − fat); 0 = no expected cycle direction (BIA fat %, trunk fat).
+  const rf=(k,name,S,dir,dp,u,gdp,winTxt,xFront,xBack)=>{if(!S.pts.length)return[k,name,'–','no readings yet'];
+    const r=readVsTrend(S,dir,dp,u==='%'?' pts':u,gdp),c=u==='%'?r.c.replace(/ pts\)/,'%)'):r.c;
+    return[k,`${name} · ${fmtD(dstr(r.lp.n))}`,`${r.lp.v.toFixed(dp)}${u}`,c,{a:'Trend',b:f(lastT(S),dp,u),c:winTxt,h1:'Trend →',h2:'← Scale',x:xBack},xFront]};
   const figs=[
    (()=>{const r=reading(W,1);if(!r)return['weight_kg','Weight','–','no readings yet'];
      return['weight_kg',`Weight · ${fmtD(dstr(r.lp.n))}`,`${r.lp.v.toFixed(1)} kg`,r.c,{a:'Trend',b:f(lastT(W),1,' kg'),c:win(W,2,' kg')+wStat,h1:'Trend →',h2:'← Scale'}]})(),
-   ['lean_mass_kg','Lean mass',f(lastT(L),1,' kg'),win(L,2,' kg'),back(L,2,2)],
+   rf('lean_mass_kg','Lean mass',L,1,1,' kg',2,win(L,2,' kg')),
    // Body fat % and fat mass come from the same reading, so they share one card: % big, kg beside it.
-   ['body_fat_pct','Body fat',f(bfNow,1,'%'),P.d28==null?'pending':`${sg(P.d28,1)} pts · ${F.d28==null?'–':sg(F.d28,2)+' kg'} over ${P.span28} days`,
-     (()=>{const bk=back(P,1,1,'%');if(bk&&F.pts.length)bk.x=`${F.pts.at(-1).v.toFixed(2)} kg fat`;return bk})(),lastT(F)==null?null:`${lastT(F).toFixed(1)} kg fat`],
-   ['trunk_fat_kg','Trunk fat',f(lastT(T),2,' kg'),win(T,2,' kg'),back(T,2,2)],
+   rf('body_fat_pct','Body fat',P,0,1,'%',1,P.d28==null?'pending':`${sg(P.d28,1)} pts · ${F.d28==null?'–':sg(F.d28,2)+' kg'} over ${P.span28} days`,
+     F.pts.length?`${F.pts.at(-1).v.toFixed(1)} kg fat`:null,lastT(F)==null?null:`${lastT(F).toFixed(1)} kg fat`),
+   rf('trunk_fat_kg','Trunk fat',T,0,2,' kg',2,win(T,2,' kg')),
    [null,'Waist',wNow?`${wNow.v.toFixed(1)} cm`:'–',!wNow?'not logged':wBase&&dnum(wBase.measured_on)!==wNow.n?`${sg(wNow.v-wBase.waist_cm,1)} cm over ${wNow.n-dnum(wBase.measured_on)} days · goal ${GOAL.waist_target_cm}`:`goal ${GOAL.waist_target_cm} cm`],
    cy?['cycle','Cycle',`Day ${cy.day}`,cy.front,{a:cy.phase,b:cy.head,c:cy.body}]:[null,'Cycle','–','log a period start']];
   FIGS=figs;renderFigs();
