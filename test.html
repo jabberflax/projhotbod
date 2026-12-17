@@ -376,7 +376,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="scroll scrollY"><table class="stack"><thead><tr><th>Time</th><th>Weight</th><th id="thBf">Fat %</th><th id="thFm">Fat kg</th><th>Muscle kg <span class="est">scale</span></th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
 <details style="margin-top:24px"><summary>How the filtering works</summary>
 <p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
-<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. Tap the weight, fat mass, muscle or trunk fat card to flip to your latest clean reading and how far it sits from the trend. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
+<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. The weight card shows your latest on-waking scale reading, with how far it sits from the trend underneath (tap to flip to the trend and its 4-week change). The lean, body fat and trunk fat cards show the trend first; tap to see the latest reading. On pre-period and tagged days the weight card allows a 1.5× wider swing before calling a reading unusual. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
 <p>The shaded area around the trend line shows how sure the trend is (about ±2 standard errors). It narrows as readings build up, so the target pace band can be read against it. Single readings swing much more than that: the dots show it, and the card back says whether the latest reading is inside its normal swing.</p><p><b>When a change counts as real.</b> Over the selected range, the slope of your readings has to be clearly different from zero given your day-to-day scatter (more than 2 standard errors). More readings and longer ranges need smaller moves; short ranges need big ones. At a slow-cut pace, scale fat usually needs 3–4 weeks to show, so on the 2-week range fat says “too early to call” rather than “flat”.</p>
 <p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (not enough to call it real), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is the slope of the trend over the last 28 days (or all your data until then), so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
 <p><b>Early warning.</b> If at least 4 of your last 5–7 waking readings sit on the same side of the trend, the card and headline flag a drift this week (for example "Fat drifting up"). Salty meals and bad nights clear in 2–4 days, so a drift that holds most of a week is worth acting on. If most of those days are pre-period or tagged as noisy, it's labelled "likely water" instead. Fat changing faster than 0.5 kg/week, or lean faster than 0.35 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
@@ -564,7 +564,7 @@ function analyse(src=D.r){
         if(dir)series[m.k].drift={dir,water:wet,n:l7.length,hits:dir==='up'?up:dn}}}
   }
   const recent=clean.slice(-14);const assumedShare=recent.length?recent.filter(r=>r.on_waking!==true).length/recent.length:0;
-  return {R,clean,used,series,allStarts,pre,cycleDay,cyc,starts,assumedShare};
+  return {R,clean,used,series,allStarts,pre,tagged,cycleDay,cyc,starts,assumedShare};
 }
 
 function verdict(m,s,nClean){
@@ -727,11 +727,17 @@ function render(){
   const since=(s,dp,u)=>{const t=lastT(s),b=base?tAt(s,base.n):null;if(t==null||b==null)return rt(s,u.trim());if(fresh)return`${rt(s,u.trim())} · baseline ${base.label.replace(/^\w+ /,'')}`;return`${sg(t-b,dp)}${u} since ${base.label.replace(/^\w+ /,'')}`};
   const back=(s,dp,gdp,u=' kg')=>{if(!s.pts.length)return null;const lp=s.pts.at(-1),d=lp.v-lp.t,out=Math.abs(d)>=s.band;
     return{a:`Latest · ${fmtD(dstr(lp.n))}`,b:`${lp.v.toFixed(dp)}${u}`,c:Math.abs(d)<.5*10**-gdp?'on trend':`${Math.abs(d).toFixed(gdp)} ${d<0?'below':'above'} trend · ${out?'outside noise':'noise'}`}};
+  // Weight card leads with the scale reading; the trend is the context. Pre-period and tagged days get a 1.5× wider band.
+  const reading=(s,dp,u=' kg')=>{if(!s.pts.length)return null;const lp=s.pts.at(-1),d=lp.v-lp.t,isPre=A.pre(lp.n),wet=isPre||A.tagged.has(lp.n),out=Math.abs(d)>=s.band*(wet?1.5:1);
+    const why=isPre?'pre-period':'tagged-day';
+    const c=Math.abs(d)<.05?`on trend (${lp.t.toFixed(dp)}${u})`:`${Math.abs(d).toFixed(1)} ${d<0?'below':'above'} trend (${lp.t.toFixed(dp)}${u}) · `+(!out?(wet?`normal ${why} swing`:'normal swing'):wet?`big ${why} swing, likely water`:'bigger than your usual swing');
+    return{lp,c}};
   const wNow=Wa.pts.at(-1);
   const wStat=wr==null||W.span28<10?'':W.d28!=null&&Math.abs(W.d28)<W.thr?' · within noise':wr<-0.4?' · too fast':wr<lo-0.02?' · a bit fast':wr<=hi+0.02?' · on target':wr<=0.1?' · slower than target':' · gaining';
   const cy=cyclePhase();
   const figs=[
-   ['weight_kg','Weight',f(lastT(W),1,' kg'),win(W,2,' kg')+wStat,back(W,2,1)],
+   (()=>{const r=reading(W,1);if(!r)return['weight_kg','Weight','–','no readings yet'];
+     return['weight_kg',`Weight · ${fmtD(dstr(r.lp.n))}`,`${r.lp.v.toFixed(1)} kg`,r.c,{a:'Trend',b:f(lastT(W),1,' kg'),c:win(W,2,' kg')+wStat,h1:'Trend →',h2:'← Scale'}]})(),
    ['lean_mass_kg','Lean mass',f(lastT(L),1,' kg'),win(L,2,' kg'),back(L,2,2)],
    // Body fat % and fat mass come from the same reading, so they share one card: % big, kg beside it.
    ['body_fat_pct','Body fat',f(bfNow,1,'%'),P.d28==null?'pending':`${sg(P.d28,1)} pts · ${F.d28==null?'–':sg(F.d28,2)+' kg'} over ${P.span28} days`,
@@ -772,16 +778,17 @@ function cyclePhase(){
   const left=pEnd!=null?pEnd-d+1:0;
   return{day:d,...PHASES[k],front:k==='late'?`${d-cyc} day${d-cyc===1?'':'s'} late`:`${PHASES[k].phase.replace(' (est.)','')} phase · ~${left} day${left===1?'':'s'} left`};
 }
+function figAria(a,b,c,d,x,on){return on?`${a}: ${d.a} ${d.b}${d.x?' ('+d.x+')':''}, ${d.c}`:`${a}: ${b}${x?' ('+x+')':''}, ${c}`}
 function renderFigs(){
   // Optional 6th field / d.x: a secondary value shown small beside the big number (e.g. fat kg next to body fat %).
   const big=(y,sec)=>`<b>${esc(y)}${sec?`<em>${esc(sec)}</em>`:''}</b>`;
   $('figs').innerHTML=allFigs().map(([k,a,b,c,d,x])=>{
     if(!d)return`<div class="fg"><span>${esc(a)}</span>${big(b,x)}<i>${esc(c)}</i></div>`;
     const on=flipped.has(k);const face=(p,y,z,hint,cl,sec)=>`<span class="face ${cl}"><span>${esc(p)}</span>${big(y,sec)}<i>${esc(z)}</i><small aria-hidden="true">${hint}</small></span>`;
-    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(a)}: ${esc(on?`latest ${d.b}${d.x?' ('+d.x+')':''}, ${d.c}`:`trend ${b}${x?' ('+x+')':''}, ${c}`)}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':'Latest →','fr',x)}${face(d.a,d.b,d.c,k==='cycle'?'← Day':'← Trend',k==='cycle'?'bk cyc':'bk',d.x)}</span></button>`}).join('');
+    return`<button type="button" class="fg flip" data-flip="${esc(k)}" aria-pressed="${on}" aria-label="${esc(figAria(a,b,c,d,x,on))}. Tap to flip"><span class="fi">${face(a,b,c,k==='cycle'?'What it means →':d.h1||'Latest →','fr',x)}${face(d.a,d.b,d.c,k==='cycle'?'← Day':d.h2||'← Trend',k==='cycle'?'bk cyc':'bk',d.x)}</span></button>`}).join('');
 }
 $('figs').addEventListener('click',e=>{const b=e.target.closest('[data-flip]');if(!b)return;const k=b.dataset.flip;const on=!flipped.has(k);on?flipped.add(k):flipped.delete(k);b.setAttribute('aria-pressed',on);
-  const f=allFigs().find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${f[1]}: ${on?`latest ${f[4].b}${f[4].x?' ('+f[4].x+')':''}, ${f[4].c}`:`trend ${f[2]}${f[5]?' ('+f[5]+')':''}, ${f[3]}`}. Tap to flip`)});
+  const f=allFigs().find(x=>x[0]===k);if(f)b.setAttribute('aria-label',`${figAria(f[1],f[2],f[3],f[4],f[5],on)}. Tap to flip`)});
 function draw(){
   const svg=$('chart'); if(!A)return;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return; const m=METRICS.find(x=>x.k===cur); const s=A.series[m.k];
@@ -830,7 +837,7 @@ function draw(){
       g+=`<circle cx="${lx}" cy="${Y(p.v)}" r="10" fill="none" style="stroke:var(--ink)" stroke-width="2"/><text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="12" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${si?'B':'A'} · ${esc(fmtD(dstr(p.n)))} · ${esc(p.v.toFixed(m.dp+1))} ${esc(m.u)}</text>`}
     g+=`<circle cx="${X(p.n)}" cy="${Y(p.v)}" r="5" style="fill:${si>=0?'var(--ink)':'var(--sage)'};stroke:var(--ink)" stroke-width="1.5"/>`;
     if(p.id!=null)g+=`<circle class="hit" data-id="${+p.id}" cx="${X(p.n)}" cy="${Y(p.v)}" r="16" fill="transparent" style="cursor:pointer"><title>${esc(fmtD(dstr(p.n)))}: ${esc(p.v.toFixed(m.dp))} ${esc(m.u)}</title></circle>`}
-  const lp=s.pts.at(-1);g+=`<text x="${Math.min(X(lp.n),W-Rm-4)}" y="${Math.max(Y(lp.t)-12,Tp+12)}" text-anchor="end" font-size="13" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(lp.t.toFixed(m.dp)+' '+m.u)}</text>`;
+  const lp=s.pts.at(-1);g+=`<text x="${Math.min(X(lp.n),W-Rm-4)}" y="${Math.max(Y(lp.t)-12,Tp+12)}" text-anchor="end" font-size="13" font-weight="600" font-family="Manrope,sans-serif" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc('trend '+lp.t.toFixed(m.dp)+' '+m.u)}</text>`;
   svg.innerHTML=g+yl;
 }
 function renderCmp(){
