@@ -708,7 +708,10 @@ function render(){
       txt=`${sg(bfNow-bf0,1)} pts above start, more than noise · ${(bfNow-g).toFixed(1)} pts to go`}
     else{bar=`<span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span>`;
       txt=Math.abs(bfNow-bf0)<P.band&&!fresh?`Level with your ${fmtD(dstr(base.n))} start (${sg(bfNow-bf0,1)} pts is within noise) · ${(bfNow-g).toFixed(1)} pts to go`+(fPace?' · fat trend on pace':''):(fresh?`Baseline set ${base.label.replace(/^\w+ /,'')} · ${(bfNow-g).toFixed(1)} pts to go`:`${sg(bfNow-bf0,1)} pts so far · ${Math.round(done*100)}% of the way`)+(eta?` · ~${eta} wk${eta===1?'':'s'} at this rate`:pr!=null?' · not moving toward goal yet':'')}
-    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}"><div class="gh"><span>${esc(fmtD(dstr(base.n)))} ${esc(bf0.toFixed(1))}%</span><b>Now ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p></div>`}
+    // Latest scale reading under the bar, judged against the trend (1.5× wider band on pre-period/tagged days).
+    const lp=P.pts.at(-1),dd=lp.v-lp.t,isPre=A.pre(lp.n),wet=isPre||A.tagged.has(lp.n),why=isPre?'pre-period':'tagged-day';
+    const rd=`Latest scale reading (${fmtD(dstr(lp.n))}): ${lp.v.toFixed(1)}% · `+(Math.abs(dd)<.05?'on trend':`${Math.abs(dd).toFixed(1)} pts ${dd<0?'below':'above'} trend, `+(Math.abs(dd)<P.band*(wet?1.5:1)?(wet?`normal ${why} swing`:'within noise'):wet?'likely water':'bigger than your usual swing'));
+    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat trend ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}. ${rd}"><div class="gh"><span>${esc(fmtD(dstr(base.n)))} ${esc(bf0.toFixed(1))}%</span><b>Trend ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p><p style="margin-top:6px;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)">${esc(rd)}</p></div>`}
   else $('goalBox').innerHTML=D.offs.length&&!cal?'<div class="goal"><p>Switch to DEXA-calibrated to see goal progress.</p></div>':'';
   // ---- warnings
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
