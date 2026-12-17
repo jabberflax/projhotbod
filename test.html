@@ -178,6 +178,12 @@ summary{cursor:pointer;color:var(--ink);font:700 19px/1.3 'Space Grotesk',sans-s
 .goal .gf{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--sage)}
 .goal .gd{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
 .goal p{margin:0;font-size:14px;color:var(--txt)}
+.goal .gr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.goal .gl{font:600 11px/1.3 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.goal .gk{font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+.goal .gk.ok{background:var(--ink);color:var(--bg)}.goal .gk.warn{background:var(--hl);color:var(--ink)}.goal .gk.neutral{background:var(--line);color:var(--mut)}
+.goal .gv{margin-top:6px;font-size:14px;color:var(--mut)}.goal .gv b{font:600 22px/1.2 Manrope,sans-serif;color:var(--ink)}
+.goal .gx{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .goal .gb{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--hl)}
 .goal .gs{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink);opacity:.55}
 .warns{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
@@ -405,7 +411,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T18:45:40Z';
+const BUILD_TIME='2026-12-17T18:50:58Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -481,7 +487,7 @@ async function load(){
 // linearly blended by date between scans, held flat before the first / after the last. Mirrors body.readings_calibrated.
 const DEMO=new URLSearchParams(location.search).get('demo')==='drift';
 if(DEMO)document.querySelector('.testbar')?.insertAdjacentHTML('afterend','<div class="demo">DEMO · 6 made-up days of fat creeping up are added in your browser only · nothing is saved</div>');
-const GOAL_DEFAULT={mode:'recomp',target_kg_per_week:[-0.25,-0.15],bf_target_pct:33,waist_target_cm:64.5};
+const GOAL_DEFAULT={mode:'recomp',target_kg_per_week:[-0.35,-0.2],bf_target_pct:33,waist_target_cm:64.5};
 let GOAL=GOAL_DEFAULT;
 let MODE='cal';try{if(localStorage.getItem('bt_mode')==='raw')MODE='raw'}catch{}
 // Highlight the saved mode on load (the HTML defaults to DEXA, which hid a saved Raw choice).
@@ -577,7 +583,7 @@ function verdict(m,s,nClean){
   if(s.span28<10)return{key:'baseline',st:'Too short to call',p:`Only ${s.span28} day${s.span28===1?'':'s'} in this range. Pick a longer range for a verdict.`};
   const wk=days/7,move=rt4*wk, r=`${move>0?'+':'−'}${Math.abs(move).toFixed(2)} ${m.u} in ${days}d`, base={move,band:s.thr,lim:m.lim?m.lim*wk:null,drift:s.drift};
   const prov=A.assumedShare>.5?' Most readings weren\'t confirmed as on-waking, so treat this as provisional.':'';
-  const [glo,ghi]=GOAL.target_kg_per_week||[-0.25,-0.15],pr=m.k==='weight_kg'?rt4:FATK.includes(m.k)?A.series.fat_mass_kg.rate28??A.series.fat_mass_kg.rate:null;
+  const [glo,ghi]=GOAL.target_kg_per_week||[-0.35,-0.2],pr=m.k==='weight_kg'?rt4:FATK.includes(m.k)?A.series.fat_mass_kg.rate28??A.series.fat_mass_kg.rate:null;
   if(Math.abs(move)<s.thr&&pr!=null&&pr>=glo-0.05&&pr<=ghi+0.05)return{...base,key:'flat',st:'On pace so far',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. The trend is running inside your target pace; it needs ±${s.thr.toFixed(2)} ${m.u} over ${days} days to confirm, usually by week 3–4.`};
   if(Math.abs(move)<s.thr){if(RANGE==='2w'&&FATK.includes(m.k))return{...base,key:'flat',st:'Too early to call',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. At a slow-cut pace, scale fat needs 3–4 weeks to show above day-to-day scatter. Check the 4-week view.`};
     return{...base,key:'flat',st:'Flat (within noise)',p:`${days}-day change ${move>0?'+':''}${move.toFixed(2)} ${m.u}. Over ${days} days it needs ±${s.thr.toFixed(2)} ${m.u} to count as real, given your day-to-day scatter.`}};
@@ -593,17 +599,6 @@ function meter(v,m){
   const bw=v.band/R*50;const mk=Math.min(98,Math.max(2,pct(v.move)));
   const lim=v.lim&&v.lim<R?`<i class="lim" style="left:${pct(-v.lim)}%"></i><i class="lim" style="left:${pct(v.lim)}%"></i>`:'';
   return`<div class="mt" role="img" aria-label="Change ${v.move.toFixed(2)} ${esc(m.u)}; noise band plus or minus ${v.band.toFixed(2)}"><div class="tr"><span class="nz" style="left:${50-bw}%;width:${bw*2}%"></span>${lim}<i class="zero"></i><b style="left:${mk}%"></b></div><div class="ml"><span>Down</span><span>Needs ±${esc(v.band.toFixed(2))}</span><span>Up</span></div></div>`;
-}
-function weightGoal(rate){
-  if(rate==null)return{headline:'Trend rate pending',detail:'Not enough clean days yet to judge your weekly rate.'};
-  if(GOAL.mode==='maintain'){const[lo,hi]=GOAL.target_kg_per_week||[-0.1,0.1];const band=`${lo>0?'+':''}${lo} to +${hi} kg/wk`;
-    if(rate<lo)return{headline:`Losing ${(-rate).toFixed(2)} kg/wk`,detail:`Below your maintenance range (${band}). Eat a bit more to support muscle and bone.`};
-    if(rate<=hi)return{headline:`Holding steady · ${rate>0?'+':''}${rate.toFixed(2)} kg/wk`,detail:`Inside your maintenance range (${band}). Recomp works here: watch fat mass and waist, not weight.`,onTarget:true};
-    return{headline:`Gaining ${rate.toFixed(2)} kg/wk`,detail:`Above your maintenance range (${band}). Fine if lifts are climbing; otherwise trim about 100 kcal.`}}
-  if(rate<-.5)return{headline:`Losing ${(-rate).toFixed(2)} kg/wk`,detail:'Faster than the 0.25–0.4 kg/wk target. Eat a bit more to protect muscle.'};
-  if(rate<=-.2)return{headline:`Losing ${(-rate).toFixed(2)} kg/wk`,detail:'On target (0.25–0.4 kg/wk) for a slow cut.',onTarget:true};
-  if(rate<=.1)return{headline:`${rate.toFixed(2)} kg/wk`,detail:'Slower than the 0.25–0.4 kg/wk target. Trim 100–150 kcal or add steps.'};
-  return{headline:`Gaining ${rate.toFixed(2)} kg/wk`,detail:'You’re gaining, not losing — not the 0.25–0.4 kg/wk target.'};
 }
 
 /* ---------- render ---------- */
@@ -654,7 +649,7 @@ function render(){
   const r4=s=>s.rate28!=null?s.rate28:s.rate;
   const fr=r4(F),lr=r4(L),wr=r4(W);
   const fMove=F.d28,lMove=L.d28;
-  const [lo,hi]=GOAL.target_kg_per_week||[-0.25,-0.15];
+  const [lo,hi]=GOAL.target_kg_per_week||[-0.35,-0.2];
   let lines=null,head;
   const onPace=r=>r!=null&&r>=lo-0.05&&r<=hi+0.05,fPace=onPace(fr),wPace=onPace(wr);
   if(A.clean.length<5||fMove==null||lMove==null)head=`${A.clean.length} clean day${A.clean.length===1?'':'s'} logged: trend still forming`;
@@ -702,15 +697,24 @@ function render(){
   if(cal&&base&&bfNow!=null&&GOAL.bf_target_pct){const g=GOAL.bf_target_pct,done=Math.max(0,Math.min(1,(bf0-bfNow)/(bf0-g)));
     const pr=r4(P);const eta=pr!=null&&pr<-0.02?Math.ceil((bfNow-g)/-pr):null;
     // Behind start: the bar's left edge becomes "now", the start tick moves right, and the gap is shaded as lost ground.
-    const back=bfNow-bf0>=P.band;let bar,txt;
+    const back=bfNow-bf0>=P.band;let bar;
     if(back){const sPos=Math.min(90,(bfNow-bf0)/(bfNow-g)*100);
-      bar=`<span class="gb" style="width:${sPos}%"></span><span class="gs" style="left:${sPos}%"></span><span class="gd" style="left:2%"></span>`;
-      txt=`${sg(bfNow-bf0,1)} pts above start, more than noise · ${(bfNow-g).toFixed(1)} pts to go`}
-    else{bar=`<span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span>`;
-      txt=Math.abs(bfNow-bf0)<P.band&&!fresh?`Level with your ${fmtD(dstr(base.n))} start (${sg(bfNow-bf0,1)} pts is within noise) · ${(bfNow-g).toFixed(1)} pts to go`+(fPace?' · fat trend on pace':''):(fresh?`Baseline set ${base.label.replace(/^\w+ /,'')} · ${(bfNow-g).toFixed(1)} pts to go`:`${sg(bfNow-bf0,1)} pts so far · ${Math.round(done*100)}% of the way`)+(eta?` · ~${eta} wk${eta===1?'':'s'} at this rate`:pr!=null?' · not moving toward goal yet':'')}
-    // Latest scale reading under the bar, judged against the trend (1.5× wider band on pre-period/tagged days).
-    const rv=readVsTrend(P,0,1,' pts',1),rd=`Latest scale reading (${fmtD(dstr(rv.lp.n))}): ${rv.lp.v.toFixed(1)}% · ${rv.c.replace(/ pts\)/,'%)')}`;
-    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat trend ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}. ${rd}"><div class="gh"><span>${esc(fmtD(dstr(base.n)))} ${esc(bf0.toFixed(1))}%</span><b>Trend ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p><p style="margin-top:6px;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)">${esc(rd)}</p></div>`}
+      bar=`<span class="gb" style="width:${sPos}%"></span><span class="gs" style="left:${sPos}%"></span><span class="gd" style="left:2%"></span>`}
+    else bar=`<span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span>`;
+    // One status per goal: body fat (vs start and fat pace) and weight pace (vs target range).
+    const bfSt=back?['Behind start','warn']:fresh||P.span28<10?['Too early','neutral']:(bfNow-bf0<=-P.band||fPace)?['On track','ok']:['Not moving yet','neutral'];
+    const tgt=`${(-hi).toFixed(2)}–${(-lo).toFixed(2)}`;
+    const wSt=wr==null||W.span28<10?['Too early','neutral']:wr<lo-0.02?['Too fast','warn']:wr<=hi+0.02?['On track','ok']:wr<=0.1?['Too slow','neutral']:['Gaining','warn'];
+    const lp=P.pts.at(-1),toGo=bfNow-g;
+    const pill=([t,c])=>`<span class="gk ${c}">${esc(t)}</span>`;
+    const aria=`Body fat goal: ${bfSt[0]}, trend ${bfNow.toFixed(1)}% toward ${g}%. Weight pace: ${wSt[0]}${wr!=null?`, ${sg(wr,2)} kg per week`:''}, target ${tgt} kg per week loss.`;
+    $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="${esc(aria)}">
+      <div class="gr"><span class="gl">Body fat goal</span>${pill(bfSt)}</div>
+      <div class="gv"><b>${esc(bfNow.toFixed(1))}%</b> → ${esc(g)}%${toGo>0?` · ${esc(toGo.toFixed(1))} pts to go`:' · reached'}${eta&&!back?` · ~${eta} wk${eta===1?'':'s'}`:''}</div>
+      <div class="gt">${bar}</div>
+      <div class="gh"><span>Start ${esc(bf0.toFixed(1))}% · ${esc(fmtD(dstr(base.n)))}</span><span>Scale today ${esc(lp.v.toFixed(1))}%</span></div>
+      <div class="gx"><div class="gr"><span class="gl">Weight pace</span>${pill(wSt)}</div>
+      <div class="gv">${wr==null?'pending':`<b>${esc(sg(wr,2))}</b> kg/wk`} · target −${esc(tgt)}</div></div></div>`}
   else $('goalBox').innerHTML=D.offs.length&&!cal?'<div class="goal"><p>Switch to DEXA-calibrated to see goal progress.</p></div>':'';
   // ---- warnings
   const W7=A.clean.filter(r=>dnum(r.day)>dnum(today())-7).length;
@@ -1108,7 +1112,7 @@ function recompCheck(cut,tn){
   // body signals (same window as the headline)
   const dir=s=>!s||s.d28==null||s.span28<10?null:s.d28<=-s.thr?'down':s.d28>=s.thr?'up':'flat';
   const F=A?.series?.fat_mass_kg,L=A?.series?.lean_mass_kg,ld=dir(L);let fd=dir(F);
-  const [glo,ghi]=GOAL.target_kg_per_week||[-0.25,-0.15],fr=F?(F.rate28??F.rate):null;
+  const [glo,ghi]=GOAL.target_kg_per_week||[-0.35,-0.2],fr=F?(F.rate28??F.rate):null;
   if(fd==='flat'&&fr!=null&&fr>=glo-0.05&&fr<=ghi+0.05)fd='pace';else if(fd==='flat'&&RANGE==='2w')fd='early';
   // strength: lifts with 2+ sessions in range
   const lifts=TR.lifts.map(l=>({...l,pts:l.pts.filter(p=>p.n>=cut)})).filter(l=>l.pts.length>=2).map(l=>({...l,pct:(l.pts.at(-1).v/l.pts[0].v-1)*100}));
