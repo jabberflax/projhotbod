@@ -411,7 +411,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T19:05:48Z';
+const BUILD_TIME='2026-12-17T19:10:45Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -708,11 +708,15 @@ function render(){
     const tgt=`${(-hi).toFixed(2)}–${(-lo).toFixed(2)}`;
     const wSt=wr==null||W.span28<10?['Too early','neutral']:wr<lo-0.02?['Too fast','warn']:wr<=hi+0.02?['On track','ok']:wr<=0.1?['Too slow','neutral']:['Gaining','warn'];
     const lp=P.pts.at(-1),toGo=bfNow-g;
+    // Goal in kg: the weight at which you'd hit the target if lean mass holds at today's trend (DEXA-calibrated).
+    const leanNow=lastT(L),wNowT=lastT(W),gW=leanNow!=null?leanNow/(1-g/100):null,kgGo=gW!=null&&wNowT!=null?wNowT-gW:null;
+    const wkLo=kgGo>0?Math.round(kgGo/-lo):null,wkHi=kgGo>0?Math.round(kgGo/-hi):null;
+    const kgLine=gW==null?'':`<div class="gv">≈ <b style="font-size:17px">${esc(gW.toFixed(1))} kg</b> if you keep your lean mass${kgGo>0?` · ${esc(kgGo.toFixed(1))} kg to go · ~${wkLo}–${wkHi} wks at target pace`:' · reached'}</div>`;
     const pill=([t,c])=>`<span class="gk ${c}">${esc(t)}</span>`;
-    const aria=`Body fat goal: ${bfSt[0]}, trend ${bfNow.toFixed(1)}% toward ${g}%. Weight pace: ${wSt[0]}${wr!=null?`, ${sg(wr,2)} kg per week`:''}, target ${tgt} kg per week loss.`;
+    const aria=`Body fat goal: ${bfSt[0]}, trend ${bfNow.toFixed(1)}% toward ${g}%${gW!=null?`, about ${gW.toFixed(1)} kg at current lean mass`:''}. Weight pace: ${wSt[0]}${wr!=null?`, ${sg(wr,2)} kg per week`:''}, target ${tgt} kg per week loss.`;
     $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="${esc(aria)}">
       <div class="gr"><span class="gl">Body fat goal</span>${pill(bfSt)}</div>
-      <div class="gv"><b>${esc(bfNow.toFixed(1))}%</b> → ${esc(g)}%${toGo>0?` · ${esc(toGo.toFixed(1))} pts to go`:' · reached'}${eta&&!back?` · ~${eta} wk${eta===1?'':'s'}`:''}</div>
+      <div class="gv"><b>${esc(bfNow.toFixed(1))}%</b> → ${esc(g)}%${toGo>0?` · ${esc(toGo.toFixed(1))} pts to go`:' · reached'}</div>${kgLine}
       <div class="gt">${bar}</div>
       <div class="gh"><span>Start ${esc(bf0.toFixed(1))}% · ${esc(fmtD(dstr(base.n)))}</span><span>Scale today ${esc(lp.v.toFixed(1))}%</span></div>
       <div class="gx"><div class="gr"><span class="gl">Weight pace</span>${pill(wSt)}</div>
