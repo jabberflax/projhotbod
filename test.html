@@ -384,7 +384,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
 <p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. The weight card shows your latest on-waking scale reading, with how far it sits from the trend underneath (tap to flip to the trend and its 4-week change). The lean, body fat and trunk fat cards show the trend first; tap to see the latest reading. From a week before your period to its third day, water retention pushes weight up (it peaks on day 1 of the period), so a weight reading above trend then gets a 1.5× wider allowance and is labelled as water; a reading below trend is judged normally. Scale body fat % doesn't shift reliably with the cycle, so it gets no cycle allowance. Tagged days get the wider allowance either way. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings from a week before a period to its third day, and days you tag as noisy, count half as much (a quarter if both), because water swings there are large.</p>
 <p>The shaded area around the trend line shows how sure the trend is (about ±2 standard errors). It narrows as readings build up, so the target pace band can be read against it. Single readings swing much more than that: the dots show it, and the card back says whether the latest reading is inside its normal swing.</p><p><b>When a change counts as real.</b> Over the selected range, the slope of your readings has to be clearly different from zero given your day-to-day scatter (more than 2 standard errors). More readings and longer ranges need smaller moves; short ranges need big ones. At a slow-cut pace, scale fat usually needs 3–4 weeks to show, so on the 2-week range fat says “too early to call” rather than “flat”.</p>
-<p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (not enough to call it real), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is the slope of the trend over the last 28 days (or all your data until then), so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
+<p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (not enough to call it real), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is a straight-line fit through your readings over the last 28 days (or all your data until then), with cycle-window and tagged days counting half, so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
 <p><b>Early warning.</b> If at least 4 of your last 5–7 waking readings sit on the same side of the trend, the card and headline flag a drift this week (for example "Fat drifting up"). Salty meals and bad nights clear in 2–4 days, so a drift that holds most of a week is worth acting on. If most of those days are pre-period or tagged as noisy, it's labelled "likely water" instead. Fat changing faster than 0.5 kg/week, or lean faster than 0.35 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
 </details>
 </div></section>
@@ -411,7 +411,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T18:50:58Z';
+const BUILD_TIME='2026-12-17T18:55:10Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -540,7 +540,7 @@ function analyse(src=D.r){
     // Bias-corrected time-weighted average: weights decay 0.9/day, noisy days count half.
     // Unlike a plain EWMA it isn't anchored to the first reading while history is short.
     let S=0,Wt=0,W2=0,pn=null;
-    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k==='waist'?1:(pre(p.n)?.5:1)*(tagged.has(p.n)?.5:1); S=S*dec+w*p.v; Wt=Wt*dec+w; W2=W2*dec*dec+w*w; p.t=S/Wt; p.ne=Wt*Wt/W2; pn=p.n}
+    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k==='waist'?1:(pre(p.n)?.5:1)*(tagged.has(p.n)?.5:1); p.w=w; S=S*dec+w*p.v; Wt=Wt*dec+w; W2=W2*dec*dec+w*w; p.t=S/Wt; p.ne=Wt*Wt/W2; pn=p.n}
     const res=pts.map(p=>p.v-p.t); const sd=res.length>2?Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(res.length-1)):0;
     const band=m.k!=='waist'&&pts.length>=10?Math.max(m.band*.5,2*sd):m.band;
     // Day-to-day scatter of single readings (prior of band/2 until there are 10 clean days).
@@ -548,14 +548,16 @@ function analyse(src=D.r){
     // Trend confidence: ±2 standard errors of the smoothed value, using the average's effective sample size.
     for(const p of pts)p.ci=m.k==='waist'?band:2*sdU/Math.sqrt(p.ne);
     const win=pts.filter(p=>p.n>=(pts.at(-1)?.n??0)-14);
+    // Pace = weighted straight-line fit through the READINGS (cycle-window and tagged days count less), in kg/wk.
+    // Fitting the smoothed trend instead made the pace lag by ~9 days and read too slow while losing.
+    const wslope=a=>{const sw=a.reduce((x,p)=>x+p.w,0),mx=a.reduce((x,p)=>x+p.w*p.n,0)/sw,my=a.reduce((x,p)=>x+p.w*p.v,0)/sw;
+      const sxx=a.reduce((x,p)=>x+p.w*(p.n-mx)**2,0);return sxx?a.reduce((x,p)=>x+p.w*(p.n-mx)*(p.v-my),0)/sxx*7:null};
     let rate=null;
-    if(win.length>=3&&win.at(-1).n-win[0].n>=5){const mx=win.reduce((a,p)=>a+p.n,0)/win.length,my=win.reduce((a,p)=>a+p.t,0)/win.length;
-      const sxy=win.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=win.reduce((a,p)=>a+(p.n-mx)**2,0);rate=sxx?sxy/sxx*7:null}
+    if(win.length>=3&&win.at(-1).n-win[0].n>=5)rate=wslope(win);
     // Range window. Leading pre-period-week readings are skipped so a range never starts on a water-inflated day.
     const lastN=pts.at(-1)?.n??0,cut=RANGE==='2w'?lastN-14:RANGE==='goal'&&goalN!=null?goalN:lastN-28;
     const w28=pts.filter(p=>p.n>=cut);if(m.k!=='waist')while(w28.length>1&&pre(w28[0].n))w28.shift();let rate28=null;
-    if(w28.length>=3&&w28.at(-1).n-w28[0].n>=7){const mx=w28.reduce((a,p)=>a+p.n,0)/w28.length,my=w28.reduce((a,p)=>a+p.t,0)/w28.length;
-      const sxy=w28.reduce((a,p)=>a+(p.n-mx)*(p.t-my),0),sxx=w28.reduce((a,p)=>a+(p.n-mx)**2,0);rate28=sxx?sxy/sxx*7:null}
+    if(w28.length>=3&&w28.at(-1).n-w28[0].n>=7)rate28=wslope(w28);
     // Move needed to call it real over this range: 2 standard errors of the readings' slope × days.
     let thr=band;
     if(m.k!=='waist'&&w28.length>=3&&w28.at(-1).n-w28[0].n>=5){const sp=w28.at(-1).n-w28[0].n,mx=w28.reduce((a,p)=>a+p.n,0)/w28.length,my=w28.reduce((a,p)=>a+p.v,0)/w28.length;
