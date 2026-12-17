@@ -376,7 +376,7 @@ td .raw{color:var(--mut);font-size:12px;margin-left:5px}
 <div class="scroll scrollY"><table class="stack"><thead><tr><th>Time</th><th>Weight</th><th id="thBf">Fat %</th><th id="thFm">Fat kg</th><th>Muscle kg <span class="est">scale</span></th><th>Use</th></tr></thead><tbody id="rows"></tbody></table></div>
 <details style="margin-top:24px"><summary>How the filtering works</summary>
 <p>One clean reading per day: on waking if you marked it, otherwise the first full reading of the day. Weight-only readings (no handles) and readings you exclude are ignored.</p>
-<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. The weight card shows your latest on-waking scale reading, with how far it sits from the trend underneath (tap to flip to the trend and its 4-week change). The lean, body fat and trunk fat cards show the trend first; tap to see the latest reading. Before a period, water retention pushes weight up and makes scale body fat read lower, so a reading in that direction gets a 1.5× wider allowance and is labelled as water; a reading the other way is judged normally. Tagged days get the wider allowance either way. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings in the week before a period, and days you tag as noisy, count half as much, because water swings there are large.</p>
+<p>The trend is a time-weighted average of your clean readings (about a 10-day memory: each day older counts 10% less). It's averaged from the start rather than anchored to your first reading, so it doesn't lag when history is short. The weight card shows your latest on-waking scale reading, with how far it sits from the trend underneath (tap to flip to the trend and its 4-week change). The lean, body fat and trunk fat cards show the trend first; tap to see the latest reading. From a week before your period to its third day, water retention pushes weight up (it peaks on day 1 of the period), so a weight reading above trend then gets a 1.5× wider allowance and is labelled as water; a reading below trend is judged normally. Scale body fat % doesn't shift reliably with the cycle, so it gets no cycle allowance. Tagged days get the wider allowance either way. "Noise" means the gap is inside the noise band (normal water swing), not progress. Readings from a week before a period to its third day, and days you tag as noisy, count half as much (a quarter if both), because water swings there are large.</p>
 <p>The shaded area around the trend line shows how sure the trend is (about ±2 standard errors). It narrows as readings build up, so the target pace band can be read against it. Single readings swing much more than that: the dots show it, and the card back says whether the latest reading is inside its normal swing.</p><p><b>When a change counts as real.</b> Over the selected range, the slope of your readings has to be clearly different from zero given your day-to-day scatter (more than 2 standard errors). More readings and longer ranges need smaller moves; short ranges need big ones. At a slow-cut pace, scale fat usually needs 3–4 weeks to show, so on the 2-week range fat says “too early to call” rather than “flat”.</p>
 <p>Each card shows one of five states: <b>Baseline</b> (under 5 clean days), <b>Down</b> or <b>Up</b> (the 4-week move is outside the noise band), <b>Flat</b> (not enough to call it real), or <b>Too fast</b> (moving faster than tissue can, so likely water). The 4-week move is the slope of the trend over the last 28 days (or all your data until then), so every day counts and one bad week can't erase three good ones. The bar shows where that move landed: the dot is your change, the green zone is noise, dashed lines mark the too-fast limit.</p>
 <p><b>Early warning.</b> If at least 4 of your last 5–7 waking readings sit on the same side of the trend, the card and headline flag a drift this week (for example "Fat drifting up"). Salty meals and bad nights clear in 2–4 days, so a drift that holds most of a week is worth acting on. If most of those days are pre-period or tagged as noisy, it's labelled "likely water" instead. Fat changing faster than 0.5 kg/week, or lean faster than 0.35 kg/week, is flagged as likely water: tissue doesn't change that fast.</p>
@@ -405,7 +405,7 @@ const num=v=>v==null||v===''?null:(isFinite(+v)?+v:null);
 for(const id of['wDate','tDate','kDate'])$(id).value=today();
 
 /* ---------- build timestamp banner ---------- */
-const BUILD_TIME='2026-12-17T18:38:34Z';
+const BUILD_TIME='2026-12-17T18:40:38Z';
 function renderBuildTs(){
   const t=new Date(BUILD_TIME);const mins=Math.round((Date.now()-t)/60000);
   const hrs=Math.round(mins/60),days=Math.round(mins/1440);
@@ -522,7 +522,7 @@ function analyse(src=D.r){
   const gaps=starts.slice(1).map((s,i)=>s-starts[i]).filter(g=>g>=21&&g<=40);
   const cyc=gaps.length?Math.round(gaps.reduce((a,b)=>a+b)/gaps.length):28;
   const allStarts=starts.length?[...starts,starts.at(-1)+cyc]:[];
-  const pre=n=>allStarts.some(s=>n>=s-7&&n<s);
+  const pre=n=>allStarts.some(s=>n>=s-7&&n<s+3); // water window: 7 days before through period day 3 (retention peaks on day 1 of flow)
   const tagged=new Set(D.t.map(t=>dnum(t.tag_date)));if(HOL?.from)for(let n=dnum(HOL.from),e=Math.min(dnum(HOL.to||today()),dnum(today()));n<=e;n++)tagged.add(n);
   const tn=dnum(today()); const last=starts.filter(s=>s<=tn).at(-1);
   const cycleDay=last!=null?tn-last+1:null;
@@ -534,7 +534,7 @@ function analyse(src=D.r){
     // Bias-corrected time-weighted average: weights decay 0.9/day, noisy days count half.
     // Unlike a plain EWMA it isn't anchored to the first reading while history is short.
     let S=0,Wt=0,W2=0,pn=null;
-    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k!=='waist'&&(pre(p.n)||tagged.has(p.n))?.5:1; S=S*dec+w*p.v; Wt=Wt*dec+w; W2=W2*dec*dec+w*w; p.t=S/Wt; p.ne=Wt*Wt/W2; pn=p.n}
+    for(const p of pts){ const dec=pn==null?1:0.9**Math.max(0,p.n-pn); const w=m.k==='waist'?1:(pre(p.n)?.5:1)*(tagged.has(p.n)?.5:1); S=S*dec+w*p.v; Wt=Wt*dec+w; W2=W2*dec*dec+w*w; p.t=S/Wt; p.ne=Wt*Wt/W2; pn=p.n}
     const res=pts.map(p=>p.v-p.t); const sd=res.length>2?Math.sqrt(res.reduce((a,b)=>a+b*b,0)/(res.length-1)):0;
     const band=m.k!=='waist'&&pts.length>=10?Math.max(m.band*.5,2*sd):m.band;
     // Day-to-day scatter of single readings (prior of band/2 until there are 10 clean days).
@@ -709,7 +709,7 @@ function render(){
     else{bar=`<span class="gf" style="width:${done*100}%"></span><span class="gd" style="left:${Math.max(2,Math.min(98,done*100))}%"></span>`;
       txt=Math.abs(bfNow-bf0)<P.band&&!fresh?`Level with your ${fmtD(dstr(base.n))} start (${sg(bfNow-bf0,1)} pts is within noise) · ${(bfNow-g).toFixed(1)} pts to go`+(fPace?' · fat trend on pace':''):(fresh?`Baseline set ${base.label.replace(/^\w+ /,'')} · ${(bfNow-g).toFixed(1)} pts to go`:`${sg(bfNow-bf0,1)} pts so far · ${Math.round(done*100)}% of the way`)+(eta?` · ~${eta} wk${eta===1?'':'s'} at this rate`:pr!=null?' · not moving toward goal yet':'')}
     // Latest scale reading under the bar, judged against the trend (1.5× wider band on pre-period/tagged days).
-    const rv=readVsTrend(P,-1,1,' pts',1),rd=`Latest scale reading (${fmtD(dstr(rv.lp.n))}): ${rv.lp.v.toFixed(1)}% · ${rv.c.replace(/ pts\)/,'%)')}`;
+    const rv=readVsTrend(P,0,1,' pts',1),rd=`Latest scale reading (${fmtD(dstr(rv.lp.n))}): ${rv.lp.v.toFixed(1)}% · ${rv.c.replace(/ pts\)/,'%)')}`;
     $('goalBox').innerHTML=`<div class="goal" role="img" aria-label="Body fat trend ${bfNow.toFixed(1)}%, from ${bf0.toFixed(1)}% toward ${g}%${back?', behind start':''}. ${rd}"><div class="gh"><span>${esc(fmtD(dstr(base.n)))} ${esc(bf0.toFixed(1))}%</span><b>Trend ${esc(bfNow.toFixed(1))}%</b><span>Goal ${esc(g)}%</span></div><div class="gt">${bar}</div><p>${esc(txt)}</p><p style="margin-top:6px;font:500 12px/1.4 'IBM Plex Mono',monospace;color:var(--mut)">${esc(rd)}</p></div>`}
   else $('goalBox').innerHTML=D.offs.length&&!cal?'<div class="goal"><p>Switch to DEXA-calibrated to see goal progress.</p></div>':'';
   // ---- warnings
@@ -761,7 +761,7 @@ function render(){
 
 let FIGS=[];
 const PHASES={
- period:{phase:'Period',head:'Water dropping off',body:'Weight often falls. Energy may dip early.'},
+ period:{phase:'Period',head:'Water peaks, then drops',body:'Water peaks on day 1 and clears over the next few days. Readings to day 3 count half.'},
  follicular:{phase:'Follicular',head:'Most reliable readings',body:'Water steady, recovery good. Lift heavy.'},
  ovulation:{phase:'Ovulation (est.)',head:'Peak oestrogen',body:'Small water bump. Strength often high.'},
  luteal:{phase:'Luteal',head:'Water creeping up',body:'Appetite and body temp rise slightly.'},
@@ -777,14 +777,14 @@ function cyclePhase(){
   const left=pEnd!=null?pEnd-d+1:0;
   return{day:d,...PHASES[k],front:k==='late'?`${d-cyc} day${d-cyc===1?'':'s'} late`:`${PHASES[k].phase.replace(' (est.)','')} phase · ~${left} day${left===1?'':'s'} left`};
 }
-// Latest reading vs trend. Pre-period water pushes weight UP and BIA body fat % DOWN (extra water reads as lean),
-// so only a move in that expected direction gets the 1.5× wider band and the "water" label. Tagged days stay symmetric.
+// Latest reading vs trend. Cycle water (7 days before to period day 3) pushes weight UP, so only an upward move gets the
+// 1.5× wider band and the "water" label (dir=1). dir=0: no expected cycle direction (BIA body fat %). Tagged days stay symmetric.
 function readVsTrend(s,dir,dp,u,gdp){const lp=s.pts.at(-1),d=lp.v-lp.t,isPre=A.pre(lp.n),tag=!isPre&&A.tagged.has(lp.n);
   const exp=isPre&&d*dir>0,wide=exp||tag,out=Math.abs(d)>=s.band*(wide?1.5:1);
   const gap=`${Math.abs(d).toFixed(gdp)}${u} ${d<0?'below':'above'} trend (${lp.t.toFixed(dp)}${u})`;
   if(Math.abs(d)<.5*10**-gdp)return{lp,c:`on trend (${lp.t.toFixed(dp)}${u})`};
-  const why=exp?(out?'more pre-period water than usual':'pre-period water, expected')
-    :isPre?(out?(dir>0?'low for pre-period week':'high for pre-period week'):'within noise')
+  const why=exp?(out?'more cycle water than usual':'cycle water, expected')
+    :isPre?(out?(dir>0?'low for this point in your cycle':'bigger than your usual swing'):'within noise')
     :tag?(out?'big swing on a tagged day':'normal for a tagged day')
     :(out?'bigger than your usual swing':'within noise');
   return{lp,c:`${gap} · ${why}`}}
